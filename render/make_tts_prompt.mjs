@@ -48,4 +48,24 @@ for (const s of SCENES) {
 }
 fs.writeFileSync(path.join(root, 'script/narration_ta.txt'), txt);
 fs.writeFileSync(path.join(root, 'script/ALL_SCENES_SSML.txt'), all);
+// ONE prompt for the whole film (Gemini-TTS voices in Google AI Studio / Cloud Text-to-Speech).
+// Timing is fixed afterwards by render/add_voice.py, which cuts the single audio file at the 17 long
+// paragraph pauses and places each paragraph exactly at its scene's start (+0.25 s).
+let single = `Read the Tamil narration below aloud. Follow these directions; do not read the directions themselves.
+
+VOICE: one adult male narrator for an educational engineering documentary. Calm, warm, confident and very clear. Standard, neutral Tamil pronunciation, the way a Coimbatore news reader would speak formal Tamil: no slang, no exaggerated regional accent. Friendly, not dramatic, no excitement, no sing-song.
+
+PACE: steady and unhurried, but each paragraph must take about 8 to 9 seconds and never more than 9 seconds. Speak the longer paragraphs a little faster so that they also fit.
+
+PAUSES (very important): after every paragraph, stay completely silent for 2 seconds before starting the next paragraph. Inside a paragraph keep pauses short: about 0.3 seconds at a full stop and a very short breath at a comma. Never pause for long in the middle of a paragraph.
+
+PRONUNCIATION: பிரஷ் = "brush", எஸ்கலேட்டர் = "escalator". Read the question in the first paragraph with a gentle rising tone. Say the last sentence slowly and warmly.
+
+Read only the Tamil text, all ${SCENES.length} paragraphs, in this order.
+
+TAMIL NARRATION:
+
+${SCENES.map((x) => x.narration).join('\n\n')}
+`;
+fs.writeFileSync(path.join(root, 'script/SINGLE_PROMPT_GOOGLE_TTS.txt'), single);
 console.log('wrote script/narration_ta.txt, script/ssml/*.ssml, script/tts_requests/*.json');
