@@ -5,15 +5,16 @@
 #   render/encode.sh --voice                 + audio/voice_aligned.wav (after tools/sync_voice.py)
 #   render/encode.sh --frames DIR --voice    use another frame folder
 #   add --remux to only rebuild the sound and swap it into the existing videos
+#   --plan FILE: audio plan to synthesize (default render/audio_plan.json, written by the last frame export)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-FRAMES=render/frames; VOICE=0; REMUX=0
-while [ $# -gt 0 ]; do case "$1" in --frames) FRAMES="$2"; shift 2;; --voice) VOICE=1; shift;; --remux) REMUX=1; shift;; *) echo "unknown arg $1"; exit 1;; esac; done
+FRAMES=render/frames; VOICE=0; REMUX=0; PLAN=render/audio_plan.json
+while [ $# -gt 0 ]; do case "$1" in --frames) FRAMES="$2"; shift 2;; --voice) VOICE=1; shift;; --remux) REMUX=1; shift;; --plan) PLAN="$2"; shift 2;; *) echo "unknown arg $1"; exit 1;; esac; done
 mkdir -p out
 N=$(ls "$FRAMES"/f_*.jpg | wc -l); echo "frames: $N"
 
 # 1) synthesize every SFX event + automated beds from the timeline's audio plan
-python3 audio/gen_sfx.py render/audio_plan.json audio/sfx_mix.wav
+python3 audio/gen_sfx.py "$PLAN" audio/sfx_mix.wav
 
 # 2) master: gentle compression, two-pass linear loudness normalisation (keeps the dynamics)
 norm() { # in out target_LUFS prefilter

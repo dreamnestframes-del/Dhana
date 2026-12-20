@@ -49,9 +49,10 @@ render/encode.sh          # -> out/how_elevators_prevent_falling_sfx.mp4
 The script runs these steps:
 
 1. **`audio/gen_sfx.py`** synthesizes every event in the audio plan and the continuous beds into `audio/sfx_mix.wav`.
-   - The events include rope creak, wire pings, rope snap, whip, fall air, governor clicks, jaw clamp, lever, wedge bite, friction screech, heavy stop, brake clack, solenoid, motor start/stop, buffer hit, oil hiss, footsteps, gauge, latch, chime and door operator.
-   - The beds are shaft, machine room, lobby, motor hum by speed, sheave, travel rumble, governor whir, pump and fall air.
+   - The events include rope creak, wire pings, rope snap, whip, fall air, governor clicks, jaw clamp, lever, wedge bite, metal grinding, heavy stop, brake clack, solenoid, motor start/stop, buffer hit, oil hiss, footsteps, gauge, latch, chime and door operator.
+   - The beds are shaft, machine room, lobby, steady motor hum (loudness follows speed), sheave, travel rumble, governor whirr and ticks, pump and fall air.
    - Each acoustic space has its own room reverb.
+   - No sound changes pitch with speed, so nothing glides like a siren. `tools/check_tonal.py` lists any sustained gliding tones in a mix.
    - Only real-world sounds are mixed. Non-diegetic cues in the plan (`uiTick`, `cutawayWhoosh`, `whooshSoft`, `titleHit`, `slowRumble`, `wireStretch`) are skipped (`NON_DIEGETIC` in `gen_sfx.py`).
 2. **Mastering:** gentle compression, then two-pass linear loudnorm to −19 LUFS, written to `audio/sfx_master.wav`.
 3. **Encoding:** H.264 (CRF 17, yuv420p) plus AAC 256 kbps at 48 kHz, with faststart.

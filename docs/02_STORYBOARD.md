@@ -9,7 +9,7 @@ All shots are defined in `web/src/shots.js` and are pure functions of time, so t
 - A Tamil chapter tag at the top.
 - Honesty tags at the bottom whenever a shot is simulated, slowed down, cut away, enlarged or exaggerated.
 - No human body. The technician is a translucent "ghost" figure.
-- No music and no non-diegetic sounds: no UI ticks, transition whooshes, cinematic hits or drones. Only real-world sounds of the machine and its spaces, plus the narration. Every visible action has its own synthesized sound (see `audio/gen_sfx.py`).
+- No music, no siren-like gliding tones, and no non-diegetic sounds: no UI ticks, transition whooshes, cinematic hits or drones. Only real-world sounds of the machine and its spaces, plus the narration. Every visible action has its own synthesized sound (see `audio/gen_sfx.py`).
 
 **Chapters**
 - இயக்கம் · TRACTION SYSTEM (2–6)
@@ -39,9 +39,9 @@ Screen time is slowed with a labelled time-warp so that the mechanism can be see
 | 1a | 0.0–3.0 | Low angle up the dark shaft. The car rides on its rope set and the counterweight passes. | Title: "லிஃப்ட் கயிறு அறுந்தால் / என்ன ஆகும்?" | Shaft room tone, travel rumble, rope creak |
 | 1b | 3.0–6.0 | Close on the ropes above the car. Wires fray and ping, then all ropes part at 5.6 s and the upper ends whip away. | — | Rope creak, wire pings, rope snap (crack, twang, ring), rope whip |
 | 1c | 6.0–7.8 | Wide: the car drops away down the shaft. The counterweight falls the opposite way onto its pit buffer (distant thud). | — | Air rush of the fall, distant thud |
-| 1d | 7.8–10.6 | Machine room: the governor sheave over-speeds, the flyweights fly out, the pawl trips and the jaw clamps the governor rope. | OVERSPEED GOVERNOR | Governor whir rising, govClick, jaw clamp |
+| 1d | 7.8–10.6 | Machine room: the governor sheave over-speeds, the flyweights fly out, the pawl trips and the jaw clamps the governor rope. | OVERSPEED GOVERNOR | Governor whirr and ticks speeding up, govClick, jaw clamp |
 | 1e | 10.6–11.8 | Car top: the governor rope stops and the falling car pulls the safety lever up. | — | Lever clack |
-| 1f | 11.8–15.2 | Cutaway of the safety gear: the wedges ride up and grip the rail blade on both sides. The car slows to a stop. | SAFETY GEAR | Wedge bite, long friction screech (pitch falls as the car slows), heavy stop |
+| 1f | 11.8–15.2 | Cutaway of the safety gear: the wedges ride up and grip the rail blade on both sides. The car slows to a stop. | SAFETY GEAR | Wedge bite, metal-on-rail grinding that dies away as the car slows, heavy stop |
 | 1g | 15.2–20.0 | The car hangs still on the rails. Slow push-in. | Title: "லிஃப்ட் ஏன் / விழவில்லை?" + "கல்வி நோக்கத்திற்கான முப்பரிமாண மாதிரி" | Settle rattle, quiet shaft |
 
 ## Scene 2 · Steel Suspension Ropes (0:20 – 0:29.25)
@@ -98,7 +98,7 @@ List "இரண்டு வெவ்வேறு நிலைமைகள்":
 - Machine Brake → மின்சாரம் போனால்
 - Overspeed Governor → அளவுக்கு மீறிய வேகம்
 
-Sound: machine-room tone, governor whir.
+Sound: machine-room tone, governor whirr and ticks.
 
 ## Scene 9 · Centrifugal Flyweights (1:24.75 – 1:34)
 
@@ -108,7 +108,7 @@ Labels: CENTRIFUGAL FLYWEIGHTS, ROPE GRIP JAW.
 
 Tag: "உருவகக் காட்சி · அதிக வேகம்".
 
-Sound: governor whir with speed, click, jaw clamp.
+Sound: governor whirr and ticks (faster with speed), trip click, jaw clamp.
 
 ## Scene 10 · Governor Rope (1:34 – 1:43.25)
 
@@ -128,7 +128,7 @@ Labels: SAFETY GEAR, WEDGE, GUIDE RAIL.
 
 Tag: "வெட்டுக் காட்சி · மெதுவாக்கப்பட்டது".
 
-Sound: wedge bite, screech, heavy stop.
+Sound: wedge bite, metal grinding on the rail, heavy stop.
 
 ## Scene 12 · Guide Rails (1:52.5 – 2:01.75)
 
@@ -195,4 +195,4 @@ Tag: "பராமரிப்பு நேரம் · லிஃப்ட் �
 | Shot | Picture | Sound |
 |---|---|---|
 | 18a | One continuous move from the traction machine, past the governor and counterweight, down the rails to the buffer. Labels appear in sequence: TRACTION MACHINE, OVERSPEED GOVERNOR, COUNTERWEIGHT, SAFETY GEAR, GUIDE RAILS, BUFFER. | Machine room → shaft, travel |
-| 18b | Ground-floor lobby. The car arrives, the chime sounds, and the car and landing doors open. | Lobby tone, car arrive, two-tone chime, door operator |
+| 18b | Ground-floor lobby. The car arrives, the chime sounds, and the car and landing doors open. | Lobby tone, car arrive, single arrival ding, doors rolling |
