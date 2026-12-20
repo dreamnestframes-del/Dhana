@@ -324,15 +324,33 @@ MECH = {'motor', 'steps', 'chain', 'gear', 'handrail'}
 
 
 def main():
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'audio' / 'sfx_track.wav')
+    args = [a for a in sys.argv[1:]]
+    plan = None
+    if '--sync' in args:
+        i = args.index('--sync')
+        plan = json.loads(Path(args[i + 1]).read_text())
+        del args[i:i + 2]
+    out = Path(args[0] if args else ROOT / 'audio' / 'sfx_track.wav')
     T = json.loads((ROOT / 'timeline' / 'timeline.json').read_text())
     dur, L, xf = T['duration'], T['sceneLen'], 0.5
+    sp = np.array(T['speedProfile'])
+    if plan:
+        # voice-synced cut: scene k plays its 10 s animation over [o0, o1] of the output
+        dur = plan['total']
+        for sc, ps in zip(T['scenes'], plan['scenes']):
+            sc['start'], sc['end'] = ps['o0'], ps['o1']
+            sc['f'] = (ps['o1'] - ps['o0']) / L  # output seconds per animation second
     n = int(dur * SR)
     t = np.arange(n) / SR
-    sp = np.array(T['speedProfile'])
-    speed = np.interp(t, sp[:, 0], sp[:, 1])
+    if plan:
+        o0 = np.array([s['start'] for s in T['scenes']]); f = np.array([s['f'] for s in T['scenes']])
+        k = np.clip(np.searchsorted(o0, t, side='right') - 1, 0, len(o0) - 1)
+        tv = k * L + (t - o0[k]) / f[k]
+        speed = np.interp(tv, sp[:, 0], sp[:, 1]) / f[k]  # apparent speed on screen
+    else:
+        speed = np.interp(t, sp[:, 0], sp[:, 1])
     speed_s = lp(speed, 2.0, 1)  # mechanical inertia
-    sfac = np.clip(speed_s / 0.5, 0, 1)
+    sfac = np.clip(speed_s / 0.5, 0, 1.15)
 
     names = sorted({k for s in T['scenes'] for k in s['bed']})
     mix = np.zeros((n, 2))
@@ -375,7 +393,7 @@ def main():
     duck = np.ones(n)
     for s in T['scenes']:
         for name, lt, gain in s['sfx']:
-            t0 = s['start'] + lt
+            t0 = s['start'] + lt * s.get('f', 1.0)
             if name == 'silence':
                 # dramatic hush: pull everything down for ~0.9 s around the scene cut
                 i0, i1 = int(t0 * SR), int(min(dur, t0 + 1.1) * SR)

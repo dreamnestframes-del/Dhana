@@ -157,6 +157,21 @@ function renderFrame(t) {
   renderer.render(compScene, compCam);
 }
 
+// Re-timed playback (voice-synced cut): render scene kA at local time ltA, optionally dissolving into
+// scene kB at ltB with weight w. Global time for the machine state is taken as kX*SCENE_LEN + ltX.
+function renderPair(kA, ltA, kB = null, ltB = 0, w = 0) {
+  overlay.clear();
+  const tA = kA * SCENE_LEN + ltA;
+  if (kB === null || w <= 0) { setupScene(kA, ltA, tA); renderScene(kA, null); drawOverlay(kA, ltA, 1); return; }
+  if (!rtA) { rtA = new THREE.WebGLRenderTarget(W * scale, H * scale, rtOpts); rtB = new THREE.WebGLRenderTarget(W * scale, H * scale, rtOpts); }
+  const tB = kB * SCENE_LEN + ltB;
+  setupScene(kA, ltA, tA); renderScene(kA, rtA); drawOverlay(kA, ltA, 1 - w);
+  setupScene(kB, ltB, tB); renderScene(kB, rtB); drawOverlay(kB, ltB, w);
+  compMat.uniforms.tA.value = rtA.texture; compMat.uniforms.tB.value = rtB.texture; compMat.uniforms.w.value = w;
+  renderer.setRenderTarget(null); renderer.setViewport(0, 0, W * scale, H * scale); renderer.setScissorTest(false);
+  renderer.render(compScene, compCam);
+}
+
 // fonts must be ready before drawing Tamil text
 const fontFaces = [
   new FontFace('Noto Sans Tamil', 'url(/node_modules/@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-500-normal.woff2)', { weight: '500' }),
@@ -168,6 +183,7 @@ Promise.all(fontFaces.map((f) => f.load().then((ff) => document.fonts.add(ff))))
   // warm-up: compile every program used by any scene
   if (!params.has('nowarm')) for (let k = 0; k < SCENES.length; k++) for (const lt of [1, 5, 9]) { setupScene(k, lt, k * SCENE_LEN + lt); renderScene(k, null); }
   window.renderFrame = renderFrame;
+  window.renderPair = renderPair;
   window.DBG = { esc, camera, scene, renderer, M, P, env, renderScene, setupScene };
   window.DURATION = DURATION;
   window.READY = true;
