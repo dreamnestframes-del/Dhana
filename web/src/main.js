@@ -60,7 +60,7 @@ async function init() {
   // optional voice-synced scene durations (written by tools/sync_voice.py)
   let sceneDur = null;
   if (!params.has('natural')) {
-    try { const r = await fetch('../script/voice_timing.json', { cache: 'no-store' }); if (r.ok) sceneDur = (await r.json()).sceneDur; } catch (e) { /* none yet */ }
+    try { const r = await fetch('../script/voice_timing.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); sceneDur = { sceneDur: j.sceneDur, sceneWarp: j.sceneWarp }; } } catch (e) { /* none yet */ }
   }
   timeline = buildTimeline(world, D, sceneDur);
   window.VOICE_SYNCED = !!sceneDur;

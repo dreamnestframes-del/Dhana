@@ -179,7 +179,7 @@ export function buildTimeline(Wd, D, sceneDur = null) {
       apply(t, S) {
         const T = 15.2 + t; hookState(T, S); const y = S.carY; shaftLight(S, y + 1, { shadowSize: 4, keyDir: [-0.5, 0.6, 0.9] });
         S.cut.safety = 1 - ramp(t, 2.2, 3.6);
-        cam(S, [{ t: 0, pos: [1.17, y - 0.16, 0.52], tgt: [1.03, y - 0.25, -0.01], fov: 30 }, { t: 4.8, pos: [1.2, y + 1.9, 5.2], tgt: [0.3, y + 1.1, 0], fov: 46 }], t, 0.7);
+        cam(S, [{ t: 0, pos: [1.2, y - 0.08, 0.68], tgt: [1.03, y - 0.24, -0.01], fov: 32 }, { t: 4.8, pos: [1.2, y + 1.9, 5.2], tgt: [0.3, y + 1.1, 0], fov: 46 }], t, 0.7);
         const a = ramp(t, 1.1, 1.7);
         if (a > 0) S.overlay.push({ k: 'title', a, y: 360, lines: [{ text: 'லிஃப்ட் ஏன்', size: 76 }, { text: 'விழவில்லை?', size: 90, color: '#e8c35a', dy: 108 }] });
         tag(S, t, 'கல்வி நோக்கத்திற்கான முப்பரிமாண மாதிரி', 1.6, 99, 1460);
@@ -195,7 +195,7 @@ export function buildTimeline(Wd, D, sceneDur = null) {
         S.carY = F(3) + t * 0.25; const y = S.carY; shaftLight(S, y + 3, { shadowSize: 2.5 });
         cam(S, [{ t: 0, pos: [1.1, y + 2.6, 2.6], tgt: [0, y + 3.3, 0], fov: 42 }, { t: 4.6, pos: [0.44, y + 3.85, 0.98], tgt: [0, y + 4.0, 0], fov: 36 }], t);
         chapter(S, 'இயக்கம் · TRACTION SYSTEM');
-        label(S, t, 'STEEL SUSPENSION ROPES', 'ropesAboveCar', 1.1, 4.1, { dx: -380, dy: -220 });
+        label(S, t, 'STEEL SUSPENSION ROPES', 'ropesAboveCar', 1.6, 4.3, { dx: -380, dy: -220 });
       },
       sfx: [[0, 'shaftAmbience', 0.5, { dur: 5 }]],
       aud: () => ({ room_shaft: 1, travel: 0.25, motor: 0.1, motorSpeed: 0.25 }) },
@@ -320,7 +320,7 @@ export function buildTimeline(Wd, D, sceneDur = null) {
         cam(S, [{ t: 0, pos: [-1.35, SY + 0.5, 1.7], tgt: [-0.4, SY - 0.03, SZ], fov: 40 }, { t: 9.25, pos: [-1.1, SY + 0.35, 1.3], tgt: [-0.4, SY - 0.03, SZ + 0.02], fov: 36 }], t);
         chapter(S, 'பாதுகாப்பு அமைப்புகள்');
         label(S, t, 'MACHINE BRAKE', 'brakeShoe', 0.5, 99, { dx: -380, dy: 330 });
-        label(S, t, 'SPRING', 'brakeSpring', 1.9, 99, { dx: 70, dy: -220, small: true });
+        label(S, t, 'SPRING', 'brakeSpring', 1.1, 99, { dx: 70, dy: -220, small: true });
         label(S, t, 'ELECTROMAGNET', 'brakeMagnet', 2.7, 99, { dx: -380, dy: -260, small: true });
         S.overlay.push({ k: 'power', text: t < 4.45 ? 'POWER ON' : 'POWER OFF', on: t < 4.45, a: ramp(t, 0.3, 0.7) });
         motion(S, t, [-0.4, SY, SZ + 0.36], [0, 0], 4.45, 7.5, { dir3: [0, 0, -1], len: 80, off: [0, 0] });
@@ -635,21 +635,39 @@ export function buildTimeline(Wd, D, sceneDur = null) {
   // ---------- flatten ----------
   const shots = [];
   let tc = 0;
-  const DUR = (sceneDur && sceneDur.length === SCENE_DUR.length) ? sceneDur : SCENE_DUR;
+  // timing: null (natural), an array of scene durations, or the object written by
+  // tools/sync_voice.py: { sceneDur, sceneWarp } where sceneWarp[k] is a list of
+  // [picture time, voice time] breakpoints (scene-local, monotone).
+  const tm = Array.isArray(sceneDur) ? { sceneDur } : (sceneDur || {});
+  const DUR = (tm.sceneDur && tm.sceneDur.length === SCENE_DUR.length) ? tm.sceneDur : SCENE_DUR;
+  const interp = (x, xs, ys) => {
+    if (x <= xs[0]) return ys[0] + (x - xs[0]) * (ys[1] - ys[0]) / (xs[1] - xs[0]);
+    for (let i = 1; i < xs.length; i++) if (x <= xs[i] || i === xs.length - 1) return ys[i - 1] + (x - xs[i - 1]) * (ys[i] - ys[i - 1]) / Math.max(1e-9, xs[i] - xs[i - 1]);
+  };
   scenes.forEach((sc, k) => {
     const sum = sc.shots.reduce((a, s) => a + s.dur, 0);
     if (Math.abs(sum - SCENE_DUR[k]) > 1e-6) console.warn(`scene ${sc.n} shots sum ${sum} != ${SCENE_DUR[k]}`);
-    const f = DUR[k] / sum;  // 1 = natural timing
+    let w = tm.sceneWarp && tm.sceneWarp[k];
+    if (!w || w.length < 2 || Math.abs(w[w.length - 1][0] - sum) > 0.05) w = [[0, 0], [sum, DUR[k]]];
+    const wn = w.map((p) => p[0]), wv = w.map((p) => p[1]);
+    const V = (n) => interp(n, wn, wv);       // picture -> screen (voice) time
+    const Wi = (v) => interp(v, wv, wn);      // screen -> picture time
+    const ident = w.length === 2 && Math.abs(wv[1] - wn[1]) < 1e-9;
+    let n0 = 0;
     sc.shots.forEach((s) => {
-      const d = s.dur * f;
-      const sh = { ...s, scene: sc.n, t0: tc, t1: tc + d, dur: d, scale: f };
-      if (f !== 1) {
-        sh.apply = (t, S) => s.apply(t / f, S);
-        if (s.aud) sh.aud = (t) => s.aud(t / f);
-        if (s.sfx) sh.sfx = s.sfx.map(([t, n, g, o]) => [t * f, n, g, o && o.dur ? { ...o, dur: o.dur * f } : o]);
+      const n1 = n0 + s.dur, s0 = V(n0), s1 = V(n1), d = s1 - s0, base = n0;
+      const sh = { ...s, scene: sc.n, t0: tc + s0, t1: tc + s1, dur: d, nat: [n0, n1] };
+      if (!ident) {
+        sh.apply = (t, S) => s.apply(Wi(s0 + t) - base, S);
+        if (s.aud) sh.aud = (t) => s.aud(Wi(s0 + t) - base);
+        if (s.sfx) sh.sfx = s.sfx.map(([t, nm, g, o]) => {
+          const a = V(base + t) - s0;
+          return [a, nm, g, o && o.dur ? { ...o, dur: V(base + t + o.dur) - V(base + t) } : o];
+        });
       }
-      shots.push(sh); tc += d;
+      shots.push(sh); n0 = n1;
     });
+    tc += V(sum);
   });
   const total = tc;
 

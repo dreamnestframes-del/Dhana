@@ -39,3 +39,11 @@ ffmpeg -v error -stats -y -framerate 30 -i "$FRAMES/f_%05d.jpg" -i "$AUDIO" \
   -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "out/$NAME.mp4"
 ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,nb_frames -of compact "out/$NAME.mp4"
 echo "-> out/$NAME.mp4"
+
+# 5) share copy (~4 Mbps, < 100 MB so it fits in git)
+PL=$(mktemp -u)
+ffmpeg -v error -y -framerate 30 -i "$FRAMES/f_%05d.jpg" -c:v libx264 -preset slow -b:v 3800k -pass 1 -passlogfile "$PL" -pix_fmt yuv420p -an -f null /dev/null
+ffmpeg -v error -y -framerate 30 -i "$FRAMES/f_%05d.jpg" -i "$AUDIO" -c:v libx264 -preset slow -b:v 3800k -maxrate 6000k -bufsize 8000k \
+  -pass 2 -passlogfile "$PL" -pix_fmt yuv420p -profile:v high -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart "out/${NAME}_share.mp4"
+rm -f "$PL"*
+ls -la "out/${NAME}_share.mp4"

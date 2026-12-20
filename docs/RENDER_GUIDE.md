@@ -9,7 +9,7 @@ The same timeline drives the browser preview, the still renders, every exported 
 - **Playwright with Chromium.**
   - On this machine both were pre-installed globally; Playwright was loaded with `NODE_PATH=$(npm root -g)`.
   - Elsewhere, run `npm i -g playwright && npx playwright install chromium`.
-- **Python 3** with `numpy`, `scipy` and `soundfile`.
+- **Python 3** with `numpy`, `scipy` and `soundfile`; plus `librosa` and the `espeak-ng` package for voice sync.
 - **ffmpeg** with libx264 and aac.
 
 No GPU is needed: Chromium renders with SwiftShader (software WebGL).
@@ -62,13 +62,16 @@ The script runs these steps:
 1. Generate the voice in Google AI Studio → Generate speech, using `script/SINGLE_PROMPT_GOOGLE_TTS.txt`. Save it as WAV.
 2. Fit the film to the voice:
    ```bash
-   python3 tools/sync_voice.py /path/to/voice.wav
+   python3 tools/sync_voice.py /path/to/voice.wav      # needs espeak-ng and librosa
    ```
-   - The tool splits the read into the 19 paragraphs at the 18 longest pauses and removes long gaps.
-   - It places the hook lines on the rope snap and the governor trip, and sets each scene's length to its paragraph.
-   - It keeps the total under 179.5 s. If needed it speeds the voice up, by 8 % at most, with pitch preserved.
-   - It writes `script/voice_timing.json` and `audio/voice_aligned.wav`.
-   - If a paragraph boundary is detected wrongly, pass the 18 boundary times by hand: `--cuts 8.4,18.9,…`.
+   The tool runs these steps:
+   - **Paragraphs:** espeak-ng (Tamil) reads the script and MFCC + DTW aligns it with the real voice. Each of the 18 boundaries snaps to the nearest real pause, so the narrator does not need to leave long gaps.
+   - **Gaps:** removes the silence around paragraphs and shortens internal pauses longer than 0.3 s to 0.22 s.
+   - **Words:** a local DTW per paragraph finds when each sync phrase in `script/sync_anchors.json` is spoken (component names, the rope snap, the stop, the final word).
+   - **Fit:** lays the paragraphs end to end with a ~0.45 s breath, then picks the smallest voice speed-up (rubberband, pitch preserved) that brings the total to at most 179.9 s.
+   - **Warp:** builds, for every scene, a piecewise-linear picture→voice time map through the sync points, with speed limits of 0.45–2.6×. Labels, arrows, mechanism events and SFX cues all move with it.
+   - **Output:** writes `script/voice_timing.json` and `audio/voice_aligned.wav`.
+   - **Fallbacks:** `--pauses-only` splits at the longest pauses; `--cuts t1,…,t18` takes the boundaries by hand.
 3. Re-render with the new timing. Every scene, label, arrow and SFX cue is scaled with its paragraph:
    ```bash
    NODE_PATH=$(npm root -g) node render/render_frames.mjs --workers 3 --out render/frames_voice
@@ -88,6 +91,7 @@ The script runs these steps:
 | `web/src/main.js` | Renderer, lights, dissolves, `seek(t)`, export hooks |
 | `render/` | Still renderer, frame exporter, encode script |
 | `audio/gen_sfx.py` | SFX synthesizer and mixer |
-| `tools/` | `sync_voice.py` (voice fit), `make_tts_prompt.py` (TTS prompt from the narration) |
+| `tools/` | `sync_voice.py` (voice fit, word-level sync), `make_tts_prompt.py` (TTS prompt from the narration) |
+| `audio/voice_in/` | The voice-over as delivered (Gemini TTS, Charon) |
 | `script/` | Narration (JSON, single source), TTS prompt, labelled narration |
 | `docs/` | Narration with timecodes, storyboard, science notes, this guide |

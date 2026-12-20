@@ -7,3 +7,4 @@ out/*.wav
 *.tmp
 out/*
 !out/*_share.mp4
+__pycache__/
