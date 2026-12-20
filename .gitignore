@@ -5,3 +5,5 @@ audio/*.wav
 !audio/override/*.wav
 out/*.wav
 *.tmp
+out/*
+!out/*_share.mp4
