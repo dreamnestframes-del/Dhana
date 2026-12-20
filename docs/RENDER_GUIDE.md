@@ -52,6 +52,7 @@ The script runs these steps:
    - The events include rope creak, wire pings, rope snap, whip, fall air, governor clicks, jaw clamp, lever, wedge bite, friction screech, heavy stop, brake clack, solenoid, motor start/stop, buffer hit, oil hiss, footsteps, gauge, latch, chime and door operator.
    - The beds are shaft, machine room, lobby, motor hum by speed, sheave, travel rumble, governor whir, pump and fall air.
    - Each acoustic space has its own room reverb.
+   - Only real-world sounds are mixed. Non-diegetic cues in the plan (`uiTick`, `cutawayWhoosh`, `whooshSoft`, `titleHit`, `slowRumble`, `wireStretch`) are skipped (`NON_DIEGETIC` in `gen_sfx.py`).
 2. **Mastering:** gentle compression, then two-pass linear loudnorm to −19 LUFS, written to `audio/sfx_master.wav`.
 3. **Encoding:** H.264 (CRF 17, yuv420p) plus AAC 256 kbps at 48 kHz, with faststart.
 
@@ -76,6 +77,7 @@ The script runs these steps:
    ```bash
    NODE_PATH=$(npm root -g) node render/render_frames.mjs --workers 3 --out render/frames_voice
    render/encode.sh --frames render/frames_voice --voice
+   # sound-only change later? add --remux to swap the new sound into the existing videos
    # -> out/how_elevators_prevent_falling_voice.mp4 (SFX ducked under the voice, −14 LUFS)
    ```
 

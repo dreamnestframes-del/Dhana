@@ -9,7 +9,7 @@ All shots are defined in `web/src/shots.js` and are pure functions of time, so t
 - A Tamil chapter tag at the top.
 - Honesty tags at the bottom whenever a shot is simulated, slowed down, cut away, enlarged or exaggerated.
 - No human body. The technician is a translucent "ghost" figure.
-- No music. Every visible action has its own synthesized sound (see `audio/gen_sfx.py`).
+- No music and no non-diegetic sounds: no UI ticks, transition whooshes, cinematic hits or drones. Only real-world sounds of the machine and its spaces, plus the narration. Every visible action has its own synthesized sound (see `audio/gen_sfx.py`).
 
 **Chapters**
 - இயக்கம் · TRACTION SYSTEM (2–6)
@@ -38,32 +38,32 @@ Screen time is slowed with a labelled time-warp so that the mechanism can be see
 |---|---|---|---|---|
 | 1a | 0.0–3.0 | Low angle up the dark shaft. The car rides on its rope set and the counterweight passes. | Title: "லிஃப்ட் கயிறு அறுந்தால் / என்ன ஆகும்?" | Shaft room tone, travel rumble, rope creak |
 | 1b | 3.0–6.0 | Close on the ropes above the car. Wires fray and ping, then all ropes part at 5.6 s and the upper ends whip away. | — | Rope creak, wire pings, rope snap (crack, twang, ring), rope whip |
-| 1c | 6.0–7.8 | Wide: the car drops away down the shaft. The counterweight falls the opposite way onto its pit buffer (distant thud). | — | Fall whoosh, air rush, slow rumble, distant thud |
+| 1c | 6.0–7.8 | Wide: the car drops away down the shaft. The counterweight falls the opposite way onto its pit buffer (distant thud). | — | Air rush of the fall, distant thud |
 | 1d | 7.8–10.6 | Machine room: the governor sheave over-speeds, the flyweights fly out, the pawl trips and the jaw clamps the governor rope. | OVERSPEED GOVERNOR | Governor whir rising, govClick, jaw clamp |
 | 1e | 10.6–11.8 | Car top: the governor rope stops and the falling car pulls the safety lever up. | — | Lever clack |
 | 1f | 11.8–15.2 | Cutaway of the safety gear: the wedges ride up and grip the rail blade on both sides. The car slows to a stop. | SAFETY GEAR | Wedge bite, long friction screech (pitch falls as the car slows), heavy stop |
-| 1g | 15.2–20.0 | The car hangs still on the rails. Slow push-in. | Title: "லிஃப்ட் ஏன் / விழவில்லை?" + "கல்வி நோக்கத்திற்கான முப்பரிமாண மாதிரி" | Settle rattle, title hit, quiet shaft |
+| 1g | 15.2–20.0 | The car hangs still on the rails. Slow push-in. | Title: "லிஃப்ட் ஏன் / விழவில்லை?" + "கல்வி நோக்கத்திற்கான முப்பரிமாண மாதிரி" | Settle rattle, quiet shaft |
 
 ## Scene 2 · Steel Suspension Ropes (0:20 – 0:29.25)
 
 | Shot | Picture | Labels | Sound |
 |---|---|---|---|
 | 2a | Six ropes run from the car hitch up into the dark. | STEEL SUSPENSION ROPES | Rope creak, shaft tone |
-| 2b | Macro of a rope end: 8 strands, each of 1+6+9 wires, around a fibre core, with stepped cut layers. Tag: "பெரிதாக்கப்பட்ட மாதிரி". | STRAND · STEEL WIRES | Wire stretch pings |
+| 2b | Macro of a rope end: 8 strands, each of 1+6+9 wires, around a fibre core, with stepped cut layers. Tag: "பெரிதாக்கப்பட்ட மாதிரி". | STRAND · STEEL WIRES | Shaft tone |
 
 ## Scene 3 · Traction Sheave (0:29.25 – 0:38.5)
 
 | Shot | Picture | Labels | Sound |
 |---|---|---|---|
 | 3a | Machine room: the sheave turns and the rope set runs over it. | TRACTION SHEAVE | Motor hum, sheave rumble |
-| 3b | Front cutaway of the sheave rim showing the ropes seated in their grooves. Tag: "வெட்டுக் காட்சி (Cutaway)". | ROPE GROOVES | Cutaway whoosh, sheave |
+| 3b | Front cutaway of the sheave rim showing the ropes seated in their grooves. Tag: "வெட்டுக் காட்சி (Cutaway)". | ROPE GROOVES | Motor hum, sheave |
 
 ## Scene 4 · Electric Motor (0:38.5 – 0:47.75)
 
 | Shot | Picture | Labels | Sound |
 |---|---|---|---|
 | 4a | The traction machine: housing, sheave and brake. | ELECTRIC MOTOR | Motor start, hum |
-| 4b | Quarter-section cutaway. The stator coils glow in a rotating phase pattern (illustrating the rotating magnetic field) and the magnet rotor turns. Tag: "வெட்டுக் காட்சி (Cutaway)". | STATOR · ROTOR | Cutaway whoosh, motor hum with speed |
+| 4b | Quarter-section cutaway. The stator coils glow in a rotating phase pattern (illustrating the rotating magnetic field) and the magnet rotor turns. Tag: "வெட்டுக் காட்சி (Cutaway)". | STATOR · ROTOR | Motor hum with speed |
 
 ## Scene 5 · Counterweight (0:47.75 – 0:57)
 
@@ -163,7 +163,7 @@ Side-by-side models:
 
 Labels: TRACTION / HYDRAULIC, MOTOR, ROPES, COUNTERWEIGHT, HYDRAULIC PUMP, CYLINDER, PISTON.
 
-Sound: studio tone, motor, pump.
+Sound: motor and pump only (no invented room tone).
 
 ## Scene 16 · Why is it safe? (2:29.5 – 2:38.75)
 

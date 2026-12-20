@@ -295,6 +295,9 @@ EVENTS = {
     'gaugeClick': s_gaugeClick, 'latchClick': s_latchClick, 'carArrive': s_carArrive, 'chime': s_chime, 'doorOpen': s_doorOpen,
 }
 AMBIENCE_EVENTS = {'shaftAmbience', 'mrAmbience', 'pitAmbience', 'studioAmbience', 'lobbyAmbience'}  # covered by room beds
+# Only real-world sounds are mixed: these cues are non-diegetic (UI ticks, transition
+# whooshes, cinematic title hit, tonal drone, musical wire pings) and are left out.
+NON_DIEGETIC = {'uiTick', 'cutawayWhoosh', 'whooshSoft', 'titleHit', 'slowRumble', 'wireStretch'}
 
 
 # ---------------------------------------------------------------- reverb
@@ -378,7 +381,7 @@ def main():
         (bed_room_shaft(n) * A['room_shaft'] * 0.10, 'shaft'),
         (bed_room_mr(n) * A['room_mr'] * 0.16, 'mr'),
         (bed_room_lobby(n) * A['room_lobby'] * 0.12, 'lobby'),
-        (bed_room_studio(n) * A['room_studio'] * 0.08, 'studio'),
+        (bed_room_studio(n) * A['room_studio'] * 0.0, 'studio'),  # model studio: no invented room tone
         (bed_motor(n, A['motor'], A['motorSpeed']) * 0.11, 'mr'),
         (bed_sheave(n, A['sheave'], np.maximum(A['motorSpeed'], 0.6)) * 0.10, 'mr'),
         (bed_travel(n, A['travel']) * 0.12, 'shaft'),
@@ -401,7 +404,7 @@ def main():
     used = {}
     for ev in plan['events']:
         name = ev['name']
-        if name in AMBIENCE_EVENTS: continue
+        if name in AMBIENCE_EVENTS or name in NON_DIEGETIC: continue
         ov = os.path.join(OVERRIDE, name + '.wav')
         if os.path.exists(ov):
             x, sr = sf.read(ov, always_2d=True); x = x.mean(axis=1)

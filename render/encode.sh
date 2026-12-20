@@ -4,10 +4,11 @@
 #   render/encode.sh                         SFX-only video from render/frames
 #   render/encode.sh --voice                 + audio/voice_aligned.wav (after tools/sync_voice.py)
 #   render/encode.sh --frames DIR --voice    use another frame folder
+#   add --remux to only rebuild the sound and swap it into the existing videos
 set -euo pipefail
 cd "$(dirname "$0")/.."
-FRAMES=render/frames; VOICE=0
-while [ $# -gt 0 ]; do case "$1" in --frames) FRAMES="$2"; shift 2;; --voice) VOICE=1; shift;; *) echo "unknown arg $1"; exit 1;; esac; done
+FRAMES=render/frames; VOICE=0; REMUX=0
+while [ $# -gt 0 ]; do case "$1" in --frames) FRAMES="$2"; shift 2;; --voice) VOICE=1; shift;; --remux) REMUX=1; shift;; *) echo "unknown arg $1"; exit 1;; esac; done
 mkdir -p out
 N=$(ls "$FRAMES"/f_*.jpg | wc -l); echo "frames: $N"
 
@@ -33,7 +34,15 @@ if [ "$VOICE" = 1 ]; then
   AUDIO=audio/final_mix.wav; NAME=how_elevators_prevent_falling_voice
 fi
 
-# 4) encode
+# 4) encode (or, with --remux, only replace the audio of the existing videos)
+if [ "$REMUX" = 1 ]; then
+  for V in "out/$NAME.mp4" "out/${NAME}_share.mp4"; do
+    B=$([ "$V" = "out/$NAME.mp4" ] && echo 256k || echo 192k)
+    ffmpeg -v error -y -i "$V" -i "$AUDIO" -map 0:v -map 1:a -c:v copy -c:a aac -b:a $B -ar 48000 -shortest -movflags +faststart "$V.tmp.mp4" && mv "$V.tmp.mp4" "$V"
+    ffprobe -v error -show_entries format=duration:stream=codec_name,nb_frames -of compact "$V"
+  done
+  exit 0
+fi
 ffmpeg -v error -stats -y -framerate 30 -i "$FRAMES/f_%05d.jpg" -i "$AUDIO" \
   -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -profile:v high -r 30 \
   -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "out/$NAME.mp4"
