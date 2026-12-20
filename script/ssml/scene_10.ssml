@@ -1,0 +1,5 @@
+<speak>
+  <prosody rate="100%" pitch="-1st">
+    மேலே, <break time="150ms"/> பிரஷ் இல்லை: <break time="250ms"/> கால் பலகையை ஒட்டியே செல்லலாம். <break time="350ms"/> கீழே, <break time="150ms"/> பிரஷ் உள்ளது: <break time="250ms"/> கால் இயல்பாகவே இடைவெளியிலிருந்து தள்ளி நிற்கிறது. <break time="350ms"/> அபாயம் குறைகிறது.
+  </prosody>
+</speak>

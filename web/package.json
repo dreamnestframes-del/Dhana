@@ -1,0 +1,11 @@
+{
+  "name": "escalator-brush-film",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "three": "0.170.0",
+    "gsap": "3.12.5",
+    "@fontsource/noto-sans-tamil": "5.1.0"
+  }
+}

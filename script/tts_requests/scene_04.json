@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    பயணி ஓரத்தை ஒட்டி நின்றால், <break time=\"150ms\"/> காலணியின் பக்கம் அசையாத பலகையை உரசத் தொடங்கும். <break time=\"350ms\"/> படி முன்னே செல்கிறது; <break time=\"250ms\"/> பலகையோ பின்னிழுக்கிறது.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    இப்போது முழுப் படம்: <break time=\"250ms\"/> சிறிய, <break time=\"150ms\"/> சீரான இடைவெளி. <break time=\"350ms\"/> எளிதில் வளையாத உறுதியான பலகை. <break time=\"350ms\"/> காலை விலக்கும் பிரஷ். <break time=\"350ms\"/> இவை தவறினால், <break time=\"150ms\"/> இயந்திரத்தை நிறுத்தும் உணரி.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

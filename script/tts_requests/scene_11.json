@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    ஆனால் பிரஷ் மட்டுமே முழுப் பாதுகாப்பு அல்ல. <break time=\"350ms\"/> சில பொருட்கள் அதைத் தாண்டி நழுவலாம். <break time=\"350ms\"/> அதனால் அடிப்படைப் பாதுகாப்பு, <break time=\"150ms\"/> இடைவெளியைச் சிறியதாகவும் சீராகவும் வைப்பதுதான்.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1.06,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

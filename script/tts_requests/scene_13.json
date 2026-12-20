@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    உள்ளே பார்ப்போம். <break time=\"350ms\"/> ஒவ்வொரு படியும் இருபுறமும் உள்ள சங்கிலிகளுடன் இணைக்கப்பட்டுள்ளது. <break time=\"350ms\"/> மேலே உள்ள மோட்டார் பல்சக்கரத்தைச் சுழற்ற, <break time=\"150ms\"/> உருளைகள் தடங்களில் உருண்டு படிகளை நகர்த்துகின்றன.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1.12,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

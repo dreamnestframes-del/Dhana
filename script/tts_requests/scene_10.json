@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    மேலே, <break time=\"150ms\"/> பிரஷ் இல்லை: <break time=\"250ms\"/> கால் பலகையை ஒட்டியே செல்லலாம். <break time=\"350ms\"/> கீழே, <break time=\"150ms\"/> பிரஷ் உள்ளது: <break time=\"250ms\"/> கால் இயல்பாகவே இடைவெளியிலிருந்து தள்ளி நிற்கிறது. <break time=\"350ms\"/> அபாயம் குறைகிறது.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}
