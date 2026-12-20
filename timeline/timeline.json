@@ -424,9 +424,9 @@
         ]
       ],
       "bed": {
-        "motor": -24,
-        "chain": -22,
-        "gear": -28
+        "motor": -26,
+        "chain": -29,
+        "gear": -31
       },
       "sfx": [],
       "start": 120,
@@ -446,7 +446,7 @@
       ],
       "bed": {
         "motor": -28,
-        "chain": -30
+        "chain": -33
       },
       "sfx": [
         [
@@ -470,7 +470,7 @@
       "labels": [],
       "bed": {
         "motor": -28,
-        "chain": -32,
+        "chain": -35,
         "steps": -32
       },
       "sfx": [
@@ -551,7 +551,7 @@
       "labels": [],
       "bed": {
         "motor": -26,
-        "chain": -28,
+        "chain": -32,
         "steps": -30
       },
       "sfx": [],

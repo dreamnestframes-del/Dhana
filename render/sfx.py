@@ -345,7 +345,9 @@ def main():
             i0, i1 = int(s['start'] * SR), int(s['end'] * SR)
             g[i0:i1] = a
         k = int(xf * SR)
-        g = np.convolve(g, np.ones(k) / k, mode='same')
+        c = np.concatenate([[0.0], np.cumsum(g)])  # centred moving average (fast crossfade)
+        lo = np.clip(np.arange(n) - k // 2, 0, n); hi = np.clip(np.arange(n) + k // 2, 0, n)
+        g = (c[hi] - c[lo]) / k
         if not g.any():
             continue
         if name == 'mall':
@@ -381,7 +383,9 @@ def main():
                 duck[i0:i1] = np.minimum(duck[i0:i1], 1 - 0.75 * w)
                 continue
             y = CUES[name]()
-            y = y / (np.sqrt(np.mean(y ** 2)) + 1e-9) * db(gain) * 0.35  # rms-ish placement
+            # level by RMS, but cap the crest factor so sparse/clicky cues cannot spike
+            ref = max(np.sqrt(np.mean(y ** 2)), np.max(np.abs(y)) / 6) + 1e-9
+            y = y / ref * db(gain) * 0.35
             i0 = int(t0 * SR)
             i1 = min(n, i0 + len(y))
             mix[i0:i1] += y[: i1 - i0]
