@@ -1,0 +1,200 @@
+[
+ {
+  "name": "1a hook establish",
+  "scene": 1,
+  "t0": 0,
+  "t1": 3
+ },
+ {
+  "name": "1b ropes fray and snap",
+  "scene": 1,
+  "t0": 3,
+  "t1": 6
+ },
+ {
+  "name": "1c falling car",
+  "scene": 1,
+  "t0": 6,
+  "t1": 7.8
+ },
+ {
+  "name": "1d governor trips",
+  "scene": 1,
+  "t0": 7.8,
+  "t1": 10.6
+ },
+ {
+  "name": "1e lever pulled",
+  "scene": 1,
+  "t0": 10.6,
+  "t1": 11.799999999999999
+ },
+ {
+  "name": "1f safety gear bites",
+  "scene": 1,
+  "t0": 11.799999999999999,
+  "t1": 15.2
+ },
+ {
+  "name": "1g held - why?",
+  "scene": 1,
+  "t0": 15.2,
+  "t1": 20
+ },
+ {
+  "name": "2a ropes on car",
+  "scene": 2,
+  "t0": 20,
+  "t1": 24.6
+ },
+ {
+  "name": "2b rope macro",
+  "scene": 2,
+  "t0": 24.6,
+  "t1": 29.25
+ },
+ {
+  "name": "3a sheave",
+  "scene": 3,
+  "t0": 29.25,
+  "t1": 34.05
+ },
+ {
+  "name": "3b groove cutaway",
+  "scene": 3,
+  "t0": 34.05,
+  "t1": 38.5
+ },
+ {
+  "name": "4a motor",
+  "scene": 4,
+  "t0": 38.5,
+  "t1": 41.9
+ },
+ {
+  "name": "4b motor cutaway",
+  "scene": 4,
+  "t0": 41.9,
+  "t1": 47.75
+ },
+ {
+  "name": "5a counterweight",
+  "scene": 5,
+  "t0": 47.75,
+  "t1": 52.15
+ },
+ {
+  "name": "5b car up / cwt down",
+  "scene": 5,
+  "t0": 52.15,
+  "t1": 57
+ },
+ {
+  "name": "6 complete traction",
+  "scene": 6,
+  "t0": 57,
+  "t1": 66.25
+ },
+ {
+  "name": "7 machine brake",
+  "scene": 7,
+  "t0": 66.25,
+  "t1": 75.5
+ },
+ {
+  "name": "8 governor",
+  "scene": 8,
+  "t0": 75.5,
+  "t1": 84.75
+ },
+ {
+  "name": "9 flyweights",
+  "scene": 9,
+  "t0": 84.75,
+  "t1": 94
+ },
+ {
+  "name": "10 governor rope",
+  "scene": 10,
+  "t0": 94,
+  "t1": 103.25
+ },
+ {
+  "name": "11 safety gear",
+  "scene": 11,
+  "t0": 103.25,
+  "t1": 112.5
+ },
+ {
+  "name": "12 guide rails",
+  "scene": 12,
+  "t0": 112.5,
+  "t1": 121.75
+ },
+ {
+  "name": "13 buffer",
+  "scene": 13,
+  "t0": 121.75,
+  "t1": 131
+ },
+ {
+  "name": "14 complete safety",
+  "scene": 14,
+  "t0": 131,
+  "t1": 140.25
+ },
+ {
+  "name": "15 traction vs hydraulic",
+  "scene": 15,
+  "t0": 140.25,
+  "t1": 149.5
+ },
+ {
+  "name": "16a many ropes",
+  "scene": 16,
+  "t0": 149.5,
+  "t1": 154.1
+ },
+ {
+  "name": "16b layered protection",
+  "scene": 16,
+  "t0": 154.1,
+  "t1": 158.75
+ },
+ {
+  "name": "17a ropes + brake",
+  "scene": 17,
+  "t0": 158.75,
+  "t1": 162.35
+ },
+ {
+  "name": "17b governor",
+  "scene": 17,
+  "t0": 162.35,
+  "t1": 164.75
+ },
+ {
+  "name": "17c pit - safety gear",
+  "scene": 17,
+  "t0": 164.75,
+  "t1": 166.35
+ },
+ {
+  "name": "17d door lock",
+  "scene": 17,
+  "t0": 166.35,
+  "t1": 168
+ },
+ {
+  "name": "18a continuous reveal",
+  "scene": 18,
+  "t0": 168,
+  "t1": 176.4
+ },
+ {
+  "name": "18b doors open in lobby",
+  "scene": 18,
+  "t0": 176.4,
+  "t1": 180
+ }
+]
