@@ -933,7 +933,7 @@ function buildComparison(g, M, A) {
     const top = y - 0.3, bot = -3.4; ram.scale.y = top - bot; ram.position.set(0, (top + bot) / 2, 0);
     A.cmpPiston.position.set(0.12, Math.max(0.3, top - 0.6), 0.1);
     const pumping = t < 7 ? 1 : 0;
-    P.flow.forEach((d, i) => { const s = ((i / P.flow.length) + t * 0.35 * pumping) % 1; d.position.copy(flowCurve.getPointAt(s)); d.visible = pumping > 0; });
+    P.flow.forEach((d, i) => { const s = ((((i / P.flow.length) + Math.max(0, t) * 0.35 * pumping) % 1) + 1) % 1; d.position.copy(flowCurve.getPointAt(s)); d.visible = pumping > 0; });
   };
   return P;
 }
