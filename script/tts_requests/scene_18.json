@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    அடுத்த முறை அந்தப் பிரஷைப் பார்க்கும்போது நினைவில் வையுங்கள்: <break time=\"250ms\"/> அது சுத்தம் செய்யும் கருவி அல்ல. <break time=\"350ms\"/> ஆபத்தான ஓரத்திலிருந்து நம்மை விலக்கும் சிறிய பொறியியல் பாதுகாப்பு. <break time=\"350ms\"/> மஞ்சள் கோட்டுக்குள் நில்லுங்கள்.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1.12,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

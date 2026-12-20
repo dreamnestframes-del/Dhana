@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    ஒரே இயந்திரம், <break time=\"150ms\"/> பல அடுக்குகள்: <break time=\"250ms\"/> நகரும் படிகள், <break time=\"150ms\"/> சங்கிலி, <break time=\"150ms\"/> உருளைகள், <break time=\"150ms\"/> அசையாத பலகை, <break time=\"150ms\"/> பிரஷ், <break time=\"150ms\"/> உணரி. <break time=\"350ms\"/> ஒவ்வொரு எஸ்கலேட்டரிலும் இவை ஒரே மாதிரி இருக்காது; <break time=\"250ms\"/> ஆனால் நோக்கம் ஒன்றுதான்.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1.06,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

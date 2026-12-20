@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    காலணி ஓரத்தை நெருங்கும்போது, <break time=\"150ms\"/> முதலில் இழைகள்தான் தொடுகின்றன. <break time=\"350ms\"/> அந்த மென்மையான தொடுதல் ஒரு நினைவூட்டல்: <break time=\"250ms\"/> ஓரத்திலிருந்து விலகி நில். <break time=\"350ms\"/> பயணி இயல்பாகவே காலை உள்ளே நகர்த்துகிறார்.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1.06,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

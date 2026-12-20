@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    மென்மையான காலணி, <break time=\"150ms\"/> தளர்வான ஆடை முனை, <break time=\"150ms\"/> காலணிக் கயிறு. <break time=\"350ms\"/> இவை பலகையில் உரசி மெதுவாகும்போது, <break time=\"150ms\"/> நகரும் படி அவற்றை இடைவெளிக்குள் இழுக்கலாம்.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

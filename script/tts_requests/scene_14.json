@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    ஏதேனும் பொருள் சிக்கிப் பலகையைத் தள்ளினால்? <break time=\"350ms\"/> பல எஸ்கலேட்டர்களில், <break time=\"150ms\"/> பலகையின் பின்னால், <break time=\"150ms\"/> முனைகளுக்கு அருகில் பாதுகாப்பு உணரிகள் இருக்கின்றன. <break time=\"350ms\"/> பலகை தள்ளப்பட்டால், <break time=\"150ms\"/> உணரி செயல்படுகிறது.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1.12,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

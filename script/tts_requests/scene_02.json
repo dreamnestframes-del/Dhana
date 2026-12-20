@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    முதலில் இயந்திரத்தைப் பார்ப்போம். <break time=\"350ms\"/> படிக்கட்டுகள் தொடர்ந்து நகர்கின்றன. <break time=\"350ms\"/> இருபுறமும் உள்ள பக்கவாட்டுப் பலகைகள் அசையாமல் நிற்கின்றன. <break time=\"350ms\"/> கைப்பிடி படிகளுடன் சேர்ந்து நகர்கிறது.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1.06,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

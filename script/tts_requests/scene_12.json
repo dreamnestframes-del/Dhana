@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    பராமரிப்பின்போது பொறியாளர்கள் படியின் இருபுறமும் இடைவெளியை அளவீட்டுக் கருவியால் சோதிக்கின்றனர். <break time=\"350ms\"/> அனுமதிக்கப்பட்ட அளவை நாட்டின் தரநிலைகளும் உற்பத்தியாளரும் நிர்ணயிக்கின்றனர்.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1.12,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}

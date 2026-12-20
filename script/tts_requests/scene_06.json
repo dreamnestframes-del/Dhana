@@ -1,0 +1,19 @@
+{
+  "input": {
+    "ssml": "<speak>\n  <prosody rate=\"100%\" pitch=\"-1st\">\n    இதற்கு ஒரு எளிய பொறியியல் தீர்வு: <break time=\"250ms\"/> பலகையின் நீளம் முழுவதும் ஒரு பிரஷ் வரிசை. <break time=\"350ms\"/> இது சுத்தம் செய்வதற்கல்ல; <break time=\"250ms\"/> காலை ஓரத்திலிருந்து விலக்கி வைப்பதற்கு.\n  </prosody>\n</speak>\n"
+  },
+  "voice": {
+    "languageCode": "ta-IN",
+    "name": "ta-IN-Wavenet-B",
+    "ssmlGender": "MALE"
+  },
+  "audioConfig": {
+    "audioEncoding": "MP3",
+    "speakingRate": 1.06,
+    "pitch": -1,
+    "sampleRateHertz": 48000,
+    "effectsProfileId": [
+      "headphone-class-device"
+    ]
+  }
+}
