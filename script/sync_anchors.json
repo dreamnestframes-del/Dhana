@@ -1,0 +1,287 @@
+{
+ "_note": "Picture-to-word sync points. For every scene: [natural scene time (s) of a visual event or label in web/src/shots.js, exact phrase in that scene's paragraph]. tools/sync_voice.py finds when the phrase is spoken and warps the scene's picture (piecewise-linear, speed limits applied) so the event lands on the word. Scene 1 uses paragraphs 1A+1B.",
+ "1": [
+  [
+   5.75,
+   "அறுந்துடுச்சு"
+  ],
+  [
+   8.2,
+   "Governor"
+  ],
+  [
+   11.8,
+   "கீழே Safety"
+  ],
+  [
+   15.1,
+   "லிஃப்ட் நின்னுடுச்சு"
+  ],
+  [
+   16.3,
+   "ஏன் விழல"
+  ]
+ ],
+ "2": [
+  [
+   1.6,
+   "Steel Suspension Ropes"
+  ],
+  [
+   4.6,
+   "ஒவ்வொரு rope"
+  ],
+  [
+   6.3,
+   "steel wire"
+  ]
+ ],
+ "3": [
+  [
+   0.9,
+   "Traction Sheave"
+  ],
+  [
+   4.8,
+   "Sheave சுத்தும்போது"
+  ]
+ ],
+ "4": [
+  [
+   0.5,
+   "Electric Motor"
+  ],
+  [
+   3.4,
+   "நிலையா"
+  ],
+  [
+   5.1,
+   "Stator"
+  ],
+  [
+   6.4,
+   "Rotor"
+  ]
+ ],
+ "5": [
+  [
+   0.7,
+   "Counterweight"
+  ],
+  [
+   4.4,
+   "கார் மேலே"
+  ]
+ ],
+ "6": [
+  [
+   0.3,
+   "Motor,"
+  ],
+  [
+   0.9,
+   "Sheave-ஐச்"
+  ],
+  [
+   2.6,
+   "Ropes,"
+  ],
+  [
+   5.0,
+   "காரையும்"
+  ],
+  [
+   5.6,
+   "Counterweight-ஐயும்"
+  ],
+  [
+   6.4,
+   "Guide Rails"
+  ]
+ ],
+ "7": [
+  [
+   0.5,
+   "Machine Brake"
+  ],
+  [
+   1.1,
+   "Spring"
+  ],
+  [
+   2.7,
+   "electromagnet"
+  ],
+  [
+   4.45,
+   "power போனா"
+  ]
+ ],
+ "8": [
+  [
+   3.6,
+   "Overspeed Governor"
+  ]
+ ],
+ "9": [
+  [
+   1.6,
+   "Centrifugal Flyweights"
+  ],
+  [
+   6.45,
+   "latch"
+  ]
+ ],
+ "10": [
+  [
+   1.3,
+   "Governor Rope"
+  ],
+  [
+   4.45,
+   "rope-ஐ நிறுத்தினதும்"
+  ],
+  [
+   5.0,
+   "கார் கீழே நகர"
+  ]
+ ],
+ "11": [
+  [
+   0.7,
+   "Safety Gear"
+  ],
+  [
+   2.6,
+   "wedges"
+  ],
+  [
+   4.4,
+   "guide rail"
+  ],
+  [
+   6.4,
+   "உராய்வால"
+  ]
+ ],
+ "12": [
+  [
+   0.5,
+   "Guide Rails"
+  ],
+  [
+   1.9,
+   "Guide shoes"
+  ],
+  [
+   6.2,
+   "Safety Gear"
+  ]
+ ],
+ "13": [
+  [
+   0.7,
+   "Elevator Buffer"
+  ],
+  [
+   4.09,
+   "buffer அழுத்தப்பட்டு"
+  ]
+ ],
+ "14": [
+  [
+   0.3,
+   "Ropes,"
+  ],
+  [
+   0.9,
+   "Machine Brake"
+  ],
+  [
+   1.6,
+   "Overspeed Governor"
+  ],
+  [
+   3.2,
+   "Governor Rope"
+  ],
+  [
+   5.2,
+   "Safety Gear"
+  ],
+  [
+   5.9,
+   "Guide Rails"
+  ],
+  [
+   7.0,
+   "Buffer."
+  ]
+ ],
+ "15": [
+  [
+   2.2,
+   "motor,"
+  ],
+  [
+   2.7,
+   "ropes,"
+  ],
+  [
+   3.2,
+   "counterweight"
+  ],
+  [
+   5.4,
+   "pump"
+  ],
+  [
+   6.0,
+   "cylinder"
+  ],
+  [
+   6.6,
+   "piston"
+  ]
+ ],
+ "16": [
+  [
+   0.4,
+   "ஒரே கயிற்றுல"
+  ],
+  [
+   4.6,
+   "பல அடுக்குப்"
+  ],
+  [
+   7.2,
+   "ஆனாலும்"
+  ]
+ ],
+ "17": [
+  [
+   3.6,
+   "governor,"
+  ],
+  [
+   6.0,
+   "safety gear,"
+  ],
+  [
+   7.6,
+   "door locks"
+  ]
+ ],
+ "18": [
+  [
+   0.2,
+   "traction machine"
+  ],
+  [
+   9.55,
+   "மறைந்திருக்கிறது"
+  ]
+ ]
+}

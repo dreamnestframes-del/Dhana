@@ -1,0 +1,10 @@
+node_modules/
+render/frames*/
+render/render*.log
+audio/*.wav
+!audio/override/*.wav
+out/*.wav
+*.tmp
+out/*
+!out/*_share.mp4
+__pycache__/
