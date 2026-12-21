@@ -34,8 +34,8 @@ export function makeSky() {
         vec2 p = d.xz/(d.y+0.08)*uScale;
         vec2 q = p*0.85 + vec2(uTime*0.012, uTime*0.004);
         float n = fbm(q*1.3) + 0.35*fbm(q*4.0+3.1) - 0.17;
-        float thr = 1.0 - uCoverage;
-        float dens = smoothstep(thr*0.75, thr*0.75+0.32, n);
+        float thr = 1.0 - uCoverage*0.92;
+        float dens = smoothstep(thr - 0.12, thr + 0.16, n);
         vec2 so = normalize(uSunDir.xz+1e-4)*0.06;
         float n2 = fbm((q+so)*1.3) + 0.35*fbm((q+so)*4.0+3.1) - 0.17;
         float light = clamp(0.55 + (n - n2)*5.0, 0.0, 1.0);
@@ -60,9 +60,9 @@ export function setSun(skyObj, elevDeg, azimDeg, opts = {}) {
   const sun = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
   const u = skyObj.sky.material.uniforms;
   u.sunPosition.value.copy(sun);
-  u.turbidity.value = opts.turbidity ?? 6;
-  u.rayleigh.value = opts.rayleigh ?? 1.6;
-  u.mieCoefficient.value = opts.mie ?? 0.005;
+  u.turbidity.value = opts.turbidity ?? 2.0;
+  u.rayleigh.value = opts.rayleigh ?? 1.0;
+  u.mieCoefficient.value = opts.mie ?? 0.003;
   u.mieDirectionalG.value = opts.mieG ?? 0.8;
   skyObj.cloudMat.uniforms.uSunDir.value.copy(sun);
   return sun;
@@ -133,7 +133,7 @@ export function makeOcean() {
         vec3 T = vec3(1.0,0.0,0.0), B = vec3(0.0,0.0,1.0), disp = vec3(0.0);
         for (int i=0;i<8;i++){
           vec4 w = uW[i]; vec2 d = normalize(w.xy); float k = 6.28318/w.w; float c = sqrt(9.81/k);
-          float wa = w.z*fade; float a = wa/k; float f = k*(dot(d,xz) - c*uTime) + float(i)*1.7;
+          float wa = w.z*fade*clamp(1.0 - dist/(w.w*40.0), 0.0, 1.0); float a = wa/k; float f = k*(dot(d,xz) - c*uTime) + float(i)*1.7;
           float cf = cos(f), sf = sin(f);
           disp += vec3(d.x*a*cf, a*sf, d.y*a*cf);
           T += vec3(-d.x*d.x*wa*sf, d.x*wa*cf, -d.x*d.y*wa*sf);
@@ -148,13 +148,13 @@ export function makeOcean() {
       uniform float uTime, uDetail, uFoamAmt, uFoamThr, uSunSpec, uFogDensity; uniform vec2 uFlow;
       varying vec3 vWP; varying vec3 vN; varying float vH; varying float vJ;
       vec2 detailGrad(vec2 p, float t, float dist){
-        vec2 g = vec2(0.0); float L = 7.0; float ang = 0.4;
+        vec2 g = vec2(0.0); float L = 11.0; float ang = 0.4;
         for (int i=0;i<22;i++){
           vec2 d = vec2(cos(ang), sin(ang)); float k = 6.28318/L; float c = sqrt(9.81/k);
           float fade = clamp(1.0 - dist/(L*90.0), 0.0, 1.0);
           float f = k*(dot(d,p - uFlow*t) - c*t) + float(i)*2.1;
-          g += d * (0.075 * cos(f) * fade);
-          L *= 0.84; ang += 2.39996;
+          g += d * (0.05 * cos(f) * fade);
+          L *= 0.86; ang += 2.39996;
         }
         return g;
       }
@@ -182,7 +182,7 @@ export function makeOcean() {
         vec3 hz = textureCube(uSky, normalize(vec3(-V.x, 0.015, -V.z))).rgb;
         float fogF = 1.0 - exp(-dist*uFogDensity);
         col = mix(col, hz, clamp(fogF, 0.0, 1.0));
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(min(col, vec3(40.0)), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -214,4 +214,15 @@ export class EnvCapture {
     this.envRT = this.pmrem.fromCubemap(this.rt.texture);
     return { cube: this.rt.texture, env: this.envRT.texture };
   }
+}
+
+// CPU copy of the Gerstner displacement (for floating props)
+export function waveHeight(waves, amp, x, z, t) {
+  let y = 0;
+  for (let i = 0; i < waves.length; i++) {
+    const w = waves[i]; const len = Math.hypot(w.x, w.y); const dx = w.x / len, dz = w.y / len;
+    const k = 2 * Math.PI / w.w; const c = Math.sqrt(9.81 / k); const a = w.z * amp / k;
+    y += a * Math.sin(k * (dx * x + dz * z - c * t) + i * 1.7);
+  }
+  return y;
 }

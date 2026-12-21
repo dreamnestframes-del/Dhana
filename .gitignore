@@ -1,3 +1,9 @@
 node_modules/
 sea-salt-video/audio/raw/
 sea-salt-video/output/
+sea-salt-video/audio/ref/
+sea-salt-video/audio/voice_in/voice.wav
+sea-salt-video/audio/voice_tight.wav
+sea-salt-video/audio/sfx.wav
+sea-salt-video/audio/final_mix.wav
+sea-salt-video/audio/narration_guide.wav
