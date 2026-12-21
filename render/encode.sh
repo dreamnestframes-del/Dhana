@@ -25,12 +25,10 @@ norm() { # in out target_LUFS prefilter
 norm audio/sfx_mix.wav audio/sfx_master.wav -19 "acompressor=threshold=-24dB:ratio=2.5:attack=10:release=400,"
 AUDIO=audio/sfx_master.wav; NAME=how_elevators_prevent_falling_sfx
 
-# 3) optional voice: SFX ducked under the narration, final loudness -14 LUFS (Shorts/Reels)
+# 3) optional voice: SFX stems ducked under the narration (audio/mix_voice.py), final loudness -14 LUFS (Shorts/Reels)
 if [ "$VOICE" = 1 ]; then
-  ffmpeg -v error -y -i audio/sfx_master.wav -i audio/voice_aligned.wav -filter_complex \
-   "[1:a]aresample=48000,pan=stereo|c0=c0|c1=c0,highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=150,volume=1.6,apad[v];\
-    [v]asplit=2[v1][v2];[0:a][v1]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[duck];\
-    [duck][v2]amix=inputs=2:normalize=0:duration=first" -ar 48000 -c:a pcm_s24le audio/mix_voice_raw.wav
+  # duck the SFX stems (beds -18 dB, events -10 dB) wherever the narration speaks, voice on top
+  python3 audio/mix_voice.py audio/sfx_mix audio/voice_aligned.wav audio/mix_voice_raw.wav
   norm audio/mix_voice_raw.wav audio/final_mix.wav -14 ""
   AUDIO=audio/final_mix.wav; NAME=how_elevators_prevent_falling_voice
 fi

@@ -49,13 +49,15 @@ render/encode.sh          # -> out/how_elevators_prevent_falling_sfx.mp4
 The script runs these steps:
 
 1. **`audio/gen_sfx.py`** synthesizes every event in the audio plan and the continuous beds into `audio/sfx_mix.wav`.
-   - The events include rope creak, wire pings, rope snap, whip, fall air, governor clicks, jaw clamp, lever, wedge bite, metal grinding, heavy stop, brake clack, solenoid, motor start/stop, buffer hit, oil hiss, footsteps, gauge, latch, chime and door operator.
-   - The beds are shaft, machine room, lobby, steady motor hum (loudness follows speed), sheave, travel rumble, governor whirr and ticks, pump and fall air.
-   - Each acoustic space has its own room reverb.
-   - No continuous tones at all: the beds are noise only, with no mains hum, so there is no drone that could read as background music. No sound changes pitch with speed and nothing sweeps or howls, so nothing sounds like a siren. Impacts have short rings and the reverb is light.  `tools/check_tonal.py` lists any sustained gliding tones in a mix.
-   - Only real-world sounds are mixed. Non-diegetic cues in the plan (`uiTick`, `cutawayWhoosh`, `whooshSoft`, `titleHit`, `slowRumble`, `wireStretch`) are skipped (`NON_DIEGETIC` in `gen_sfx.py`).
+   - The events include rope creak, wire pings, rope snap, whip, fall air, governor clicks, jaw clamp, lever, wedge bite, metal grinding, heavy stop, brake clack, solenoid release, motor start/stop, buffer hit, oil flow, footsteps, gauge, latch, car arrival and door operator.
+   - The beds are shaft, machine room, lobby, motor rumble (loudness follows speed), sheave, travel rumble, governor whirr and ticks, pump and fall air. All beds are low-frequency noise (low-passed, mostly below 400–800 Hz), so there is no hiss or radio-like static.
+   - Each acoustic space has its own short, dark room reverb (light wet level). The whole SFX mix is low-passed at 7 kHz.
+   - No continuous tones at all: the beds are noise only, with no mains hum, so there is no drone that could read as background music. No sound changes pitch with speed and nothing sweeps or howls, so nothing sounds like a siren. Impacts are built from short noise bursts, not ringing sine partials, so nothing sounds like a bell; there is no arrival ding.  `tools/check_tonal.py` lists any sustained gliding tones in a mix.
+   - `gen_sfx.py` also writes the two stems `audio/sfx_mix_beds.wav` and `audio/sfx_mix_events.wav` for the voice mix.
+   - Only real-world sounds are mixed. Non-diegetic cues in the plan (`uiTick`, `cutawayWhoosh`, `whooshSoft`, `titleHit`, `slowRumble`, `wireStretch`, `chime`, `solenoidHum`) are skipped (`NON_DIEGETIC` in `gen_sfx.py`).
 2. **Mastering:** gentle compression, then two-pass linear loudnorm to −19 LUFS, written to `audio/sfx_master.wav`.
-3. **Encoding:** H.264 (CRF 17, yuv420p) plus AAC 256 kbps at 48 kHz, with faststart.
+3. **Voice mix (`--voice`): `audio/mix_voice.py`.** While the narrator speaks, the beds go down 18 dB and the action sounds 10 dB. A second safeguard holds any loud hit that lands on a word at least 12 dB under the voice. Between paragraphs everything comes back up. The voice gets only a 70 Hz high-pass and a gentle de-esser (sharp "s" peaks −6 dB at most): no compression or EQ colour. Then two-pass loudnorm to −14 LUFS → `audio/final_mix.wav`. `--stems` also writes the ducked SFX and the voice exactly as mixed, for checking.
+4. **Encoding:** H.264 (CRF 17, yuv420p) plus AAC 256 kbps at 48 kHz, with faststart.
 
 **Real recordings.** To use a recorded sound instead of a synthesized one, put `audio/override/<eventName>.wav` (e.g. `brakeClack.wav`) there and run `encode.sh` again.
 

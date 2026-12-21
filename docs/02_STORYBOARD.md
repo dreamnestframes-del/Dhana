@@ -9,7 +9,7 @@ All shots are defined in `web/src/shots.js` and are pure functions of time, so t
 - A Tamil chapter tag at the top.
 - Honesty tags at the bottom whenever a shot is simulated, slowed down, cut away, enlarged or exaggerated.
 - No human body. The technician is a translucent "ghost" figure.
-- No music, no siren-like gliding tones, and no non-diegetic sounds: no UI ticks, transition whooshes, cinematic hits or drones. Only real-world sounds of the machine and its spaces, plus the narration. Every visible action has its own synthesized sound (see `audio/gen_sfx.py`).
+- No music, no siren-like gliding tones, and no non-diegetic sounds: no UI ticks, transition whooshes, cinematic hits or drones. Only real-world sounds of the machine and its spaces, plus the narration. Every visible action has its own synthesized sound (see `audio/gen_sfx.py`). No bell-like rings and no hiss. While the narrator speaks, all other sound is ducked under the voice (`audio/mix_voice.py`).
 
 **Chapters**
 - இயக்கம் · TRACTION SYSTEM (2–6)
@@ -55,15 +55,15 @@ Screen time is slowed with a labelled time-warp so that the mechanism can be see
 
 | Shot | Picture | Labels | Sound |
 |---|---|---|---|
-| 3a | Machine room: the sheave turns and the rope set runs over it. | TRACTION SHEAVE | Motor hum, sheave rumble |
-| 3b | Front cutaway of the sheave rim showing the ropes seated in their grooves. Tag: "வெட்டுக் காட்சி (Cutaway)". | ROPE GROOVES | Motor hum, sheave |
+| 3a | Machine room: the sheave turns and the rope set runs over it. | TRACTION SHEAVE | Motor rumble, sheave |
+| 3b | Front cutaway of the sheave rim showing the ropes seated in their grooves. Tag: "வெட்டுக் காட்சி (Cutaway)". | ROPE GROOVES | Motor rumble, sheave |
 
 ## Scene 4 · Electric Motor (0:38.5 – 0:47.75)
 
 | Shot | Picture | Labels | Sound |
 |---|---|---|---|
-| 4a | The traction machine: housing, sheave and brake. | ELECTRIC MOTOR | Motor start, hum |
-| 4b | Quarter-section cutaway. The stator coils glow in a rotating phase pattern (illustrating the rotating magnetic field) and the magnet rotor turns. Tag: "வெட்டுக் காட்சி (Cutaway)". | STATOR · ROTOR | Motor hum with speed |
+| 4a | The traction machine: housing, sheave and brake. | ELECTRIC MOTOR | Motor start, rumble |
+| 4b | Quarter-section cutaway. The stator coils glow in a rotating phase pattern (illustrating the rotating magnetic field) and the magnet rotor turns. Tag: "வெட்டுக் காட்சி (Cutaway)". | STATOR · ROTOR | Motor rumble with speed |
 
 ## Scene 5 · Counterweight (0:47.75 – 0:57)
 
@@ -86,7 +86,7 @@ Labels: MACHINE BRAKE, SPRING, ELECTROMAGNET.
 
 Tag: "இடைவெளி காட்சிக்காக மிகைப்படுத்தப்பட்டது" (the gap is exaggerated).
 
-Sound: solenoid hum, solenoid off, brake clack, motor stop.
+Sound: solenoid off, brake clack, motor stop.
 
 ## Scene 8 · Overspeed Governor (1:15.5 – 1:24.75)
 
@@ -195,4 +195,4 @@ Tag: "பராமரிப்பு நேரம் · லிஃப்ட் �
 | Shot | Picture | Sound |
 |---|---|---|
 | 18a | One continuous move from the traction machine, past the governor and counterweight, down the rails to the buffer. Labels appear in sequence: TRACTION MACHINE, OVERSPEED GOVERNOR, COUNTERWEIGHT, SAFETY GEAR, GUIDE RAILS, BUFFER. | Machine room → shaft, travel |
-| 18b | Ground-floor lobby. The car arrives, the chime sounds, and the car and landing doors open. | Lobby tone, car arrive, single arrival ding, doors rolling |
+| 18b | Ground-floor lobby. The car arrives and the car and landing doors open. | Lobby room sound, car arrive, doors rolling (no chime) |
