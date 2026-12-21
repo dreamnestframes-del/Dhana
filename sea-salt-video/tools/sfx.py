@@ -5,7 +5,8 @@
 
 All sounds are generated procedurally (filtered noise, resonances, decays); no recorded samples.
 Beds per scene: sea waves, rain (+distant thunder), river, wind, deep-sea rumble + bubbles.
-Beds duck by ~7 dB while the narrator speaks.
+Beds sit ~10 dB lower overall, duck by 18 dB while the narrator speaks, and the speech band
+(250 Hz-5 kHz) is cut a further 8 dB under the voice so nothing masks the words.
 """
 import json, subprocess
 from pathlib import Path
@@ -106,20 +107,24 @@ def main():
     mix = sum(beds[k] * gains[k] for k in beds)
     # thunder (distant) in storm scenes
     s5 = TL['scenes'][4]; s7 = TL['scenes'][6]
-    mix += thunder(n, s5['start'] + 0.3) * db(-17) + thunder(n, s7['start'] + 1.2) * db(-19)
+    mix += thunder(n, s5['start'] + 0.3) * db(-30) + thunder(n, s7['start'] + 1.2) * db(-32)
+    mix *= db(-10)  # whole bed well below the narration
     # ducking under the voice
-    t = np.arange(n) / SR; duck = np.ones(n, np.float32)
+    t = np.arange(n) / SR; act = np.zeros(n, np.float32)
     for sc in TL['scenes']:
-        a, b = sc['voiceStart'] - 0.15, sc['voiceEnd'] + 0.2
-        duck = np.minimum(duck, 1 - (1 - db(-7)) * np.clip((t - a) / 0.25, 0, 1) * np.clip((b - t) / 0.35, 0, 1))
-    mix = lp(mix * duck, 14000)
+        a, b = sc['voiceStart'] - 0.2, sc['voiceEnd'] + 0.25
+        act = np.maximum(act, np.clip((t - a) / 0.3, 0, 1) * np.clip((b - t) / 0.4, 0, 1))
+    duck = 1 - (1 - db(-18)) * act
+    mid = bp(mix, 250, 5000, 2)                      # speech band of the bed
+    mix = mix - mid * (1 - db(-8)) * act             # carve it out under the voice
+    mix = lp(mix * duck, 12000)
     mix = mix[:int(DUR * SR)]
     wavfile.write(ROOT / 'audio' / 'sfx.wav', SR, (np.clip(mix, -1, 1) * 32767).astype(np.int16))
     # final mix: voice + sfx, loudness normalised
     out = ROOT / 'audio' / 'final_mix.wav'
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(ROOT / 'audio' / 'voice_synced.wav'), '-i', str(ROOT / 'audio' / 'sfx.wav'),
-                    '-filter_complex', '[0]volume=1.0,apad[v];[1]volume=1.0[s];[v][s]amix=inputs=2:normalize=0:duration=longest,'
-                    f'atrim=0:{DUR:.3f},loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[o]', '-map', '[o]', '-ac', '2', str(out)], check=True)
+                    '-filter_complex', '[0]loudnorm=I=-15:TP=-2:LRA=7,aresample=48000,apad[v];[1]aresample=48000[s];[v][s]amix=inputs=2:normalize=0:duration=longest,'
+                    f'atrim=0:{DUR:.3f},alimiter=limit=0.89:level=false[o]', '-map', '[o]', '-ac', '2', str(out)], check=True)
     print('wrote', out)
 
 if __name__ == '__main__':

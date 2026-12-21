@@ -34,3 +34,15 @@ size comparison diorama, simplified vent/sediment cut-aways. The 3D is procedura
 (semi-realistic), not photoreal ray tracing.
 
 See `docs/SCIENCE_NOTES.md` for every claim and its source.
+
+## Fix: duplicated first paragraph in the ElevenLabs take
+
+The uploaded ElevenLabs mp3 spoke paragraph 1 twice (raw 11.44–22.63 s repeats 0–11.2 s; found by
+MFCC self-similarity, lag ≈ 11.2 s, and it was the only repeat in the file). The duplicate is cut at mid-silence
+points before alignment:
+
+    ffmpeg -i audio/voice_in/voice.wav -filter_complex "[0]atrim=0:11.24,asetpts=PTS-STARTPTS[a];[0]atrim=start=22.38,asetpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=0:a=1" audio/voice_in/voice_clean.wav
+    python3 tools/sync_voice.py audio/voice_in/voice_clean.wav 179
+
+New duration 175.13 s at tempo 1.0 (no speed change). The sound bed was also lowered (~25 dB under the
+voice, 18 dB duck + speech-band cut while the narrator speaks) because it was masking the narration.
