@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<title>Dhana 3D</title>
+<style>
+@font-face{font-family:Baloo;src:url(baloo-thambi-2-tamil-800-normal.woff2) format('woff2');font-weight:800;unicode-range:U+0B80-0BFF,U+200C-200D,U+25CC}
+@font-face{font-family:Baloo;src:url(baloo-thambi-2-latin-800-normal.woff2) format('woff2');font-weight:800}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#c{position:absolute;inset:0;width:1080px;height:1920px;display:block}
+#cap{position:absolute;left:70px;right:70px;top:1370px;display:flex;justify-content:center;pointer-events:none}
+#pill{position:relative;padding:34px 46px 40px;border-radius:56px;
+  background:linear-gradient(135deg,rgba(12,8,22,.66),rgba(20,14,40,.6));
+  border:4px solid rgba(255,255,255,.35);
+  box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 0 40px rgba(255,255,255,.08);
+  text-align:center;line-height:1.32;font-family:Baloo,sans-serif;font-weight:800;font-size:70px;color:#fff;
+  transform-origin:50% 60%;opacity:0}
+#pill:before{content:"";position:absolute;inset:-4px;border-radius:56px;padding:4px;
+  background:var(--ring,linear-gradient(90deg,#ff3fa4,#ffd23f,#3fffd2,#3f8cff,#c23fff));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.w{display:inline-block;margin:0 .14em;opacity:.0;transform:translateY(30px) scale(.6);
+  text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 24px rgba(0,0,0,.35)}
+.w.on{opacity:1;transform:none}
+.w.cur{color:var(--hl,#ffe34d);transform:scale(1.13);text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 34px var(--hlg,rgba(255,220,60,.9))}
+.w.past{color:#fff}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="cap"><div id="pill"></div></div>
+<script type="module" src="scene2.js"></script>
+</body>
+</html>
