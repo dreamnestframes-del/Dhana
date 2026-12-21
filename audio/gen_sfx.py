@@ -94,26 +94,24 @@ def s_ropeCreak(o):
     return norm(body * e, 0.55)
 
 def s_ropeSnap(o):
-    f = o.get('f', 1.0); dur = 2.2; t = tt(dur)
+    """ropes parting: sharp crack + heavy thump + short metallic ring (no twang glide, no long ring)"""
+    f = o.get('f', 1.0); dur = 1.2; t = tt(dur)
     crack = impulse_noise(dur, 0.006, 800, 14000) * 1.6
-    pitch = np.exp(-t * 1.5)
-    twang = np.zeros_like(t)
-    for k, a in zip([1, 2, 3, 5], [1, 0.55, 0.35, 0.2]):
-        fk = 105 * f * k * (0.92 + 0.08 * pitch)
-        twang += a * np.exp(-t / (0.55 / k ** 0.5)) * np.sin(2 * np.pi * np.cumsum(fk) / SR)
-    ring = modes([930 * f, 1470 * f, 2330 * f, 3720 * f], [1.1, 0.8, 0.55, 0.35], [0.6, 0.5, 0.35, 0.25], dur, 0.03, seed=7)
-    thump = np.exp(-t / 0.12) * np.sin(2 * np.pi * 48 * t)
-    return norm(crack + 0.8 * twang + 0.45 * ring + 0.9 * thump, 1.0)
+    ring = modes([930 * f, 1470 * f, 2330 * f, 3720 * f], [0.12, 0.09, 0.07, 0.05], [0.6, 0.5, 0.35, 0.25], dur, 0.03, seed=7)
+    thump = np.exp(-t / 0.1) * lp(noise(dur), 120, 2) * 6
+    return norm(crack + 0.45 * ring + 0.9 * thump, 1.0)
 
 def s_ropeWhip(o):
-    dur = 0.6; x = sweep_bp_noise(dur, 300, 3200, 1.2)
-    e = np.sin(np.linspace(0, np.pi, len(x))) ** 2
-    return norm(x * e, 0.7)
+    """loose rope end lashing past: broadband swish, fixed band (no sweep)"""
+    dur = 0.45; x = bp(noise(dur), 500, 6000)
+    e = np.sin(np.linspace(0, np.pi, len(x))) ** 3
+    return norm(x * e, 0.6)
 
 def s_fallWhoosh(o):
-    dur = o.get('dur', 2.0); x = sweep_bp_noise(dur, 180, 900, 0.8)
+    """air rushing past the falling car: broadband rush, steady colour (no rising sweep)"""
+    dur = o.get('dur', 2.0); x = bp(noise(dur), 200, 3000) + 0.6 * lp(noise(dur), 200, 2)
     n = len(x); e = np.minimum(1, np.linspace(0, 4, n)) * np.linspace(1, 0.3, n)
-    return norm(x * e, 0.8)
+    return norm(x * e, 0.7)
 
 def s_slowRumble(o):
     dur = o.get('dur', 8.0); t = tt(dur)
@@ -128,8 +126,9 @@ def s_govClick(o):
     return norm(x, 0.8)
 
 def s_jawClamp(o):
-    x = modes([260, 640, 1130, 2450, 3900], [0.25, 0.18, 0.12, 0.08, 0.05], [1, 0.8, 0.6, 0.4, 0.25], 0.8, 0.02, seed=13)
-    x += 0.7 * impulse_noise(0.8, 0.01, 300, 9000)
+    """governor jaws biting the rope: hard clunk (short rings only)"""
+    x = modes([260, 640, 1130, 2450, 3900], [0.07, 0.05, 0.04, 0.03, 0.02], [1, 0.8, 0.6, 0.4, 0.25], 0.5, 0.02, seed=13)
+    x += 0.9 * impulse_noise(0.5, 0.012, 200, 9000)
     return norm(x, 0.9)
 
 def s_leverClack(o):
@@ -137,10 +136,11 @@ def s_leverClack(o):
     return norm(x, 0.75)
 
 def s_wedgeBite(o):
-    dur = 1.4; t = tt(dur)
-    thump = np.exp(-t / 0.09) * np.sin(2 * np.pi * 68 * t)
-    x = modes([180, 430, 960, 1830, 3500, 5200], [0.55, 0.42, 0.3, 0.2, 0.12, 0.07], [0.9, 0.8, 0.7, 0.5, 0.35, 0.2], dur, 0.02, seed=15)
-    return norm(1.2 * thump + x + 0.8 * impulse_noise(dur, 0.012, 200, 12000), 1.0)
+    """wedges biting the rail: heavy metallic impact, short decay"""
+    dur = 1.0; t = tt(dur)
+    thump = np.exp(-t / 0.09) * lp(noise(dur), 150, 2) * 7
+    x = modes([180, 430, 960, 1830, 3500], [0.12, 0.1, 0.08, 0.06, 0.04], [0.9, 0.8, 0.7, 0.5, 0.35], dur, 0.02, seed=15)
+    return norm(1.2 * thump + x + 1.0 * impulse_noise(dur, 0.015, 200, 12000), 1.0)
 
 def s_screech(o):
     """safety-gear wedges sliding on the rail: broadband metal grinding / scraping, no tonal squeal"""
@@ -157,10 +157,11 @@ def s_screech(o):
     return norm((grit + scrape + body + 0.6 * ticks) * e, 0.85)
 
 def s_heavyStop(o):
-    dur = 2.0; t = tt(dur)
-    x = np.exp(-t / 0.18) * np.sin(2 * np.pi * 44 * t) * 1.3
-    x += modes([92, 165, 312, 590, 1210], [0.8, 0.6, 0.45, 0.3, 0.18], [0.7, 0.6, 0.45, 0.3, 0.2], dur, 0.03, seed=16)
-    x += 0.6 * impulse_noise(dur, 0.03, 150, 6000)
+    """car coming to rest on the rails: deep thud, no ringing"""
+    dur = 1.5; t = tt(dur)
+    x = np.exp(-t / 0.2) * lp(noise(dur), 110, 3) * 9
+    x += modes([92, 165, 312, 590], [0.15, 0.12, 0.09, 0.06], [0.7, 0.6, 0.45, 0.3], dur, 0.03, seed=16)
+    x += 0.7 * impulse_noise(dur, 0.04, 150, 6000)
     return norm(x, 1.0)
 
 def s_settleRattle(o):
@@ -211,20 +212,20 @@ def s_motorStop(o):
     return norm(x, 0.35)
 
 def s_solenoidHum(o):
-    """brake magnet energised: faint low mains hum (100 Hz, almost no harmonics)"""
-    dur = o.get('dur', 3.0); t = tt(dur)
-    x = np.sin(2 * np.pi * 100 * t) + 0.15 * np.sin(2 * np.pi * 200 * t) + 0.3 * lp(noise(dur), 300, 2)
-    return fade(norm(x, 0.08), 0.3, 0.05)
+    """brake magnet energised: practically silent; only a faint electrical hiss (no hum tone)"""
+    dur = o.get('dur', 3.0)
+    return fade(norm(bp(noise(dur), 2000, 7000), 0.02), 0.3, 0.05)
 
 def s_solenoidOff(o):
     x = modes([800, 1900, 3300], [0.04, 0.03, 0.02], [1, 0.6, 0.3], 0.3, seed=21) + 0.3 * impulse_noise(0.3, 0.004, 500, 8000)
     return norm(x, 0.45)
 
 def s_brakeClack(o):
-    dur = 1.0; t = tt(dur)
-    x = modes([720, 1610, 2930, 4210], [0.12, 0.09, 0.06, 0.04], [1, 0.8, 0.55, 0.35], dur, 0.02, seed=22)
-    x += 0.8 * np.exp(-t / 0.05) * np.sin(2 * np.pi * 150 * t) + 0.35 * modes([2410, 2440], [0.4, 0.38], [1, 1], dur, seed=23)
-    x += 0.6 * impulse_noise(dur, 0.006, 400, 11000)
+    """brake shoes slamming onto the drum: dry metallic clack (no high ringing pair)"""
+    dur = 0.6; t = tt(dur)
+    x = modes([720, 1610, 2930], [0.05, 0.04, 0.03], [1, 0.8, 0.55], dur, 0.02, seed=22)
+    x += 0.8 * np.exp(-t / 0.04) * lp(noise(dur), 250, 2) * 5
+    x += 0.8 * impulse_noise(dur, 0.006, 400, 11000)
     return norm(x, 1.0)
 
 def s_bufferHit(o):
@@ -328,27 +329,24 @@ def automation(plan, name, n):
     return filt(x, sos_lp(6, 1))
 
 def bed_room_shaft(n):
-    t = np.arange(n) / SR
-    rum = lp(noise(n / SR, 101), 110, 3) * 0.9
-    air = bp(noise(n / SR, 102), 250, 1800) * 0.12 * (1 + 0.3 * np.sin(2 * np.pi * 0.07 * t))
-    return rum + air
+    """lift shaft air: low rumble + soft air noise, steady (no tones, no modulation)"""
+    return lp(noise(n / SR, 101), 110, 3) * 0.9 + bp(noise(n / SR, 102), 250, 1800) * 0.12
+
 def bed_room_mr(n):
-    t = np.arange(n) / SR
-    hum = 0.05 * np.sin(2 * np.pi * 50 * t) + 0.035 * np.sin(2 * np.pi * 100 * t) + 0.015 * np.sin(2 * np.pi * 150 * t)
-    fan = bp(noise(n / SR, 103), 180, 2500) * 0.12 * (1 + 0.15 * np.sin(2 * np.pi * 23 * t))
-    return hum + fan + lp(noise(n / SR, 104), 90) * 0.3
+    """machine room: ventilation noise + low rumble. No mains-hum tones (they read as a drone)."""
+    return bp(noise(n / SR, 103), 180, 2500) * 0.12 + lp(noise(n / SR, 104), 90) * 0.3
+
 def bed_room_lobby(n):
     return bp(noise(n / SR, 105), 120, 3000) * 0.1 + lp(noise(n / SR, 106), 80) * 0.25
 def bed_room_studio(n):
     return lp(noise(n / SR, 107), 200) * 0.12
 def bed_motor(n, level, speed):
-    """traction machine running: steady low electrical hum (fixed pitch) + bearing/rotor noise.
-    speed only changes loudness and noise colour, never pitch."""
-    t = np.arange(n) / SR; sp = np.clip(speed, 0, 3) / 3
-    hum = 0.18 * np.sin(2 * np.pi * 100 * t) + 0.06 * np.sin(2 * np.pi * 200 * t)
-    bearing = bp(noise(n / SR, 108), 200, 1400) * 0.35 * (0.3 + sp)
-    rumble = lp(noise(n / SR, 116), 160, 2) * 0.8 * (0.3 + sp)
-    return (hum + bearing + rumble) * level
+    """traction machine running: rotor/bearing noise and rumble only (no hum tone).
+    speed changes loudness and colour, never pitch."""
+    sp = np.clip(speed, 0, 3) / 3
+    bearing = bp(noise(n / SR, 108), 200, 1400) * 0.4 * (0.3 + sp)
+    rumble = lp(noise(n / SR, 116), 160, 2) * 0.9 * (0.3 + sp)
+    return (bearing + rumble) * level
 
 def bed_sheave(n, level, speed):
     """ropes running over the sheave: smooth rolling noise, slow irregular texture (no audio-rate modulation)"""
@@ -373,14 +371,12 @@ def bed_gov(n, level, speed):
     return (whirr + 0.6 * ticks) * level
 
 def bed_pump(n, level):
-    """hydraulic power unit: low steady motor hum + oil flow hiss (fixed pitch)"""
-    t = np.arange(n) / SR
-    return (0.15 * np.sin(2 * np.pi * 100 * t) + lp(noise(n / SR, 114), 250, 2) * 0.6 + bp(noise(n / SR, 120), 800, 3500) * 0.2) * level
+    """hydraulic power unit: motor/pump rumble + oil flow hiss (no hum tone)"""
+    return (lp(noise(n / SR, 114), 250, 2) * 0.7 + bp(noise(n / SR, 120), 800, 3500) * 0.2) * level
 
 def bed_fall(n, level):
-    t = np.arange(n) / SR
-    return bp(noise(n / SR, 115), 150, 1100) * (1 + 0.4 * np.sin(2 * np.pi * 0.6 * t)) * level * 1.4
-
+    """air in the shaft while the car falls: steady broadband rush (no 'woo-woo' modulation)"""
+    return bp(noise(n / SR, 115), 150, 2500) * level * 1.3
 
 # ---------------------------------------------------------------- main
 def main():
@@ -436,8 +432,8 @@ def main():
 
     for sp, (irl, irr) in IRS.items():
         if np.any(wetL[sp]):
-            L += signal.fftconvolve(wetL[sp], irl)[:n] * 0.28
-            R += signal.fftconvolve(wetR[sp], irr)[:n] * 0.28
+            L += signal.fftconvolve(wetL[sp], irl)[:n] * 0.18
+            R += signal.fftconvolve(wetR[sp], irr)[:n] * 0.18
     # gentle high-pass to remove sub-sonic rumble, soft limiter
     L = hp(L, 28, 2); R = hp(R, 28, 2)
     m = max(np.max(np.abs(L)), np.max(np.abs(R)))

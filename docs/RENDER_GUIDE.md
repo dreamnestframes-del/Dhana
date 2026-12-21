@@ -52,7 +52,7 @@ The script runs these steps:
    - The events include rope creak, wire pings, rope snap, whip, fall air, governor clicks, jaw clamp, lever, wedge bite, metal grinding, heavy stop, brake clack, solenoid, motor start/stop, buffer hit, oil hiss, footsteps, gauge, latch, chime and door operator.
    - The beds are shaft, machine room, lobby, steady motor hum (loudness follows speed), sheave, travel rumble, governor whirr and ticks, pump and fall air.
    - Each acoustic space has its own room reverb.
-   - No sound changes pitch with speed, so nothing glides like a siren. `tools/check_tonal.py` lists any sustained gliding tones in a mix.
+   - No continuous tones at all: the beds are noise only, with no mains hum, so there is no drone that could read as background music. No sound changes pitch with speed and nothing sweeps or howls, so nothing sounds like a siren. Impacts have short rings and the reverb is light.  `tools/check_tonal.py` lists any sustained gliding tones in a mix.
    - Only real-world sounds are mixed. Non-diegetic cues in the plan (`uiTick`, `cutawayWhoosh`, `whooshSoft`, `titleHit`, `slowRumble`, `wireStretch`) are skipped (`NON_DIEGETIC` in `gen_sfx.py`).
 2. **Mastering:** gentle compression, then two-pass linear loudnorm to −19 LUFS, written to `audio/sfx_master.wav`.
 3. **Encoding:** H.264 (CRF 17, yuv420p) plus AAC 256 kbps at 48 kHz, with faststart.
