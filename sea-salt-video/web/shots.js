@@ -39,7 +39,7 @@ export const SHOTS = [
       W.P.setHeap(smooth((T - S.kw('முப்பத்தஞ்சு') + 0.2) / 2.2));
     },
     ui: (S) => [
-      { lbl: '1 லிட்டர் கடல் நீர்', c: 'c1', at: S.kw('லிட்டர்') - 0.2, anchor: (W) => V(-0.08, 1.27, -5.25), side: 'left', dy: -260 },
+      { lbl: '1 லிட்டர் கடல் நீர்', c: 'c1', at: S.kw('லிட்டர்') - 0.2, until: S.kw('மூன்றரை') - 0.3, anchor: (W) => V(-0.08, 1.27, -5.25), side: 'left', dy: -260 },
       { lbl: '≈ 35 கிராம் உப்பு', c: 'c2', at: S.kw('முப்பத்தஞ்சு'), anchor: (W) => V(0.12, 1.1, -5.28), side: 'right', dy: 260 },
       { cls: 'card', at: S.kw('மூன்றரை') - 0.3, html: `<div class="h">எடையில் ≈ 3.5% உப்பு</div>` },
     ],
