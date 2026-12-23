@@ -22,7 +22,7 @@ s=s.replace(".t{font-size:44px;line-height:1.35}",".s{bottom:0!important;padding
 open("cards_story.js","w").write(s);
 src=open("final.py").read().replace('if k=="10":','if False:').replace("'if","'if")
 open("final_clean.py","w").write(src)
-inp=["-f","concat","-i","fin/l.txt","-i","fin/mix.wav"];f="";v="0:v"
+inp=["-f","concat","-i","fin/l.txt","-i","fin/mix2.wav"];f="";v="0:v"
 for i,(x,y,*_) in enumerate(L):
     d=y-x;inp+=["-loop","1","-r","24","-t",f"{d:.2f}","-i",f"card_st{i:02d}.png"]
     f+=f"[{i+2}:v]format=rgba,fade=t=in:d=0.25:alpha=1,fade=t=out:st={d-.25:.2f}:d=0.25:alpha=1,setpts=PTS+{x}/TB[c{i}];[{v}][c{i}]overlay=eof_action=pass:format=auto[o{i}];";v=f"o{i}"
