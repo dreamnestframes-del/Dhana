@@ -12,20 +12,16 @@
 
 ## Google Flow-இல் செய்யும் முறை
 
-1. முதலில் கீழே உள்ள 3 படங்களை உருவாக்கி, ஒவ்வொரு clip-க்கும் reference ஆகக் கொடுங்கள். முகமும் பானையும் மாறாமல் இருக்க இது முக்கியம்.
+1. தாத்தா, கயல் படங்கள் `film/` folder-இல் தயார். பானைப் படத்தை மட்டும் கீழே உள்ள prompt-ஆல் Flow-இல் உருவாக்குங்கள். ஒவ்வொரு shot-இன் கீழும் எந்தப் படம் என்று உள்ளது.
 2. 16:9, landscape தேர்ந்தெடுங்கள். கடைசியில் அகலமான சினிமா frame-ஆக நான் crop செய்கிறேன்.
 3. ஒவ்வொரு shot-ஐயும் 8 விநாடி clip ஆக எடுங்கள். தேவையான நீளத்துக்கு நான் வெட்டுகிறேன்.
 4. File பெயர்: `01.mp4`, `02.mp4` ... `12.mp4`.
 
 ### Reference படங்கள்
 
-```text
-THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. Full-body character reference, front view, neutral pose, plain grey background. Photorealistic, natural film color. No text.
-```
-
-```text
-KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a simple mustard-yellow cotton dress with short sleeves. Full-body character reference, front view, neutral pose, plain grey background. Photorealistic, natural film color. No text.
-```
+- தாத்தா: `film/ref-thatha.png`
+- கயல்: `film/ref-kayal.png`
+- பானை (Flow-இல் உருவாக்க):
 
 ```text
 THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Object reference, front view, plain grey background. Photorealistic, natural film color. No text.
@@ -38,9 +34,10 @@ THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dri
 வறண்ட வயல். வெடித்த மண்ணில் தாத்தா நடக்கிறார்.
 
 ```text
-Wide low-angle shot. THATHA walks slowly across a cracked, dry paddy field at dawn. Dust drifts past. Slow camera push-in. Muted brown palette. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
+THATHA walks slowly toward the camera on a dirt road between barren, dry fields at dawn. Dust drifts past, his veshti moves in the wind. Slow camera push-in. Muted brown palette. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** முதல் frame ஆக `film/start-01.png`
 - **ஒலி:** காற்று, காய்ந்த மண்ணில் காலடி
 - **இசை:** தனி புல்லாங்குழல், மிக மெதுவாக
 
@@ -49,9 +46,10 @@ Wide low-angle shot. THATHA walks slowly across a cracked, dry paddy field at da
 இருண்ட வீட்டு மூலையில் மூடிய பானை. தாத்தா அதைத் துடைக்கிறார்.
 
 ```text
-Medium close-up inside a dim mud house. THATHA gently wipes dust from THE POT in a corner. One beam of sunlight from a roof tile lights it. Slow dolly-in. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
+Medium close-up inside a dim mud house. THATHA gently wipes dust from THE POT in a corner. One beam of sunlight from a roof tile lights it. Slow dolly-in. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** reference படங்கள்: தாத்தா, பானை
 - **ஒலி:** துணி உரசல், தூரத்துக் காகம்
 - **இசை:** புல்லாங்குழல் + ஆழமான drone
 
@@ -60,9 +58,10 @@ Medium close-up inside a dim mud house. THATHA gently wipes dust from THE POT in
 கயல் பானையைத் திறக்கப் போகிறாள். தாத்தா தடுக்கிறார்.
 
 ```text
-Medium shot. KAYAL reaches curiously for the sealed mouth of THE POT. THATHA softly holds her wrist and shakes his head with a kind smile. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a simple mustard-yellow cotton dress with short sleeves. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
+Medium shot. KAYAL reaches curiously for the sealed mouth of THE POT. THATHA softly holds her wrist and shakes his head with a kind smile. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a mustard-yellow cotton knee-length frock with elbow sleeves, a red bead necklace. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** reference படங்கள்: தாத்தா, கயல், பானை
 - **ஒலி:** வளையல், மூச்சு
 - **இசை:** வீணை, ஒற்றை நாதங்கள்
 
@@ -71,9 +70,10 @@ Medium shot. KAYAL reaches curiously for the sealed mouth of THE POT. THATHA sof
 ஊரார் ஜன்னல் வழியே பார்த்துக் கிசுகிசுக்கிறார்கள்: 'உள்ளே தங்கம்!'
 
 ```text
-Over-the-shoulder shot from outside a window. Three curious villagers whisper and point at THATHA guarding THE POT inside the house. Slight handheld movement. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
+Over-the-shoulder shot from outside a window. Three curious villagers whisper and point at THATHA guarding THE POT inside the house. Slight handheld movement. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** reference படங்கள்: தாத்தா, பானை
 - **ஒலி:** கிசுகிசு (சொற்கள் புரியாமல்)
 - **இசை:** மர்மமான pizzicato
 
@@ -82,9 +82,10 @@ Over-the-shoulder shot from outside a window. Three curious villagers whisper an
 அடுப்பு அணைந்திருக்கிறது. காலிப் பாத்திரம். தாத்தா தன் கஞ்சியைக் கயலுக்குத் தருகிறார்.
 
 ```text
-Medium two-shot at night by oil-lamp light. THATHA pours his own small portion of rice porridge into KAYAL's bowl. His own bowl is empty. Static camera. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a simple mustard-yellow cotton dress with short sleeves. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
+Medium two-shot at night by oil-lamp light. THATHA pours his own small portion of rice porridge into KAYAL's bowl. His own bowl is empty. Static camera. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a mustard-yellow cotton knee-length frock with elbow sleeves, a red bead necklace. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** reference படங்கள்: தாத்தா, கயல்
 - **ஒலி:** விளக்குச் சுடர், பாத்திரம்
 - **இசை:** சோகமான வயலின்
 
@@ -93,9 +94,10 @@ Medium two-shot at night by oil-lamp light. THATHA pours his own small portion o
 வியாபாரி பணக்கட்டை நீட்டுகிறார். தாத்தா மறுக்கிறார்.
 
 ```text
-Medium shot in a village courtyard. A well-dressed merchant in a cream shirt offers a bundle of banknotes. THATHA wraps both arms around THE POT and refuses. Slow orbit. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
+Medium shot in a village courtyard. A well-dressed merchant in a cream shirt offers a bundle of banknotes. THATHA wraps both arms around THE POT and refuses. Slow orbit. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** reference படங்கள்: தாத்தா, பானை
 - **ஒலி:** பணத்தாள் சத்தம், கூட்ட முணுமுணுப்பு
 - **இசை:** மெதுவான பறை துடிப்பு
 
@@ -107,6 +109,7 @@ Medium shot in a village courtyard. A well-dressed merchant in a cream shirt off
 Extreme close-up in slow motion. A single raindrop hits cracked dry earth and dust jumps up, then more drops fall. Dark monsoon light. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** முதல் frame ஆக `film/start-07.png`
 - **ஒலி:** இடி, முதல் துளி
 - **இசை:** முழு அமைதி 1 விநாடி, பிறகு துளியோடு தொடக்கம்
 
@@ -118,6 +121,7 @@ Extreme close-up in slow motion. A single raindrop hits cracked dry earth and du
 Wide shot. Tamil villagers celebrate in heavy rain, then their smiles fade as a farmer turns an empty grain sack upside down. Slow crane-down. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** text prompt மட்டும்
 - **ஒலி:** கனமழை, சிரிப்பு மங்குதல்
 - **இசை:** உற்சாகம் → சட்டென்று தணிவு
 
@@ -126,9 +130,10 @@ Wide shot. Tamil villagers celebrate in heavy rain, then their smiles fade as a 
 தாத்தா ஊர் நடுவே பானையை வைத்து முத்திரையை உடைக்கிறார்.
 
 ```text
-Medium close-up on a covered village porch, rain behind. THATHA breaks the dried mud seal of THE POT with a small stone while KAYAL and silent villagers watch. Slow push-in. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a simple mustard-yellow cotton dress with short sleeves. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
+Medium close-up on a covered village porch, rain behind. THATHA breaks the dried mud seal of THE POT with a small stone while KAYAL and silent villagers watch. Slow push-in. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a mustard-yellow cotton knee-length frock with elbow sleeves, a red bead necklace. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** reference படங்கள்: தாத்தா, கயல், பானை
 - **ஒலி:** முத்திரை உடையும் சத்தம், மழை
 - **இசை:** உயரும் strings
 
@@ -137,9 +142,10 @@ Medium close-up on a covered village porch, rain behind. THATHA breaks the dried
 உள்ளே தங்கம் இல்லை. தங்க நிறத்தில் விதை நெல்!
 
 ```text
-Close-up. THATHA's weathered hands lift golden paddy seeds mixed with grey ash and dry neem leaves out of THE POT. Seeds stream between his fingers in warm light. Slow motion. An unseen old man says quietly in Tamil: 'இது தங்கம் இல்ல. நம்ம ஊரோட நாளைய சோறு.' THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No other dialogue, no music, no text, no subtitles.
+Close-up. THATHA's weathered hands lift golden paddy seeds mixed with grey ash and dry neem leaves out of a wide clay vessel. Seeds stream between his fingers in warm light. Slow motion. An unseen old man says quietly in Tamil: 'இது தங்கம் இல்ல. நம்ம ஊரோட நாளைய சோறு.' THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No other dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** முதல் frame ஆக `film/start-10.png`
 - **ஒலி:** நெல்மணிகள் கொட்டும் சத்தம்
 - **இசை:** உச்சம்: strings + நாதஸ்வரம்
 - **வசனம் (தாத்தா குரல்):** "இது தங்கம் இல்ல. நம்ம ஊரோட நாளைய சோறு."
@@ -151,9 +157,10 @@ Close-up. THATHA's weathered hands lift golden paddy seeds mixed with grey ash a
 ஒவ்வொரு கையிலும் ஒரு பிடி விதை. எல்லோரும் நடுகிறார்கள்.
 
 ```text
-Wide tracking shot. THATHA and KAYAL sow seeds by hand in a wet, muddy field together with many villagers. Soft sun breaks through the clouds. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a simple mustard-yellow cotton dress with short sleeves. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
+Slow tracking shot. THATHA walks through a wet, muddy field sowing seeds by hand. Villagers join in behind him. Soft sun breaks through the clouds. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** முதல் frame ஆக `film/start-11.png`
 - **ஒலி:** சேற்றுக் காலடி, பறவைகள்
 - **இசை:** பறை + புல்லாங்குழல், நம்பிக்கை
 
@@ -162,9 +169,10 @@ Wide tracking shot. THATHA and KAYAL sow seeds by hand in a wet, muddy field tog
 பொன்னிற வயல். கயல் புது விதையைப் பானையில் நிரப்பி மூடுகிறாள்.
 
 ```text
-Golden hour. In front of a vast ripe paddy field, KAYAL pours a handful of new seeds into THE POT and covers it with cloth. THATHA watches proudly. Slow crane-up revealing the endless field. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, white stubble, bare-chested with a faded white cotton veshti and a red-checked towel on his left shoulder. KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a simple mustard-yellow cotton dress with short sleeves. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
+Golden hour. In front of a vast ripe paddy field, KAYAL pours a handful of new seeds into THE POT and covers it with cloth. THATHA watches proudly. Slow crane-up revealing the endless field. THATHA: a thin 75-year-old Tamil farmer, deep brown wrinkled skin, short white hair, short white beard, bare-chested, plain white cotton veshti. KAYAL: an 8-year-old Tamil girl, brown skin, two oiled braids tied with red ribbons, a mustard-yellow cotton knee-length frock with elbow sleeves, a red bead necklace. THE POT: a round, dark terracotta clay pot, knee-high, its mouth sealed with dried mud and cloth, one thin white line painted around its neck. Style: photorealistic live-action cinema look, natural skin texture, warm muted film color, hazy golden light, red-brown earth, shallow depth of field, slow camera, 24fps. Setting: rural Tamil Nadu village with white-walled clay-tiled houses and low rocky hills. Keep faces and the pot in the middle 70 percent of the frame height. No dialogue, no music, no text, no subtitles.
 ```
 
+- **Flow முறை:** reference படங்கள்: தாத்தா, கயல், பானை
 - **ஒலி:** நெற்கதிர் அசைவு, பறவைகள்
 - **இசை:** முதல் புல்லாங்குழல் மெட்டு முழு இசையோடு
 
