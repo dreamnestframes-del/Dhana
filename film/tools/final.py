@@ -28,7 +28,7 @@ def one(s):
     k,src,v,n,fl=s;v+=f",tpad=stop_mode=clone:stop=30,trim=end_frame={n},setpts=N/24/TB"
     if"i"in fl:v+=",fade=t=in:st=0:d=0.4"
     if"o"in fl:v+=f",fade=t=out:st={n/24-.4:.3f}:d=0.4"
-    if k=="10":
+    if False:
         ff("-i",src,"-loop",1,"-t",n/24,"-i","card_sub10b.png","-filter_complex",f"[0:v]{v}[a];[1:v]fps=24,format=rgba,fade=t=in:st=1.2:d=0.4:alpha=1,fade=t=out:st=6.2:d=0.4:alpha=1[b];[a][b]overlay=format=auto,format=yuv420p[v]","-map","[v]","-frames:v",n,"-r",24,"-c:v","libx264","-crf",14,"-preset","fast",f"fin/{k}.mp4")
     else: ff("-i",src,"-vf",v,"-an","-frames:v",n,"-r",24,"-c:v","libx264","-crf",14,"-preset","fast",f"fin/{k}.mp4")
 if __name__=="__main__":

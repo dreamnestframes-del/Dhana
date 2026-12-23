@@ -19,16 +19,15 @@ a,b=s.index("const cards={"),s.index("(async()")
 c="const cards={"+",".join(f"st{i:02d}:sub({json.dumps((f'<span style=color:#f1c56a>{w}:</span> “{t}”' if w else t),ensure_ascii=False)},{json.dumps(e,ensure_ascii=False)})" for i,(_,_,w,t,e) in enumerate(L))+"};\n"
 s=s[:a]+c+s[b:]
 s=s.replace(".t{font-size:44px;line-height:1.35}",".s{bottom:0!important;padding:90px 0 34px;background:linear-gradient(transparent,#000a 55%,#000c)}.t{font-size:54px;line-height:1.35;font-weight:500}")
-open("cards_story.js","w").write(s);subprocess.run(["node","cards_story.js"],check=True)
+open("cards_story.js","w").write(s);
 src=open("final.py").read().replace('if k=="10":','if False:').replace("'if","'if")
 open("final_clean.py","w").write(src)
-subprocess.run(["../v/bin/python","-c","import sys;sys.argv=['x'];exec(open('final_clean.py').read().split('if __name__')[0]);one([s for s in S if s[0]=='10'][0])"],check=True)
-inp=["-f","concat","-i","fin/l.txt","-i","/home/user/Dhana/film/paanai-final.mp4"];f="";v="0:v"
+inp=["-f","concat","-i","fin/l.txt","-i","fin/mix.wav"];f="";v="0:v"
 for i,(x,y,*_) in enumerate(L):
     d=y-x;inp+=["-loop","1","-r","24","-t",f"{d:.2f}","-i",f"card_st{i:02d}.png"]
     f+=f"[{i+2}:v]format=rgba,fade=t=in:d=0.25:alpha=1,fade=t=out:st={d-.25:.2f}:d=0.25:alpha=1,setpts=PTS+{x}/TB[c{i}];[{v}][c{i}]overlay=eof_action=pass:format=auto[o{i}];";v=f"o{i}"
 f+=f"[{v}]format=yuv420p[v]"
-O="/home/user/Dhana/film/paanai-final-story.mp4"
-subprocess.run(["ffmpeg","-y","-loglevel","error",*inp,"-filter_complex",f,"-map","[v]","-map","1:a","-c:v","libx264","-crf","22","-preset","medium","-c:a","copy","-t","89.125","-movflags","+faststart",O],check=True)
+O="/home/user/Dhana/film/paanai-final.mp4"
+subprocess.run(["ffmpeg","-y","-loglevel","error",*inp,"-filter_complex",f,"-map","[v]","-map","1:a","-c:v","libx264","-crf","22","-preset","fast","-c:a","aac","-b:a","192k","-t","89.125","-movflags","+faststart",O],check=True)
 fs="+".join(f"eq(n\\,{int((x+y)/2*24)})" for x,y,*_ in L)
 subprocess.run(["ffmpeg","-y","-loglevel","error","-i",O,"-vf",f"select={fs},scale=900:-1,tile=2x8","-frames:v","1","-fps_mode","vfr","q4.png"],check=True)
