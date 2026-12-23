@@ -213,7 +213,7 @@ jet,JP=build_jet()
 HOOKX=-5.2-3.6*cos(math.radians(23)) # jet-local x of the hook throat when lowered
 def set_jet(x,z=0,pitch=0,hook=0,flame=0,fr=0):
     jet.location=(x,0,z); jet.rotation_euler=(0,-math.radians(pitch),0)
-    JP['hook'].rotation_euler=(0,math.radians(-lerp(-3,23,hook)),0)
+    JP['hook'].rotation_euler=(0,math.radians(-lerp(-3,23-(pitch if z<=0 else 0),hook)),0)
     for f in JP['flame']:
         f.hide_render=flame<=.01; k=flame*(1+.08*sin(fr*2.1)+.05*sin(fr*5.3)); f.scale=(max(k,.01),.9+.1*flame,.9+.1*flame)
 def tip():
@@ -313,7 +313,7 @@ drops=[torus((0,0,0),.03,.1,'drop',(0,0,1),n=12,k=8) for _ in range(14)]
 W1=path([(0,0,0)]*3,.075,'wire','W1'); WM=path([(0,0,0)]*26,.13,'wire','WM'); beads=[torus((0,0,0),.02,.17,'bead',(0,0,1),n=10,k=8) for _ in range(16)]
 def machinery(h,k,flow,beadon,thin):
     """h: hook x past the wire (0 = at rest), k: piston stroke 0..1, flow: travelled phase"""
-    tp=tip(); apex=(tp.x,0,tp.z) if h>0 else (0,0,.1)
+    tp=tip(); apex=(tp.x,0,max(tp.z,.08)) if h>0 else (0,0,.1)
     setpath(W1,[apex,(0,14,.18),(0,14.2,.18)])
     p=[apex,(0,-14.2,.18),(0,YM+1.6,.12)]
     p+=[(0,YM+1.5-1.0*sin(a),-.9+1.0*cos(a)) for a in[pi/2*i/8 for i in range(9)]]
@@ -408,7 +408,7 @@ def pose(f):
     elif i=='bolter':
         v=62; tl=1.5; xs=-70; T1=d*.36
         if tt<T1:   # hook skips over the wires, slow motion
-            hx=lerp(-7,5,tt/T1); set_jet(hx-HOOKX,0,2.5,1,.35*sm(tt/T1),f); JP['hook'].rotation_euler=(0,math.radians(-23+5*math.exp(-((hx-.3)/1.4)**2)),0)
+            hx=lerp(-7,5,tt/T1); set_jet(hx-HOOKX,0,2.5,1,.35*sm(tt/T1),f); JP['hook'].rotation_euler=(0,math.radians(-20.5+5*math.exp(-((hx-.3)/1.4)**2)),0)
             set_spark((hx,0,.05),abs(hx)>1.0,tt); k=tt/T1; look((hx-lerp(6.5,5.5,k),-5.2,1.6),(hx+1.2,0,1.1),52)
         else:
             a=(tt-T1)/(d-T1); x=lerp(45,215,a**1.15); z=max(0,(x-105)/110)**1.6*24; set_jet(x,z,lerp(3,15,sm(x,85,130)),1-sm(a,.3,.6),1,f)
