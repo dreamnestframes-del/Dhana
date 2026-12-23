@@ -1,0 +1,9 @@
+const fs=require('fs');const src=fs.readFileSync('cards.js','utf8');
+const {chromium}=require('playwright');
+eval(src.slice(src.indexOf('const F='),src.indexOf('const base=')).replace(/const /g,'var '));
+const im=f=>'data:image/png;base64,'+fs.readFileSync(f).toString('base64');
+const st=`${css}*{margin:0;box-sizing:border-box}body{width:1280px;height:720px;overflow:hidden;position:relative;font-family:'mukta-malar'}.bg,.sh{position:absolute;inset:0}.t{font-family:arima;font-weight:700;line-height:1.22}`;
+const P={
+thumb1:`<style>${st}</style><div class=bg style="background:url(${im('t02.png')}) no-repeat;background-size:1400px;background-position:-70px -12px;filter:contrast(1.12) saturate(1.2) brightness(1.22) sepia(.12)"></div><div class=sh style="background:linear-gradient(90deg,transparent 50%,#0007 62%,#000c 100%)"></div><div style="position:absolute;right:44px;top:44px;text-align:right;color:#fff;text-shadow:0 5px 22px #000,0 0 5px #000"><div class=t style="font-size:58px">பானைக்குள்ள</div><div class=t style="font-size:112px;color:#ffc94d">என்ன<br>இருக்கு?</div></div>`,
+thumb2:`<style>${st}</style><div class=bg style="background:url(${im('t10.png')}) center/cover;filter:contrast(1.1) saturate(1.2) brightness(1.08)"></div><div class=sh style="background:linear-gradient(transparent 48%,#000c 80%,#000e)"></div><div style="position:absolute;left:0;right:0;bottom:40px;text-align:center;color:#fff;text-shadow:0 5px 22px #000,0 0 5px #000"><div class=t style="font-size:112px;color:#ffc94d">இது தங்கம் இல்ல...</div></div>`};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});for(const k in P){await p.setContent(P[k]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:k+'.jpg',type:'jpeg',quality:92})}await b.close()})();
