@@ -1,3 +1,18 @@
+# Aircraft carrier film (Tamil, 9:16, 2:31)
+
+Every shot is cut to the recorded voice. Finished files go to `build/` (not in git).
+
+1. `align.py` / `splice.py`: word timings for the recorded voice, saved in `words.json`
+2. `render_pass.sh FRAMES 0`, then `render_pass.sh FRAMES 1`: even then odd frames of `film.py` (resumable, about 5 h on 4 cores)
+3. `node words.js words.json WORDS` and `node labels.js LABELS`: caption and label images
+4. `python3 film_audio.py voice.wav mix.wav`: voice with synthesised effects and music
+5. `python3 finish_film.py FRAMES WORDS LABELS mix.wav out.mp4`: grade, rain, captions, sound
+6. `thumb.py` and `thumb.js`: thumbnail
+
+---
+
+The notes below describe the first 41-second video.
+
 # Aircraft carrier landing – Tamil 3D explainer (9:16)
 
 Everything is generated from code: 3D scene (Blender `bpy`), Tamil voice (Piper), captions, music and sound effects.
