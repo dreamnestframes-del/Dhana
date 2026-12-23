@@ -101,7 +101,7 @@ def mk_hangar():
             for k in o.children: cp(k,c)
         for k in jet.children: cp(k,g)
     for x,y,r in((-6,8,2.75),(-6,-7.5,-2.75),(13,8,2.75),(13,-7.5,-2.75),(32,8,2.75),(32,-7.5,-2.75)): hj(x,y,r)
-    for p,r,vv in((( -8.6,4.4,0),1.2,'vestr'),((-15,-3.6,0),-.9,'vestg'),((-10.5,-3.4,0),-1.6,'vest'),((5,3,0),2.2,'vestg'),((8,-3,0),-2,'vest'),((-13,3,0),.2,'vestr')): person(H+Vector(p),r,vv)
+    for p,r,vv in((( -8.6,4.4,0),1.2,'vestr'),((-15,-3.6,0),-.9,'vestg'),((-10.5,-3.4,0),-1.6,'vest'),((5,3,0),2.2,'vestg'),((3.0,-3.3,0),-2.7,'vest'),((-13,3,0),.2,'vestr')): person(H+Vector(p),r,vv)
 HANG=grp(mk_hangar)
 CO=Vector((0,3000,0))
 def mk_cars():
@@ -153,7 +153,7 @@ def mk_ramp():
     path([(x,0,ZR(x)+.35) for x in range(96,169,3)],.16,'amber')
 RAMPG=grp(mk_ramp)
 FLY=grp(lambda:path([(168+i*4,0,ZR(168)+.35+.22*i*4-.0010*(i*4)**2) for i in range(34)],.16,'guide'))
-WIND=[cyl((0,0,0),(1,0,0),.045,'wind',n=6) for _ in range(46)]; WR=[(random.random(),random.uniform(-38,20),random.uniform(1.2,15),random.uniform(6,16)) for _ in WIND]
+WIND=[cyl((0,0,0),(1,0,0),.022,'wind',n=6) for _ in range(46)]; WR=[(random.random(),random.uniform(-38,20),random.uniform(1.2,15),random.uniform(6,16)) for _ in WIND]
 E=bpy.data.objects.new('eye',None); col.objects.link(E); cockpit(E); COCK=[E]+list(E.children_recursive)
 JL=light('AREA',0,size=5); JL.rotation_mode='QUATERNION'
 def jlight(off,e,c=(.75,.86,1)): JL.data.energy=e; JL.data.color=c; JL.location=jet.location+Vector(off); JL.rotation_quaternion=Vector(off).to_track_quat('Z','Y')
@@ -213,9 +213,9 @@ def s(t,u): x=-70+16*t; set_jet(x,0,1.5,1,1,t*24); jlight((2,16,8),1200); _look(
 @shot(52.62)
 def s(t,u): x=-60+14*t; set_jet(x,0,1,1,.2,t*24); jlight((3,9,4),420); _look((x+1.2,6.6,.75),(x-1.6,1.8,.75),38); [w_ for w_ in()]; puffs(x-1.9,1.9,-.1,.25+.12*sin(t*9),.7)
 @shot(55.85)
-def s(t,u): rear(t,.25,-32+3*t,46,2.5,lv((-4.5,4.6,1.5),(-3.2,3.6,.9),u)); set_spark((-32+3*t,0,.05),t>.6,t); cd.angle_y=math.radians(42)
+def s(t,u): rear(t,0,-32+3*t,46,2.5,lv((-4.5,4.6,1.5),(-3.2,3.6,.9),u)); set_spark((-32+3*t,0,.05),t>.6,t); cd.angle_y=math.radians(42)
 @shot(58.15)
-def s(t,u): hx=lerp(-15,-3.2,u); set_jet(X_(hx),0,2.5,1,.3,t*24); jlight((-6,10,8),700); _look((hx-lerp(6,5,u),lerp(5.4,4.4,u),lerp(3.6,2.6,u)),(hx+lerp(5,3,u),-.2,.3),56); set_spark((hx,0,.05),True,t)
+def s(t,u): hx=lerp(-15,-3.2,u); set_jet(X_(hx),0,2.5,1,0,t*24); jlight((-6,10,8),700); _look((hx-lerp(6,5,u),lerp(5.4,4.4,u),lerp(3.6,2.6,u)),(hx+lerp(5,3,u),-.2,.3),56); set_spark((hx,0,.05),True,t)
 @shot(61.2)
 def s(t,u): hx=lerp(-4.5,6,u); rear(t,.7,hx,54,2.5,(-5.8,5.2,1.6),5.5*math.exp(-((hx-.3)/1.5)**2)); set_spark((hx,0,.05),abs(hx)>1.0,t)
 @shot(62.95)
@@ -225,9 +225,9 @@ def s(t,u): hide(GUIDE,sm(t,.3,.4)<.5); set_jet(-900); down(38,-8,lerp(345,330,u
 # ===== P5: caught, and how much energy that is
 @shot(71.05)
 def s(t,u): 
-    hx=lerp(-6,0,t/.95) if t<.95 else (t-.95)*4.2; rear(t,.35,hx,50,2.4*(1-sm(t,.95,2.4)),(-6.0,5.3,1.7)); machinery(hx+.05 if hx>0 else 0,0,0,False,True); set_spark((hx,0,.05),True,t); cam.location+=Vector((0,sin(t*70),sin(t*53)))*.05*math.exp(-max(0,t-.95)*3)*(t>.95)
+    hx=lerp(-6,0,t/.95) if t<.95 else (t-.95)*4.2; rear(t,0,hx,50,2.4*(1-sm(t,.95,2.4)),(-6.0,5.3,1.7)); machinery(hx+.05 if hx>0 else 0,0,0,False,True); set_spark((hx,0,.05),True,t); cam.location+=Vector((0,sin(t*70),sin(t*53)))*.05*math.exp(-max(0,t-.95)*3)*(t>.95)
 @shot(72.75)
-def s(t,u): h=4+7*t; set_jet(X_(h),0,0,1,.3,t*24); machinery(h,0,0,False,True); jlight((4,14,9),1400); _look((-9.5,lerp(11,9.5,u),lerp(4.2,3.4,u)),(h*.55,0,.9),44); set_spark((h,0,.05),t<1.6,t)
+def s(t,u): h=4+7*t; set_jet(X_(h),0,0,1,0,t*24); machinery(h,0,0,False,True); jlight((4,14,9),1400); _look((-9.5,lerp(11,9.5,u),lerp(4.2,3.4,u)),(h*.55,0,.9),44); set_spark((h,0,.05),t<1.6,t)
 @shot(75.6)
 def s(t,u):
     tb=3.05; v=27.8; d=v*min(t,tb) if t<tb else v*tb+v*(t-tb)-.5*17*min(t-tb,1.635)**2-(0 if t-tb<1.635 else v*(t-tb-1.635)); 
@@ -264,8 +264,8 @@ def s(t,u): k=sm(t,.7,3.6); hide(LIFT,False); PLAT.location.z=-8.2*k; set_jet(LX
 def s(t,u):
     hide(SHIPALL,True); hide([SEA]+list(SEA.children),True); set_jet(-900); hide(HANG,False); H=HO; sc.view_settings.exposure=-.15
     if t<3.0: k=t/3; _look(H+lv((-40,-1.5,5.6),(-29,-.5,3.4),sm(k)),H+Vector((8,0,2.6)),54)
-    elif t<4.2: k=(t-3)/1.2; _look(H+lv((-9.6,-.6,2.1),(-10.2,-1.0,1.9),k),H+Vector((-14.0,-4.8,1.15)),50); set_spark(H+Vector((-13.4,-4.6,1.2)),True,t)
-    else: k=(t-4.2)/2.1; _look(H+lv((-3.4,-2.6,2.7),(-4.4,-2.2,2.4),k),H+Vector((-9,4.4,1.3)),56)
+    elif t<4.2: k=(t-3)/1.2; _look(H+lv((3.6,2.9,2.3),(3.0,2.5,2.1),k),H+Vector((2.0,-3.8,1.75)),50); p_=H+Vector((1.75,-3.95,1.75)); set_spark((p_.x,-p_.y,p_.z),True,t)   # sparks live in the mirrored ship frame
+    else: k=(t-4.2)/2.1; _look(H+lv((-5.4,-1.2,2.5),(-6.4,-1.0,2.3),k),H+Vector((-10.6,5.2,1.3)),54)
 # ===== P8: morning, the ski jump
 def dawnx(t): set_jet(-900)
 @shot(116.75)
@@ -275,11 +275,11 @@ def s(t,u): dawnx(t); hide(RAMPG,t<2.2); k=sm(u); _look(lv((250,64,-4),(214,70,5
 @shot(124.9)
 def s(t,u): x=lerp(100,169,u**1.3); hide(RAMPG,False); place_ramp(x,.6,t); _look((156,80,17),(143,0,3),lerp(48,44,u))
 @shot(127.45)
-def s(t,u): x=lerp(166,262,u**1.05); hide(RAMPG,False); hide(FLY,False); place_ramp(x,1,t); _look((lerp(196,216,u),lerp(88,104,u),12),(lerp(172,214,u),0,lerp(9,14,u)),46)
+def s(t,u): x=lerp(166,262,u**1.05); hide(RAMPG,False); hide(FLY,False); place_ramp(x,1,t); _look((lerp(196,250,u),lerp(84,92,u),12),(lerp(170,x-7,sm(u,0,.3)),0,lerp(9,jet.location.z-1,sm(u,0,.4))),44)
 @shot(131.0)
 def s(t,u): set_jet(-60); wind(t); _look(lv((262,58,-3),(238,72,12),sm(u)),lv((130,-6,-4),(118,-8,0),sm(u)),46)
 @shot(134.05)
-def s(t,u): x=lerp(118,140,u); place_ramp(x,.5,t); wind(t); _look((x+23,9.5,ZR(x+23)+2.6),(x-1,0,ZR(x)+2.4),46)
+def s(t,u): x=lerp(118,140,u); place_ramp(x,.5,t); wind(t); hide([o for o in WIND if o.location.y>-3],True); _look((x+23,9.5,ZR(x+23)+2.6),(x-1,0,ZR(x)+2.4),46)
 # ===== P9: go
 @shot(137.0)
 def s(t,u): f=sm(t,1.0,1.6); set_jet(-40,0,0,0,f,t*24); _look((-40-lerp(15,13,u),lerp(3.6,3.0,u),lerp(1.9,1.5,u)),(-34,0,2.3),44); cam.location+=Vector((0,sin(t*61),sin(t*47)))*.025*f
