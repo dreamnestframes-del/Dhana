@@ -13,7 +13,7 @@ def paste(f,o,x,y,a=1,k=1):
     if a<1: o=o.copy(); o.putalpha(o.getchannel('A').point(lambda v:int(v*a)))
     f.paste(o,(int(x),int(y)),o)
 def frame(i):
-    t=i/FPS; f=Image.open(f'{fd}/{i:05d}.jpg').convert('RGB').resize((1080,1920),Image.LANCZOS)
+    t=i/FPS; p=f'{fd}/{i:05d}.jpg'; p=p if os.path.exists(p) else f'{fd}/{i-i%2:05d}.jpg'; f=Image.open(p).convert('RGB').resize((1080,1920),Image.LANCZOS)
     r=next((q for q in RAIN if q[0]<=t<q[1]),None); f=grade(f,t,r[2] if r else 0,r[3] if r else None)
     if 22.95<=t<24.95:
         d=ImageDraw.Draw(f); g=min(1,(t-22.95)/.45); y1=1148; y0=int(1148-625*g)
