@@ -5,23 +5,24 @@ ONLY=sys.argv[1:]
 def ff(*a):subprocess.run(["ffmpeg","-y","-loglevel","error",*map(str,a)],check=True)
 G=lambda c="",n=4:f"colorbalance=rm=0.05:bm=-0.07:rh=0.05:bh=-0.09,eq=contrast=1.04:saturation=1.05{c},noise=alls={n}:allf=t,format=yuv420p"
 U="scale=1920:824:flags=lanczos,unsharp=5:5:0.5"
+def D(y,g=None):return f"crop=1920:824:0:{y},unsharp=5:5:0.35,{g or G()}"
 def C(y,g=None):return f"crop=1024:440:0:{y},{U},{g or G()}"
 mv=lambda a,b,n:f"'if(lt(n,{n}),{a}+({b}-{a})*(1-cos(PI*n/{n}))/2,{b})'"
 slow=lambda k:f"setpts={k}*PTS,minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
 eve="colorbalance=rs=0.06:gs=0.01:bs=-0.06:rm=0.14:gm=0.02:bm=-0.14:rh=0.10:bh=-0.14,eq=brightness=-0.09:contrast=1.08:saturation=1.0,vignette=PI/4.2,noise=alls=4:allf=t,format=yuv420p"
-S=[("01","big01.mp4",C(14),168,"i"),
-("02","big02b.mp4",C("'if(lt(n,36),33+29*n/36,if(lt(n,108),62-24*(n-36)/72,38-36*(n-108)/37))'"),144,""),
+S=[("01","fx01.mp4",D(26),168,"i"),
+("02","fx02.mp4",D(mv(54,20,130)),144,""),
 ("03","big03.mp4",C(mv(40,62,70)),132,""),
-("04","big04.mp4",C(50),168,"o"),
+("04","big04c.mp4",C(mv(78,60,130)),168,"o"),
 ("05a","big05a.mp4",C(mv(45,90,40),eve),84,"i"),
-("05b","big05b.mp4",C(mv(68,18,90),eve),92,"o"),
+("05b","fx05b.mp4",D(mv(128,34,90),eve.replace("brightness=-0.09","brightness=-0.045")),92,"o"),
 ("06a","fix06a.mp4",slow(2.7)+C(60),65,"i"),
-("06b","big06b.mp4",C(30),92,""),
+("06b","fx06c.mp4",D(56),92,""),
 ("07","rain07.mp4","colorbalance=bm=-0.02:bh=-0.04,eq=contrast=1.08:brightness=-0.03:saturation=0.88,noise=alls=4:allf=t,format=yuv420p",143,"i"),
-("08","rain08.mp4","eq=contrast=1.06:saturation=0.9,noise=alls=4:allf=t,format=yuv420p",144,"o"),
+("08","rain08c.mp4","eq=contrast=1.05:brightness=0.02:saturation=0.95,noise=alls=4:allf=t,format=yuv420p",144,"o"),
 ("09","fix09.mp4",C(80),156,"i"),
 ("10","big10.mp4",C(110),168,""),
-("11","big11.mp4",C(8),168,""),
+("11","fx11.mp4",D(15),168,""),
 ("12","fix12.mp4",slow(1.2)+C(30),175,"")]
 os.makedirs("fin",exist_ok=True)
 def one(s):

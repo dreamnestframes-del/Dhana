@@ -21,7 +21,6 @@ s=s[:a]+c+s[b:]
 s=s.replace(".t{font-size:44px;line-height:1.35}",".s{bottom:0!important;padding:90px 0 34px;background:linear-gradient(transparent,#000a 55%,#000c)}.t{font-size:54px;line-height:1.35;font-weight:500}")
 open("cards_story.js","w").write(s);
 src=open("final.py").read().replace('if k=="10":','if False:').replace("'if","'if")
-open("final_clean.py","w").write(src)
 inp=["-f","concat","-i","fin/l.txt","-i","fin/mix2.wav"];f="";v="0:v"
 for i,(x,y,*_) in enumerate(L):
     d=y-x;inp+=["-loop","1","-r","24","-t",f"{d:.2f}","-i",f"card_st{i:02d}.png"]
