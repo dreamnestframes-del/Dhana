@@ -74,7 +74,7 @@ if NIGHT:
 box((-28,16.3,1.3),(.5,5.6,1.2),'dark',bevel=.08); box((-28,16.3,2.2),(.6,1.0,4.2),'dark',bevel=.08)
 for i in range(4):
     for s in(-1,1): bulb((-28.35,16.3+s*(1.0+i*.5),1.3),'Lg',.2)
-bulb((-28.4,16.3,1.6),'La',.36)
+BALL=bulb((-28.4,16.3,1.3),'La',.36)
 # ski-jump bow: flared and rounded, replaces the straight prow
 for o in MIR.children:
     if o.name.startswith('hull') and o.type=='MESH':

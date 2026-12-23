@@ -179,8 +179,13 @@ def build_jet():
         fl=loft([(0,0,0,.46,.46),(-1.5,0,0,.42,.42),(-3.5,0,0,.25,.25),(-6,0,0,.03,.03)],'flame',R,caps=False,e=2,name='flame'); fl.location=(-7.7,s*.95,2.05); P.setdefault('flame',[]).append(fl)
         # wings, strakes, tails
         wing((6,s*.62,2.4),(1,s*.62,2.4),(1.9,s*1.75,2.3),(1,s*1.75,2.3),.14,'body',R)
-        wing((2,s*1.4,2.25),(-4.3,s*1.4,2.25),(-2.5,s*6,2.15),(-4.4,s*6,2.15),.34,'body',R,.08)
-        wing((-3.4,s*2.2,2.235),(-4.75,s*2.2,2.225),(-3.75,s*5.3,2.17),(-4.65,s*5.3,2.165),.1,'trim',R)
+        # main wing in two panels, the outer one on a fold hinge
+        fd=bpy.data.objects.new('fold',None); col.objects.link(fd); fd.parent=R; fd.location=(0,s*3.9,2.2); P.setdefault('fold',[]).append((fd,s))
+        def outer(o): o.parent=fd; o.location=Vector(o.location)-Vector((0,s*3.9,2.2)); return o
+        wing((2,s*1.4,2.25),(-4.3,s*1.4,2.25),(-.445,s*3.9,2.196),(-4.354,s*3.9,2.196),.34,'body',R,.2)
+        outer(wing((-.445,s*3.9,2.196),(-4.354,s*3.9,2.196),(-2.5,s*6,2.15),(-4.4,s*6,2.15),.2,'body',R,.08))
+        wing((-3.4,s*2.2,2.235),(-4.75,s*2.2,2.225),(-3.57,s*3.8,2.2),(-4.7,s*3.8,2.195),.1,'trim',R,.08)
+        outer(wing((-3.6,s*4,2.2),(-4.7,s*4,2.195),(-3.75,s*5.3,2.17),(-4.65,s*5.3,2.165),.08,'trim',R))
         wing((-4.8,s*1.68,2.05),(-7.5,s*1.68,2.05),(-7.1,s*4.1,2.0),(-8.4,s*4.1,2.0),.2,'body',R)
         fr=[Vector(p) for p in((-3.2,s*1.42,2.55),(-6.5,s*1.42,2.55),(-5.7,s*2.35,5.7),(-7.3,s*2.35,5.7))]
         wing(*fr,.24,'body',R)
@@ -199,8 +204,8 @@ def build_jet():
         cyl((-1.4,s*1.7,1.7),(-1.5,s*1.9,.5),.1,'strut',R); cyl((-.5,s*1.5,1.7),(-1.45,s*1.85,.7),.055,'strut',R)
         cyl((-1.5,s*1.78,.48),(-1.5,s*2.14,.48),.48,'tyre',R); cyl((-1.5,s*1.76,.48),(-1.5,s*2.16,.48),.24,'strut',R)
         box((-1.0,s*2.05,1.35),(1.5,.05,.7),'body',R)
-        cyl((-4.4,s*6,2.15),(-2.2,s*6,2.15),.06,'trim',R); 
-        b=cyl((-2.6,s*6.05,2.15),(-2.9,s*6.05,2.15),.08,'glow' if s>0 else 'drop',R)
+        outer(cyl((-4.4,s*6,2.15),(-2.2,s*6,2.15),.06,'trim',R))
+        b=outer(cyl((-2.6,s*6.05,2.15),(-2.9,s*6.05,2.15),.08,'glow' if s>0 else 'drop',R))
     text('NAVY',.55,'dark',R,Matrix.Translation((3.6,-1.0,2.42))@Matrix.Rotation(pi/2,4,'X'))
     cyl((5.6,0,1.8),(5.75,0,.4),.08,'strut',R)
     for s in(-1,1): cyl((5.75,s*.08,.36),(5.75,s*.27,.36),.36,'tyre',R); cyl((5.75,s*.07,.36),(5.75,s*.285,.36),.17,'strut',R)
@@ -216,6 +221,8 @@ def set_jet(x,z=0,pitch=0,hook=0,flame=0,fr=0):
     JP['hook'].rotation_euler=(0,math.radians(-lerp(-3,23-(pitch if z<=0 else 0),hook)),0)
     for f in JP['flame']:
         f.hide_render=flame<=.01; k=flame*(1+.08*sin(fr*2.1)+.05*sin(fr*5.3)); f.scale=(max(k,.01),.9+.1*flame,.9+.1*flame)
+def fold(a):
+    for f,s in JP['fold']: f.rotation_euler=(math.radians(a)*s,0,0)
 def tip():
     return Matrix.LocRotScale(jet.location,jet.rotation_euler,None)@Matrix.LocRotScale(JP['hook'].location,JP['hook'].rotation_euler,None)@Vector((-3.62,0,.1))
 def parked(x,y,rot):
