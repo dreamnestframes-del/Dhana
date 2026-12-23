@@ -1,7 +1,7 @@
 # YouTube விவரங்கள்
 
 ## Title
-பானை | PAANAI | 90 Sec Tamil AI Short Film | Film by R. Dhanasekaran
+பானை | PAANAI | Tamil AI Short Film | Film by R. Dhanasekaran
 
 மாற்று: பானைக்குள்ள என்ன இருக்கு? | PAANAI | Tamil AI Short Film
 
@@ -14,7 +14,7 @@
 விதை நெல்லைப் பானையில் சேமித்துக் காத்த நம் முன்னோரின் பழக்கத்திலிருந்து பிறந்த கற்பனைக் கதை.
 
 A village without rain. A grandfather guarding a sealed pot. Everyone believes it holds gold.
-PAANAI (The Pot) is a 90-second Tamil short film with English subtitles, inspired by the old tradition of saving seed rice in clay pots.
+PAANAI (The Pot) is a Tamil short film with English subtitles, inspired by the old tradition of saving seed rice in clay pots.
 
 Film by R. Dhanasekaran
 காட்சிகள், இசை, குரல்: AI கருவிகளால் உருவாக்கப்பட்டவை (Visuals, music and narration made with AI tools)

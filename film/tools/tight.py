@@ -8,8 +8,8 @@ os.makedirs("fin2",exist_ok=True)
 src=open("final_clean.py").read().split("if __name__")[0].replace('if k=="10":','if False:').replace("fin/","fin2/")
 exec(src[src.index("def one("):])
 S2=[(k,s,v,n[k],"i" if k=="01" else "") for k,s,v,_,_ in S]
-with T(3) as t:list(t.map(one,S2))
-ff("-loop",1,"-t",9,"-r",24,"-i","fin/last.png","-loop",1,"-t",9,"-r",24,"-i","card_quote.png","-loop",1,"-t",9,"-r",24,"-i","card_title2.png","-loop",1,"-t",9,"-r",24,"-i","card_film.png","-filter_complex","[0:v]format=yuv420p,split[p][q];[q]gblur=18,eq=brightness=-0.28:contrast=0.75[d];[p][d]xfade=fade:duration=0.7:offset=0,fade=t=out:st=3.6:d=0.5[bg];[1:v]format=rgba,fade=t=in:st=0.4:d=0.4:alpha=1,fade=t=out:st=3.5:d=0.5:alpha=1[a];[2:v]format=rgba,fade=t=in:st=4:d=0.6:alpha=1,fade=t=out:st=7.7:d=0.55:alpha=1[b];[3:v]format=rgba,fade=t=in:st=4.7:d=0.8:alpha=1,fade=t=out:st=7.7:d=0.55:alpha=1[c];[bg][a]overlay=format=auto[x];[x][b]overlay=format=auto[y];[y][c]overlay=format=auto,noise=alls=3:allf=t,format=yuv420p[v]","-map","[v]","-frames:v",END,"-r",24,"-c:v","libx264","-crf",14,"-preset","fast","fin2/end.mp4")
+list(map(one,[s for s in S2 if not os.path.exists(f"fin2/{s[0]}.mp4")]))
+if not os.path.exists("fin2/end.mp4"):ff("-loop",1,"-t",9,"-r",24,"-i","fin2/last.png","-loop",1,"-t",9,"-r",24,"-i","card_quote.png","-loop",1,"-t",9,"-r",24,"-i","card_title2.png","-loop",1,"-t",9,"-r",24,"-i","card_film.png","-filter_complex","[0:v]format=yuv420p,split[p][q];[q]gblur=18,eq=brightness=-0.28:contrast=0.75[d];[p][d]xfade=fade:duration=0.7:offset=0,fade=t=out:st=3.6:d=0.5[bg];[1:v]format=rgba,fade=t=in:st=0.4:d=0.4:alpha=1,fade=t=out:st=3.5:d=0.5:alpha=1[a];[2:v]format=rgba,fade=t=in:st=4:d=0.6:alpha=1,fade=t=out:st=7.7:d=0.55:alpha=1[b];[3:v]format=rgba,fade=t=in:st=4.7:d=0.8:alpha=1,fade=t=out:st=7.7:d=0.55:alpha=1[c];[bg][a]overlay=format=auto[x];[x][b]overlay=format=auto[y];[y][c]overlay=format=auto,noise=alls=3:allf=t,format=yuv420p[v]","-map","[v]","-frames:v",END,"-r",24,"-c:v","libx264","-crf",14,"-preset","fast","fin2/end.mp4")
 st={};t=0
 for s in S2:st[s[0]]=t/24;t+=s[3]
 end=t/24;tot=end+END/24;st["end"]=end;print("total",tot,{k:round(v,2) for k,v in st.items()})
@@ -22,7 +22,7 @@ for i,(m,off,a,b,v) in enumerate(M):
     f+=f"[{i}:a]loudnorm=I=-18:TP=-2,aresample=48000,aformat=channel_layouts=stereo,volume={v},afade=t=in:d=0.6,afade=t=out:st={d-fo:.3f}:d={fo},adelay={int(a*1000)}:all=1[m{i}];";lab+=f"[m{i}]"
 for j,s in enumerate(S2):
     i=j+len(M);k=s[0];d=s[3]/24;x=2 if k=="12" else 0;inp+=["-i",f"sfx{k}.wav"]
-    f+=f"[{i}:a]loudnorm=I=-21:TP=-3,aresample=48000,aformat=channel_layouts=stereo,atrim=0:{d+x+.25:.3f},afade=t=in:d=0.12,afade=t=out:st={d+x-.35:.3f}:d=.55,volume={V[k]},adelay={int(st[k]*1000)}:all=1[s{j}];";lab+=f"[s{j}]"
+    f+=f"[{i}:a]loudnorm=I=-21:TP=-3,aresample=48000,aformat=channel_layouts=stereo,atrim=0:{d+x+.25:.3f},afade=t=in:d=0.12,afade=t=out:st={d+x-.35:.3f}:d=0.55,volume={V[k]},adelay={int(st[k]*1000)}:all=1[s{j}];";lab+=f"[s{j}]"
 ff(*inp,"-filter_complex",f+f"{lab}amix={len(M)+len(S2)}:duration=longest:normalize=0,apad,atrim=0:{tot},alimiter=limit=0.8:level=0[a]","-map","[a]","fin2/a.wav")
 # narration: source in/out, shot, offset inside shot
 N=[(0,6.1,"01",.6),(6.3,10.15,"02",.4),(10.3,12.5,"03",.7),(12.65,15.85,"04",.5),(16.03,17.85,"05a",.5),(18,20.98,"05b",.3),(21.2,22.27,"06a",.5),(22.35,23.4,"06b",.6),(23.57,25.25,"07",1.1),(25.4,28.4,"08",.5),(28.5,31.05,"09",.8),(31.15,32.9,"10",.35),(33,35.87,"10",2.5),(35.97,39.5,"11",.6),(39.55,41.95,"12",.9),(42.1,44.43,"end",.7)]
