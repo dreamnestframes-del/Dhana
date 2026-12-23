@@ -1,0 +1,10 @@
+// Titles over the thumbnail plate. usage: node thumb.js plate.png out.png hookX hookY
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'); const [,,pl,out,X,Y]=process.argv; const b=f=>fs.readFileSync(f).toString('base64');
+const html=`<style>@font-face{font-family:T;src:url(data:font/ttf;base64,${b(path.join(__dirname,'fonts/NotoSansTamil.ttf'))});font-weight:100 900}*{margin:0}body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:T,sans-serif;font-weight:900;text-align:center}
+img,svg,.v{position:absolute;inset:0;width:1080px;height:1920px}.v{background:linear-gradient(#020810e0,#02081066 26%,transparent 42%,transparent 74%,#020810b0)}
+.t{position:absolute;left:0;width:1080px;paint-order:stroke fill;-webkit-text-stroke:22px #000;filter:drop-shadow(0 10px 14px #000)}</style>
+<img src="data:image/png;base64,${b(pl)}"><div class=v></div>
+<svg viewBox="0 0 1080 1920"><g fill=none stroke-linecap=round stroke-linejoin=round><g stroke=#000 stroke-width=30><circle cx=${X} cy=${Y} r=112 /><path d="M ${X-330} ${+Y+265} Q ${X-250} ${+Y+110} ${X-140} ${+Y+50} m -78 -14 l 78 14 l -28 74"/></g><g stroke=#ffe01a stroke-width=16><circle cx=${X} cy=${Y} r=112 /><path d="M ${X-330} ${+Y+265} Q ${X-250} ${+Y+110} ${X-140} ${+Y+50} m -78 -14 l 78 14 l -28 74"/></g></g></svg>
+<div class=t style="top:105px;white-space:nowrap;font-size:86px;color:#fff">விமானம் நிக்க...</div><div class=t style="top:225px;white-space:nowrap;font-size:124px;color:#ffe01a;line-height:1.15">ஃபுல் ஸ்பீடா?!</div>
+<div style="position:absolute;top:1590px;width:1080px"><span style="display:inline-block;background:#e3151b;color:#fff;white-space:nowrap;font-size:76px;padding:12px 44px 20px;border-radius:22px;transform:rotate(-3deg);box-shadow:0 10px 34px #000c;border:7px solid #fff">3 செகண்ட்ல ஸ்டாப்!</span></div>`;
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1080,height:1920}}); await p.setContent(html); await p.evaluate(()=>document.fonts.ready); await p.screenshot({path:out}); await br.close()})();
