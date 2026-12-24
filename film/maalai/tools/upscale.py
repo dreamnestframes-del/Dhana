@@ -1,6 +1,6 @@
 import torch,torch.nn as nn,torch.nn.functional as F,numpy as np,cv2,subprocess as sp,sys,time
 # usage: up.py src start end y out [test]
-src,a,b,y,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),float(sys.argv[4]),sys.argv[5]
+src,a,b,ys,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],sys.argv[5]
 torch.set_num_threads(4)
 L=[nn.Conv2d(3,64,3,1,1),nn.PReLU(64)]
 for _ in range(32):L+=[nn.Conv2d(64,64,3,1,1),nn.PReLU(64)]
@@ -12,13 +12,17 @@ class N(nn.Module):
         for l in s.body:o=l(o)
         return F.pixel_shuffle(o,4)+F.interpolate(x,scale_factor=4,mode="nearest")
 m=N();m.load_state_dict(torch.load("fl/realesr-general-x4v3.pth",weights_only=True,map_location="cpu")["params"]);m.eval().to(memory_format=torch.channels_last)
-h=276;y0=int((360-h)*y)
+h=276;Y=[float(v) for v in (ys.split(':')*2)[:2]];PN=float(ys.split(':')[2]) if ys.count(':')>1 else 1
 c=cv2.VideoCapture(src);fr=[]
 while 1:
     r,f=c.read()
     if not r:break
-    fr.append(f[y0:y0+h])
-fr=fr[a:b]
+    fr.append(f)
+fr=fr[a:b];g=[]
+for i,f in enumerate(fr):
+    u=min(1,i/(len(fr)*PN));u=u*u*(3-2*u);v=(360-h)*(Y[0]+(Y[1]-Y[0])*u)
+    g.append(cv2.warpAffine(f,np.float32([[1,0,0],[0,1,-v]]),(640,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
+fr=g
 test=len(sys.argv)>6
 if test:fr=[fr[len(fr)//2]]
 else:p=sp.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","bgr24","-s","1920x824","-r","24","-i","-","-c:v","libx264","-crf","8","-preset","veryfast","-pix_fmt","yuv420p",out],stdin=sp.PIPE)

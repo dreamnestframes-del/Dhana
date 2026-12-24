@@ -6,7 +6,7 @@ const C={
 "01":["முருகன் கூலி வாங்கினா, நேரா கடைக்குத்தான் போவான்.","Every day’s wage took Murugan straight to the liquor shop."],
 "02":["வீட்டு வாசல்ல, மகள் மலர் தினமும் காத்திருப்பா.","At the doorstep, his daughter Malar waited every night."],
 "03":["அவளோட காசுக் கலயம் எப்பவும் காலிதான்.","Her savings pot was always empty."],
-"04":[g("குருசாமி:")+" “ஒரு மண்டலம். 48 நாள் மட்டும், சாமி.”","Guruswami: One mandalam. Just 48 days."],
+"04a":[g("குருசாமி:")+" “ஒரு மண்டலம், சாமி…","Guruswami: One mandalam…"],"04b":["48 நாள் மாலை போட்டு, குடிக்காம விரதம் இரு.”","Wear the mala for 48 days, and keep the vow without drink."],
 "05":["முருகன் மாலை போட்டான்.","Murugan put on the sacred mala."],
 "06":["முதல் நாள்… குளிர்ல உடம்பு நடுங்குச்சு.","The first day… his body shivered in the cold."],
 "07a":["அதே கடை. கால் நின்னுச்சு.","The same shop. His feet stopped."],
