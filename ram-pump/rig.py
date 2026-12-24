@@ -192,7 +192,7 @@ def state(f):
         else:
             ext(); pipe_hidden(True); men.location=HID; only(XTR); hide(False,*XV); XJ.hide_render=False; w=t-C(1)+.12; h=3.3*sm(w,-.2,.35)*(1-.07*sin(t*5)); setpath(XJ,[JX+Vector((.05*sin(k+t*15)*k/30,.05*cos(k+t*13)*k/30,h*k/29)) for k in range(30)])
             for o,a,b,c_ in XB: k=(t*1.1+a)%1; o.location=JX+Vector((cos(b)*k*.9*(.3+c_),sin(b)*k*.8,h*(1-(1-min(1,k*1.8))**2)-3.6*max(0,k-.5)**2)); o.hide_render=False
-            x8=7.5*RUN; hl.location=(x8,.9,2.012); LAB=(8,(x8,.6,2.25),sm(t,Q(1,.35),Q(1,.5))); look((4.4+.5*e,-8.2,3.6),(.75,-.1,1.35),58)
+            x8=7.5*RUN; hl.location=(x8,.9,2.012); LAB=(8,(x8,.6,2.25),sm(t,Q(1,.35),Q(1,.5))); k=sm(t,Q(1,.25),Q(1,.5)); aim(level,(x8,-.1,2.0),Vector((x8,-.1,2.0)).lerp(Vector((JX.x,JX.y,2.0)),k+.001),1); look((3.5+.4*e,-8.4,3.6),(-.05,-.1,1.35),58)
     elif i=='why':
         x=B.WHY
         if t<C(2)-.1:
