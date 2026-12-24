@@ -2,14 +2,14 @@
 
 ## Prompt 1. கடை, மகள், காலிக் கலயம்
 
-Reference: `ref-1-murugan-before.png`  
+Upload செய்ய வேண்டிய படம்: `murugan-blue-shirt.png`  
 படத்தில்: 0.00 முதல் 14.29 வரை. 15 விநாடி clip-இல் முதல் **14.29 விநாடி** மட்டும் வைக்கவும்.
 
 ```text
 A 15-second cinematic sequence, edited with clean hard cuts between shots.
 
 CHARACTERS AND PROPS:
-- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes (same face as the reference image). Faded blue half-sleeve shirt, clean chin.
+- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes. Use exactly the same face as in the uploaded photo of the man in the blue shirt. Faded blue half-sleeve shirt, clean chin.
 - MALAR: his daughter, 9-year-old Tamil schoolgirl, dark brown skin, two long black braids, small round face; always fully dressed in a loose sky-blue cotton frock with a white round collar, white-edged short sleeves and hem below the knees.
 - POT: one small round terracotta clay pot with an open mouth and a thick rim, plain, no patterns. It is EMPTY.
 
@@ -28,15 +28,15 @@ KEEP: the same face, hair, clothes and props for each person in every shot. Clea
 
 ## Prompt 2. குருசாமி, மாலை, முதல் நாள்
 
-Reference: `ref-1-murugan-before.png, ref-3-guruswami.png`  
+Upload செய்ய வேண்டிய படம்: `murugan-blue-shirt.png, guruswami.png`  
 படத்தில்: 14.29 முதல் 27.96 வரை. 15 விநாடி clip-இல் முதல் **13.67 விநாடி** மட்டும் வைக்கவும்.
 
 ```text
 A 15-second cinematic sequence, edited with clean hard cuts between shots.
 
 CHARACTERS AND PROPS:
-- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes (same face as the reference image). Clean chin, moustache only. Black full-sleeve cotton shirt and black dhoti.
-- GURUSWAMI: Tamil elder, 65, shoulder-length silver hair, long white beard, kind eyes, black cotton shirt, dark rudraksha beads (same face as the reference image).
+- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes. Use exactly the same face as in the uploaded photo of the man in the blue shirt. Clean chin, moustache only. Black full-sleeve cotton shirt and black dhoti.
+- GURUSWAMI: Tamil elder, 65, shoulder-length silver hair, long white beard, kind eyes, black cotton shirt, dark rudraksha beads. Use exactly the same face as in the uploaded photo of the old man with the white beard.
 - MALA: one long string of round dark-brown rudraksha beads.
 
 SHOTS:
@@ -53,14 +53,14 @@ KEEP: the same face, hair, clothes and props for each person in every shot. Clea
 
 ## Prompt 3. நாள் 12, நாள் 30
 
-Reference: `ref-2-murugan-mala.png`  
+Upload செய்ய வேண்டிய படம்: `murugan-black-shirt-mala.png`  
 படத்தில்: 27.96 முதல் 39.62 வரை. 15 விநாடி clip-இல் முதல் **11.66 விநாடி** மட்டும் வைக்கவும்.
 
 ```text
 A 15-second cinematic sequence, edited with clean hard cuts between shots.
 
 CHARACTERS AND PROPS:
-- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes (same face as the reference image). On this day a SHORT stubble beard, shorter than in the reference. Black full-sleeve shirt, black dhoti, barefoot, no shawl.
+- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes. Use exactly the same face as in the uploaded photo of the bearded man in the black shirt with beads. On this day a SHORT stubble beard, shorter than in the photo. Black full-sleeve shirt, black dhoti, barefoot, no shawl.
 - MALA: one long string of round dark-brown rudraksha beads, around Murugan's neck.
 - MALAR: his daughter, 9-year-old Tamil schoolgirl, dark brown skin, two long black braids, small round face; always fully dressed in a loose sky-blue cotton frock with a white round collar, white-edged short sleeves and hem below the knees.
 - POT: one small round terracotta clay pot with an open mouth and a thick rim, plain, no patterns. It holds a FEW steel coins.
@@ -80,14 +80,14 @@ KEEP: the same face, hair, clothes and props for each person in every shot. Clea
 
 ## Prompt 4. நாள் 48, மறுநாள்
 
-Reference: `ref-1-murugan-before.png, ref-2-murugan-mala.png`  
+Upload செய்ய வேண்டிய படம்: `murugan-blue-shirt.png, murugan-black-shirt-mala.png`  
 படத்தில்: 39.62 முதல் 54.12 வரை. 15 விநாடி clip-இல் முதல் **14.50 விநாடி** மட்டும் வைக்கவும்.
 
 ```text
 A 15-second cinematic sequence, edited with clean hard cuts between shots.
 
 CHARACTERS AND PROPS:
-- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes (same face as the reference image). He has two looks: LOOK A is a FULL short black beard, black shirt, mala, white cotton shawl on the shoulders. LOOK B is clean-shaven chin with moustache only, clean light-blue full-sleeve shirt, NO beads and NO shawl.
+- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes. Use exactly the same face as in the uploaded photo of the man in the blue shirt. The uploaded photo of the bearded man in black is the same man. He has two looks: LOOK A is a FULL short black beard, black shirt, mala, white cotton shawl on the shoulders. LOOK B is clean-shaven chin with moustache only, clean light-blue full-sleeve shirt, NO beads and NO shawl.
 - MALA: one long string of round dark-brown rudraksha beads.
 
 SHOTS:
@@ -104,16 +104,16 @@ KEEP: the same face, hair, clothes and props for each person in every shot. Clea
 
 ## Prompt 5. நிறைந்த கலயம், பள்ளிப் பை, அப்பாவும் மகளும்
 
-Reference: `ref-1-murugan-before.png, ref-4-pot.png`  
+Upload செய்ய வேண்டிய படம்: `murugan-blue-shirt.png, pot.png`  
 படத்தில்: 54.12 முதல் 66.79 வரை. 15 விநாடி clip-இல் முதல் **12.67 விநாடி** மட்டும் வைக்கவும்.
 
 ```text
 A 15-second cinematic sequence, edited with clean hard cuts between shots.
 
 CHARACTERS AND PROPS:
-- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes (same face as the reference image). Clean chin, moustache only, light-blue half-sleeve shirt, white dhoti, no beads.
+- MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes. Use exactly the same face as in the uploaded photo of the man in the blue shirt. Clean chin, moustache only, light-blue half-sleeve shirt, white dhoti, no beads.
 - MALAR: his daughter, 9-year-old Tamil schoolgirl, dark brown skin, two long black braids, small round face; always fully dressed in a loose sky-blue cotton frock with a white round collar, white-edged short sleeves and hem below the knees.
-- POT: one small round terracotta clay pot with an open mouth and a thick rim, plain, no patterns. It is FULL of steel coins.
+- POT: one small round terracotta clay pot with an open mouth and a thick rim, plain, no patterns. It is FULL of steel coins, exactly like the uploaded photo of the pot.
 - BAG: one plain bright red school backpack with two straps.
 
 SHOTS:
