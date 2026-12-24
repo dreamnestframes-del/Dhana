@@ -501,6 +501,7 @@ def lvl(k,z,s,a):
     e=pat(s); p=Vector((-4.6,-1.2,z)); aim(level,p,p.lerp(Vector((e.x,-.42,z)),sm(a)),1)
     if a>.5: x=(k-1)*RUN+RUN/2; hl.location=(x,.9,z+.012); LAB=(k,(x,.6,z+.25),sm(a,.5,1))
 def capt(sid,i): return SH[sid]['caps'][i][0]-SH[sid]['start']
+XP=-2.6
 def state(f):
     t=f/FPS; s=next((s for s in T['shots'] if s['start']<=t<s['end']),T['shots'][-1]); i=s['id']; u=t-s['start']; D=s['end']-s['start']; q=u/D
     for m,sp in FLOW: m.inputs['Location'].default_value=[k*t for k in sp]
@@ -535,8 +536,8 @@ def state(f):
         return
     pipe_hidden(False)
     if i=='pipe':
-        dam(0,.5); spray(t,-9,-5,True); a=capt('pipe',1); b=capt('pipe',2); p=sm(u,.35,a+1.05); s=lerp(.02,S2,p)+.10*math.exp(-3*max(0,u-a-1.05))*sin(9*max(0,u-a-1.05)); set_fluid(s)
-        w=sm(u,b-.55,b+.35); fr=pat(min(s+.3,S2)); near=lerp(0,1,sm(p,.0,1)); c1=Vector((fr.x+1.0,-5.2,2.7)); t1=Vector((fr.x+.1,-.55,.55))
+        dam(0,.5); spray(t,-9,-5,False); a=capt('pipe',1); b=capt('pipe',2); p=sm(u,.35,a+1.05); s=lerp(.02,S2,p)+.10*math.exp(-3*max(0,u-a-1.05))*sin(9*max(0,u-a-1.05)); set_fluid(s)
+        w=sm(u,b-.55,b+.35); fr=pat(min(s+.3,S2)); near=lerp(0,1,sm(p,.0,1)); fx=XP+.25*math.log(1+math.exp(min(60,(fr.x-XP)/.25))); c1=Vector((fx+1.0,-5.2,2.7)); t1=Vector((fx+.1,-.55,.55))   # smooth start right of the ledge
         look(c1.lerp(Vector((5.2,-6.2,4.4)),w),t1.lerp(Vector((-.75,-.3,.85)),w),lerp(40,48,w)); lvl(2,.5,s,sm(u,b-.35,b+.35))
     elif i=='dam':
         b=capt('dam',1); p=clamp(u/(b-.05)); z=lerp(.5,2.0,sm(u,b-.35,b+.95)); dam(p,z); s=s_at_z(z); set_fluid(s); spray(t,-8,-6.2,u>b+1.0)
