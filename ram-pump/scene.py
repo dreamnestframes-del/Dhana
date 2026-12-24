@@ -550,6 +550,7 @@ def state(f):
     else:
         sky('eve'); dam(1,2.0); spray(t,-8,-6.2,True); set_fluid(S8); e=sm(q); lvl(8,2.0,S8,0)
         look(Vector((-5.2,-5.6,2.6)).lerp(Vector((-3.4,-4.6,3.0)),e),Vector((1.4,-.2,1.6)).lerp(Vector((16,1.2,10.4)),sm(u,.45,D-1.1)),lerp(46,42,e))
+if any(x['id']=='cycle1' for x in T['shots']): exec(compile(open('rig.py').read(),'rig.py','exec'))
 def render(p): r.filepath=os.path.abspath(p); bpy.ops.render.render(write_still=True)
 if A.backdrop:
     state(int((SH['pipe']['start']+.05)*FPS)); show(ext=True); lvl(2,0,1,0); pipe_hidden(True); men.location=HID

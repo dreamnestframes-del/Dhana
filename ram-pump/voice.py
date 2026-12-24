@@ -12,7 +12,7 @@ for s in json.load(open('script.json')):
         a=np.concatenate([x.audio_float_array for x in v.synthesize(say,SynthesisConfig(length_scale=.95))])
         i=np.where(abs(a)>.012)[0]; a=a[max(0,i[0]-400):i[-1]+1200]
         caps.append([n/sr,(n+len(a))/sr,cap]); add(a); add(np.zeros(int(GAP*sr)))
-    add(np.zeros(int((1.2 if s['id']=='hook' else TAIL)*sr)))
+    add(np.zeros(int((1.2 if s['id'] in('hook','end') else TAIL)*sr)))
     shots.append(dict(id=s['id'],start=t0,end=n/sr,caps=caps))
 a=np.concatenate(buf); a=a/abs(a).max()*.9
 with wave.open('build/voice.wav','wb') as w:
