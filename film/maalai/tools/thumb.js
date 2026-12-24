@@ -1,0 +1,4 @@
+const fs=require('fs');process.chdir('/tmp/claude-0/s/224369515017/scratchpad/work');const src=fs.readFileSync('cards.js','utf8');const {chromium}=require('playwright');
+eval(src.slice(src.indexOf('const F='),src.indexOf('const base=')).replace(/const /g,'var '));
+const H=`<style>${css}*{margin:0}body{width:1280px;height:720px;overflow:hidden;background:url(data:image/png;base64,${fs.readFileSync('m2/tbg.png').toString('base64')})}.q{position:absolute;left:64px;top:205px;width:500px}.t{font:700 158px/1.25 arima;color:#7a2a12}.e{font:700 64px/1 arima;letter-spacing:.12em;color:#b9791a;margin-top:6px}</style><div class=q><div class=t>மாலை</div><div class=e>48 DAYS</div></div>`;
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});await p.setContent(H);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'m2/thumb.jpg',type:'jpeg',quality:94});await b.close()})();
