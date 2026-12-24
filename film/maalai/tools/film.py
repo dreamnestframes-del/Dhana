@@ -11,8 +11,8 @@ S=[("01",120,0,N,0),("02",110,.6,N,0),("03",113,.35,W,0),("04",132,.7,W,0),("05"
 if os.path.exists("m2/pick.txt"):P=dict(l.split() for l in open("m2/pick.txt"))
 else:P={}
 os.makedirs("m2/f",exist_ok=True)
-TR={"03":14,"09":15,"02":18,"10":12,"01":5,"04":15,"14":10}  # skip the quick settling move at the start of a clip
-PC={"03":(62,"after"),"09":(72,"before")}  # frames with the face; the rest is a close-up of the pot
+TR={"04":15,"14":10,"7w":12}  # skip the quick settling move at the start of a clip
+PC={"03":(62,"after"),"09":(72,"before"),"07":(98,"after")}  # frames with the face; the rest is a close-up of the pot
 def push(k,n):
     import cv2
     im=cv2.imread(f"m2/ok/{k}.png").astype(np.float32);H,Wd=im.shape[:2];w,h=1920,824
@@ -24,16 +24,19 @@ def push(k,n):
 def one(s):
     k,n,y,g,d=s
     if k in PC:
-        a,o=PC[k];base((k+"_a",a,y,g,d));push(k+"p",n-a);z=[k+"_a",k+"p"];z=z if o=="after" else z[::-1]
+        a,o=PC[k];base((k+"_a",a,y,g,d))
+        if k=="07":base(("7w_",n-a,.55,g,d),"m2/f/07p.mp4")
+        else:push(k+"p",n-a)
+        z=[k+"_a",k+"p"];z=z if o=="after" else z[::-1]
         ff("-i",f"m2/f/{z[0]}.mp4","-i",f"m2/f/{z[1]}.mp4","-filter_complex","[0:v][1:v]concat=n=2,format=yuv420p[v]","-map","[v]","-r",24,"-c:v","libx264","-crf",14,"-preset","fast",f"m2/f/{k}.mp4")
     else:base(s)
-def base(s):
+def base(s,to=None):
     k,n,y,g,d=s;k0=k[:2];tr=TR.get(k0,0);src=f"m2/v{k0}_{P.get(k0,5)}.mp4";c=float(subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v","-show_entries","stream=nb_read_frames","-of","csv=p=0",src]).decode().strip().strip(","))-tr
     v=f"setpts={n/c:.4f}*PTS,minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1," if n>c else ""
-    v=f"trim=start_frame={tr},setpts=PTS-STARTPTS,"+v+f"crop=1024:440:0:{int(136*y)//2*2},scale=1920:824:flags=lanczos,unsharp=5:5:0.5,{g},noise=alls=4:allf=t,tpad=stop_mode=clone:stop=30,trim=end_frame={n},setpts=N/24/TB"
+    v=f"trim=start_frame={tr},setpts=PTS-STARTPTS,"+v+f"crop=iw:trunc(iw*0.4297/2)*2:0:(ih-oh)*{y},scale=1920:824:flags=lanczos,unsharp=5:5:0.5,{g},noise=alls=4:allf=t,tpad=stop_mode=clone:stop=30,trim=end_frame={n},setpts=N/24/TB"
     if k=="01":v+=",fade=t=in:d=0.6"
     if k=="14":v+=f",fade=t=out:st={n/24-.7:.2f}:d=0.7"
-    ff("-i",src,"-vf",v+",format=yuv420p","-an","-frames:v",n,"-r",24,"-c:v","libx264","-crf",14,"-preset","fast",f"m2/f/{k}.mp4")
+    ff("-i",src,"-vf",v+",format=yuv420p","-an","-frames:v",n,"-r",24,"-c:v","libx264","-crf",14,"-preset","fast",to or f"m2/f/{k}.mp4")
 if"skip" not in sys.argv:
     with T(3) as t:list(t.map(one,[s for s in S if not [a for a in sys.argv[1:] if a!="skip"] or s[0] in sys.argv]))
 E_=112
