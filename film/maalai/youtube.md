@@ -1,40 +1,43 @@
 # YouTube: மாலை / 48 DAYS
 
-## Title
-மாலை | 48 DAYS | Tamil AI Short Film | Film by R. Dhanasekaran
-
-## Title (மாற்று)
-48 நாள் மாலை... அப்புறம் என்ன ஆச்சு? | MAALAI | Tamil AI Short Film
+## Titles
+- 48 நாள் குடிக்கல... 49-ஆம் நாள் என்ன ஆச்சு? | மாலை | Tamil AI Short Film
+- மாலை | 48 DAYS | Tamil Short Film | Film by R. Dhanasekaran
+- கழுத்துல மாலை இருக்கிற வரைக்கும்தானா? | 48 DAYS | Tamil Short Film
+- தினமும் வாசல்ல காத்திருந்த மகள்... அப்பா மாறினாரா? | மாலை | Tamil Short Film
+- ஒரு மாலை, 48 நாள், ஒரு அப்பா | MAALAI | Tamil Emotional Short Film
 
 ## Description
-கூலி வாங்கினா, நேரா கடைக்குத்தான். வீட்டு வாசல்ல மகள் காத்திருப்பா.
-ஒரு நாள் முருகன் மாலை போட்டான். 48 நாள். அப்புறம்?
+```
+கூலி வாங்கினா, நேரா கடைக்குத்தான். வீட்டு வாசல்ல, மகள் மலர் தினமும் காத்திருப்பா.
+ஒரு நாள் குருசாமி ஒரு மாலையைப் போட்டுவிட்டார்: "48 நாள் மாலை போட்டு, குடிக்காம விரதம் இரு."
+48 நாள் முடிஞ்சுது. மாலையைக் கழட்டினான். அப்புறம் என்ன ஆச்சு?
 
 "மாலை கழுத்தை விட்டுப் போச்சு... பழக்கம், மனசுல நின்னுடுச்சு."
 
-நம் முன்னோர் சொன்ன ஒரு மண்டல விரதம், பக்தி மட்டுமில்ல. தினமும் நம்மை நாமே கட்டுப்படுத்தப் பழகும் ஒரு பயிற்சியும் கூட. அந்த எண்ணத்திலிருந்து பிறந்த கற்பனைக் கதை இது.
+நம் முன்னோர் சொன்ன ஒரு மண்டல விரதம், பக்தி மட்டுமில்ல. தினமும் நம்மை நாமே கட்டுப்படுத்தப் பழகும் ஒரு பயிற்சியும் கூட. அந்த எண்ணத்திலிருந்து பிறந்த கதை இது.
 
-Every day's wage went to the liquor shop. Then Murugan wore the sacred mala for 48 days.
-MAALAI (48 Days) is a Tamil short film with English subtitles about faith, discipline and a father's change.
+MAALAI (48 Days) is a Tamil short film with English subtitles. Every day's wage took Murugan to the liquor shop, until he wore a sacred mala for 48 days.
 
-Film by R. Dhanasekaran
-காட்சிகள், இசை, குரல்: AI கருவிகளால் உருவாக்கப்பட்டவை (Visuals, music and narration made with AI tools)
+உங்க வாழ்க்கையில 48 நாள்ல எதை மாத்த ஆசைப்படுறீங்க? Comment-ல சொல்லுங்க.
 
-குறிப்பு:
-• ஒரு பழக்கம் உருவாக ஆகும் நாட்கள் ஆளுக்கு ஆள் மாறும். 48 நாள் என்பது நம் மரபு, அறிவியல் விதி அல்ல.
-• தினமும் அதிகமாகக் குடிப்பவர் திடீரென நிறுத்துவது ஆபத்தாகலாம். மருத்துவரின் ஆலோசனையுடன் நிறுத்துங்கள்.
+🎬 Film by R. Dhanasekaran
 
-உங்க வாழ்க்கையில 48 நாள் எதை மாத்த ஆசைப்படுறீங்க? Comment-ல சொல்லுங்க.
+⚠️ DISCLAIMER
+• இது ஒரு கற்பனைக் கதை. இதில் வரும் பெயர்கள், பாத்திரங்கள், சம்பவங்கள் யாரையும் குறிப்பிடுபவை அல்ல. (This is a work of fiction. Any resemblance to real persons or events is coincidental.)
+• காட்சிகள், இசை, குரல் AI கருவிகளின் உதவியுடன் உருவாக்கப்பட்டவை. இதில் வருபவர்கள் உண்மையான மனிதர்கள் அல்ல. (Visuals, music and narration were made with AI tools. The people shown are not real.)
+• எந்த மதத்தையோ, நம்பிக்கையையோ, சமூகத்தையோ புண்படுத்தும் நோக்கம் இல்லை.
+• 48 நாள் என்பது நம் மரபு. ஒரு பழக்கம் மாற ஆகும் காலம் ஆளுக்கு ஆள் வேறுபடும்.
+• குடிப்பழக்கம் உடல்நலத்துக்குக் கேடு. தினமும் அதிகமாகக் குடிப்பவர்கள் திடீரென நிறுத்துவது ஆபத்தாகலாம். மருத்துவரின் ஆலோசனையுடன் நிறுத்துங்கள்.
 
-#மாலை #TamilShortFilm #AIShortFilm
+© COPYRIGHT
+© 2026 R. Dhanasekaran. All rights reserved.
+இந்தப் படத்தை அனுமதி இல்லாமல் மறுபதிவேற்றம் செய்யவோ, வெட்டிப் பயன்படுத்தவோ வேண்டாம். YouTube link-ஐத் தாராளமாகப் பகிரலாம். (Please do not re-upload or reuse this film without permission. Sharing the link is welcome.)
 
-## Tags
-maalai, மாலை, 48 days, 48 நாள், oru mandalam, ஒரு மண்டலம், viratham, விரதம், tamil short film, tamil ai short film, ai short film, tamil motivational story, habit change tamil, father daughter tamil, tamil emotional short film, R Dhanasekaran
+#மாலை #Maalai #48Days #TamilShortFilm #AIShortFilm #TamilStory #Viratham
+```
 
-## Pinned comment
-மாலை கழுத்தை விட்டுப் போச்சு... பழக்கம், மனசுல நின்னுடுச்சு. 📿 நீங்க 48 நாள் எதை மாத்தப் போறீங்க?
-
-## Upload settings
+## Settings
 - Altered or synthetic content: Yes
 - Made for kids: No
 - Category: Film & Animation
