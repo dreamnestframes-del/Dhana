@@ -2,7 +2,7 @@
 
 ## Prompt 1. கடை, மகள், காலிக் கலயம்
 
-Upload செய்ய வேண்டிய படம்: `murugan-blue-shirt.png`  
+Upload செய்ய வேண்டிய படம்: `murugan-blue-shirt.png, malar.png`  
 படத்தில்: 0.00 முதல் 14.29 வரை. 15 விநாடி clip-இல் முதல் **14.29 விநாடி** மட்டும் வைக்கவும்.
 
 ```text
@@ -10,7 +10,7 @@ A 15-second cinematic sequence, edited with clean hard cuts between shots.
 
 CHARACTERS AND PROPS:
 - MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes. Use exactly the same face as in the uploaded photo of the man in the blue shirt. Faded blue half-sleeve shirt, clean chin.
-- MALAR: his daughter, 9-year-old Tamil schoolgirl, dark brown skin, two long black braids, small round face; always fully dressed in a loose sky-blue cotton frock with a white round collar, white-edged short sleeves and hem below the knees.
+- MALAR: his daughter, 9-year-old Tamil schoolgirl, dark brown skin, two long black braids, small round face; always fully dressed in a loose sky-blue cotton frock with a white round collar, white-edged short sleeves and hem below the knees. Use exactly the same face, braids and frock as in the uploaded photo of the girl.
 - POT: one small round terracotta clay pot with an open mouth and a thick rim, plain, no patterns. It is EMPTY.
 
 SHOTS:
@@ -53,7 +53,7 @@ KEEP: the same face, hair, clothes and props for each person in every shot. Clea
 
 ## Prompt 3. நாள் 12, நாள் 30
 
-Upload செய்ய வேண்டிய படம்: `murugan-black-shirt-mala.png`  
+Upload செய்ய வேண்டிய படம்: `murugan-black-shirt-mala.png, malar.png`  
 படத்தில்: 27.96 முதல் 39.62 வரை. 15 விநாடி clip-இல் முதல் **11.66 விநாடி** மட்டும் வைக்கவும்.
 
 ```text
@@ -62,7 +62,7 @@ A 15-second cinematic sequence, edited with clean hard cuts between shots.
 CHARACTERS AND PROPS:
 - MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes. Use exactly the same face as in the uploaded photo of the bearded man in the black shirt with beads. On this day a SHORT stubble beard, shorter than in the photo. Black full-sleeve shirt, black dhoti, barefoot, no shawl.
 - MALA: one long string of round dark-brown rudraksha beads, around Murugan's neck.
-- MALAR: his daughter, 9-year-old Tamil schoolgirl, dark brown skin, two long black braids, small round face; always fully dressed in a loose sky-blue cotton frock with a white round collar, white-edged short sleeves and hem below the knees.
+- MALAR: his daughter, 9-year-old Tamil schoolgirl, dark brown skin, two long black braids, small round face; always fully dressed in a loose sky-blue cotton frock with a white round collar, white-edged short sleeves and hem below the knees. Use exactly the same face, braids and frock as in the uploaded photo of the girl.
 - POT: one small round terracotta clay pot with an open mouth and a thick rim, plain, no patterns. It holds a FEW steel coins.
 
 SHOTS:
@@ -104,7 +104,7 @@ KEEP: the same face, hair, clothes and props for each person in every shot. Clea
 
 ## Prompt 5. நிறைந்த கலயம், பள்ளிப் பை, அப்பாவும் மகளும்
 
-Upload செய்ய வேண்டிய படம்: `murugan-blue-shirt.png, pot.png`  
+Upload செய்ய வேண்டிய படம்: `murugan-blue-shirt.png, malar.png, pot.png`  
 படத்தில்: 54.12 முதல் 66.79 வரை. 15 விநாடி clip-இல் முதல் **12.67 விநாடி** மட்டும் வைக்கவும்.
 
 ```text
@@ -112,7 +112,7 @@ A 15-second cinematic sequence, edited with clean hard cuts between shots.
 
 CHARACTERS AND PROPS:
 - MURUGAN: South Indian Tamil man, 35, lean, dark brown skin, oval face, short black side-combed hair, thick black moustache, dark brown eyes. Use exactly the same face as in the uploaded photo of the man in the blue shirt. Clean chin, moustache only, light-blue half-sleeve shirt, white dhoti, no beads.
-- MALAR: his daughter, 9-year-old Tamil schoolgirl, dark brown skin, two long black braids, small round face; always fully dressed in a loose sky-blue cotton frock with a white round collar, white-edged short sleeves and hem below the knees.
+- MALAR: his daughter, 9-year-old Tamil schoolgirl, dark brown skin, two long black braids, small round face; always fully dressed in a loose sky-blue cotton frock with a white round collar, white-edged short sleeves and hem below the knees. Use exactly the same face, braids and frock as in the uploaded photo of the girl.
 - POT: one small round terracotta clay pot with an open mouth and a thick rim, plain, no patterns. It is FULL of steel coins, exactly like the uploaded photo of the pot.
 - BAG: one plain bright red school backpack with two straps.
 
