@@ -1,7 +1,7 @@
 const fs=require('fs');process.chdir('/tmp/claude-0/s/224369515017/scratchpad/work');const {chromium}=require('playwright');
 const src=fs.readFileSync('cards_story.js','utf8');eval(src.slice(src.indexOf('const F='),src.indexOf('const cards=')).replace(/const /g,'var '));
 const g=s=>`<span style=color:#f1c56a>${s}</span>`;
-const day=(a)=>`<style>${css}${base}.d{position:absolute;top:38px;left:64px;text-align:left;text-shadow:0 2px 10px #000c}.t{font:700 50px/1.2 arima;color:#f1d08a}.e{font-size:22px;letter-spacing:.28em}</style><div class=d><div class=t>நாள் ${a}</div><div class=e>DAY ${a}</div></div>`;
+const day=(a)=>`<style>${css}${base}.d{position:absolute;top:38px;left:64px;text-align:left;text-shadow:0 2px 12px #000,0 0 4px #000}.t{font:700 50px/1.2 arima;color:#ffdf94}.e{font-size:22px;letter-spacing:.28em}</style><div class=d><div class=t>நாள் ${a}</div><div class=e>DAY ${a}</div></div>`;
 const C={
 "01":["முருகன் கூலி வாங்கினா, நேரா கடைக்குத்தான் போவான்.","Every day’s wage took Murugan straight to the liquor shop."],
 "02":["வீட்டு வாசல்ல, மகள் மலர் தினமும் காத்திருப்பா.","At the doorstep, his daughter Malar waited every night."],

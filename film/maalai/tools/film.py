@@ -4,17 +4,33 @@ from concurrent.futures import ThreadPoolExecutor as T
 def ff(*a):subprocess.run(["ffmpeg","-y","-loglevel","error",*map(str,a)],check=True)
 OUT="/home/user/Dhana/film/maalai/maalai-final.mp4"
 W="colorbalance=rm=0.04:bm=-0.05:rh=0.04:bh=-0.06,eq=contrast=1.05:saturation=1.03"
-N="colorbalance=bs=0.05:rs=-0.02:rh=0.03:bh=-0.04,eq=contrast=1.07:brightness=-0.035:saturation=0.92,vignette=PI/4.6"
+N="colorbalance=bs=0.05:rs=-0.02:rh=0.03:bh=-0.04,eq=contrast=1.07:brightness=0.02:gamma=1.22:saturation=0.95,vignette=PI/6"
 B="colorbalance=bs=0.05:bm=0.03,eq=contrast=1.06:saturation=0.85"
 # id, frames, crop y (0..1 of spare height), grade, day card
-S=[("01",120,0,N,0),("02",110,.2,N,0),("03",113,.35,W,0),("04",132,.35,W,0),("05",98,0,W,0),("06",98,.1,B,1),("07",168,.05,W,12),("09",112,.1,W,30),("10",104,.5,W,48),("11",94,.5,W,0),("12",150,.05,W,0),("08",68,.6,W,0),("13",88,.1,W,0),("14",148,.6,W,0)]
+S=[("01",120,0,N,0),("02",110,.6,N,0),("03",113,.35,W,0),("04",132,.7,W,0),("05",98,0,W,0),("06",98,.25,B,1),("07",168,.05,W,12),("09",112,.3,W,30),("10",104,.5,W,48),("11",94,.5,W,0),("12",150,.05,W,0),("08",68,.6,W,0),("13",88,.1,W,0),("14",148,0,W,0)]
 if os.path.exists("m2/pick.txt"):P=dict(l.split() for l in open("m2/pick.txt"))
 else:P={}
 os.makedirs("m2/f",exist_ok=True)
+TR={"03":14,"09":15,"02":18,"10":12,"01":5,"04":15,"14":10}  # skip the quick settling move at the start of a clip
+PC={"03":(62,"after"),"09":(72,"before")}  # frames with the face; the rest is a close-up of the pot
+def push(k,n):
+    import cv2
+    im=cv2.imread(f"m2/ok/{k}.png").astype(np.float32);H,Wd=im.shape[:2];w,h=1920,824
+    p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","bgr24","-s",f"{w}x{h}","-r","24","-i","-","-vf",W+",unsharp=5:5:0.6,noise=alls=4:allf=t,format=yuv420p","-c:v","libx264","-crf","14","-preset","fast",f"m2/f/{k}.mp4"],stdin=subprocess.PIPE)
+    for i in range(n):
+        z=1-.07*i/n;q=w/(Wd*z);M=np.float32([[q,0,-.5*Wd*(1-z)*q],[0,q,-.45*(H-h/q)*q]])
+        p.stdin.write(np.clip(cv2.warpAffine(im,M,(w,h),flags=cv2.INTER_CUBIC),0,255).astype(np.uint8).tobytes())
+    p.stdin.close();p.wait()
 def one(s):
-    k,n,y,g,d=s;src=f"m2/v{k}_{P.get(k,5)}.mp4";c=float(subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v","-show_entries","stream=nb_read_frames","-of","csv=p=0",src]).decode().strip().strip(","))
+    k,n,y,g,d=s
+    if k in PC:
+        a,o=PC[k];base((k+"_a",a,y,g,d));push(k+"p",n-a);z=[k+"_a",k+"p"];z=z if o=="after" else z[::-1]
+        ff("-i",f"m2/f/{z[0]}.mp4","-i",f"m2/f/{z[1]}.mp4","-filter_complex","[0:v][1:v]concat=n=2,format=yuv420p[v]","-map","[v]","-r",24,"-c:v","libx264","-crf",14,"-preset","fast",f"m2/f/{k}.mp4")
+    else:base(s)
+def base(s):
+    k,n,y,g,d=s;k0=k[:2];tr=TR.get(k0,0);src=f"m2/v{k0}_{P.get(k0,5)}.mp4";c=float(subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v","-show_entries","stream=nb_read_frames","-of","csv=p=0",src]).decode().strip().strip(","))-tr
     v=f"setpts={n/c:.4f}*PTS,minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1," if n>c else ""
-    v+=f"crop=1024:440:0:{int(136*y)//2*2},scale=1920:824:flags=lanczos,unsharp=5:5:0.5,{g},noise=alls=4:allf=t,tpad=stop_mode=clone:stop=30,trim=end_frame={n},setpts=N/24/TB"
+    v=f"trim=start_frame={tr},setpts=PTS-STARTPTS,"+v+f"crop=1024:440:0:{int(136*y)//2*2},scale=1920:824:flags=lanczos,unsharp=5:5:0.5,{g},noise=alls=4:allf=t,tpad=stop_mode=clone:stop=30,trim=end_frame={n},setpts=N/24/TB"
     if k=="01":v+=",fade=t=in:d=0.6"
     if k=="14":v+=f",fade=t=out:st={n/24-.7:.2f}:d=0.7"
     ff("-i",src,"-vf",v+",format=yuv420p","-an","-frames:v",n,"-r",24,"-c:v","libx264","-crf",14,"-preset","fast",f"m2/f/{k}.mp4")
@@ -33,12 +49,12 @@ nar,_=sf.read("m2/nar.wav");v=np.zeros(n)
 for a,b,x in Q:
     g=nar[int(a*sr):int(b*sr)].copy();r=int(.03*sr);g[:r]*=np.linspace(0,1,r);g[-r:]*=np.linspace(1,0,r);i=int(x*sr);v[i:i+len(g)]+=g[:n-i]
 sf.write("m2/f/v0.wav",v,sr);ff("-i","m2/f/v0.wav","-af","highpass=f=70,equalizer=f=180:t=q:w=1:g=1.5,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160,loudnorm=I=-16:TP=-2:LRA=11,aresample=48000,pan=stereo|c0=c0|c1=c0","m2/f/voice.wav")
-M=[("N1",0,0,st["04"]+.5,1),("N2",0,st["04"]-.4,st["11"]+.4,.95)]
-d=tot-st["11"]+.5;nl=sf.info("m2/N3.wav").duration;M.append(("N3",max(0,nl-d-1),st["11"]-.5,tot,1))
+M=[("N1",0,0,st["04"]+.5,1),("N2",5.5,st["04"]-.4,st["11"]+.4,.95)]
+d=tot-st["11"]+.5;n3,r3=sf.read("m2/N3.wav");e3=np.sqrt(np.convolve(n3.mean(1)**2,np.ones(4800)/4800,"same")[::4800]);nl=np.where(e3>10**(-42/20))[0].max()/10;print("music ends",nl);M.append(("N3",max(0,nl-d+.2),st["11"]-.5,tot,1))
 inp=[];f="";lab=""
 for i,(m,off,a,b,g) in enumerate(M):
     d=b-a;fo=1.6 if m=="N3" else 1;inp+=["-ss",f"{off:.3f}","-t",f"{d:.3f}","-i",f"m2/{m}.wav"]
-    f+=f"[{i}:a]loudnorm=I=-18:TP=-2,aresample=48000,aformat=channel_layouts=stereo,volume={g},afade=t=in:d=0.8,afade=t=out:st={d-fo:.3f}:d={fo},adelay={int(a*1000)}:all=1[m{i}];";lab+=f"[m{i}]"
+    f+=f"[{i}:a]dynaudnorm=f=400:g=21:m=6:p=0.7,loudnorm=I=-18:TP=-2,aresample=48000,aformat=channel_layouts=stereo,volume={g},afade=t=in:d=0.8,afade=t=out:st={d-fo:.3f}:d={fo},adelay={int(a*1000)}:all=1[m{i}];";lab+=f"[m{i}]"
 Z=dict(zip([s[0] for s in S],[.7,.75,.6,.8,.9,1.1,.8,.8,.9,.8,.7,1,.8,.9]))
 for j,s in enumerate(S):
     i=j+len(M);k=s[0];d=L[k];inp+=["-i",f"m2/s{k}.wav"]
