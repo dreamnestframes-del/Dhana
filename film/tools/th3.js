@@ -1,0 +1,5 @@
+const fs=require('fs');const src=fs.readFileSync('cards.js','utf8');const {chromium}=require('playwright');
+eval(src.slice(src.indexOf('const F='),src.indexOf('const base=')).replace(/const /g,'var '));
+const g="background:linear-gradient(170deg,#ffe9a8 5%,#e9b94a 40%,#b9791a 72%,#f3cf74 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px #5a1f08cc) drop-shadow(0 0 1px #5a1f08)";
+const H=`<style>${css}*{margin:0}body{width:1280px;height:720px;overflow:hidden;background:url(data:image/png;base64,${fs.readFileSync('th3bg.png').toString('base64')})}.q{position:absolute;left:212px;top:432px;width:500px;text-align:center}.t{font:700 104px/1.3 arima;${g}}.e{font:700 34px/1 arima;letter-spacing:.3em;padding-left:.3em;${g};margin-top:-4px}</style><div class=q><div class=t>பானை</div><div class=e>THE POT</div></div>`;
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});await p.setContent(H);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'thumb3.jpg',type:'jpeg',quality:94});await b.close()})();
