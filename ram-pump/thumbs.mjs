@@ -16,9 +16,9 @@ for(const t of T){
  const p=await b.newPage({viewport:{width:t.W,height:t.H}}); const [x,y,w]=t.box;
  await p.setContent(`<style>@font-face{font-family:T;src:url(data:font/ttf;base64,${font});font-weight:100 900}*{margin:0}body{width:${t.W}px;height:${t.H}px;overflow:hidden;font-family:T,'Noto Sans',sans-serif}
  img,.s,svg{position:absolute;inset:0;width:100%;height:100%}img{filter:brightness(1.12) contrast(1.08) saturate(1.38)}
- .t{position:absolute;left:${x}px;top:${y}px;width:${w}px;text-align:center}.t div{line-height:1.28;white-space:nowrap}.t span{display:inline-block;font-weight:900;color:#fff;paint-order:stroke fill;-webkit-text-stroke:.17em #0b1518;filter:drop-shadow(0 .05em .03em #000a)}.t .y{color:#ffd21f}</style>
+ .t{position:absolute;left:${x}px;top:${y}px;width:${w}px;text-align:center}.t div{line-height:1.28;white-space:nowrap}.t span{display:inline-block;font-weight:900;color:#fff;paint-order:stroke fill;-webkit-text-stroke:.17em #0b1518;filter:drop-shadow(0 .05em .03em #000a)}.t .y{color:#ffd21f}.b{position:absolute;bottom:${t.H>t.W?44:36}px;${t.H>t.W?'left:0;right:0;text-align:center':'right:44px'}}.b i{display:inline-block;font:800 40px 'Noto Sans',T,sans-serif;letter-spacing:.02em;color:#fff;background:#0b1518e0;padding:10px 32px 13px;border-radius:40px}</style>
  <img src="data:image/png;base64,${b64(`build/thumb/${t.img}.png`)}"><div class=s style="background:${t.shade}"></div><svg viewBox="0 0 ${t.W} ${t.H}">${t.svg}</svg>
- <div class=t>${t.l.map(l=>`<div><span class="${l[1]?'y':''}" data-k="${l[2]}">${l[0]}</span></div>`).join('')}</div>`);
+ <div class=t>${t.l.map(l=>`<div><span class="${l[1]?'y':''}" data-k="${l[2]}">${l[0]}</span></div>`).join('')}</div><div class=b><i>Dream Nest Frames</i></div>`);
  await p.evaluate(async w=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));for(const s of document.querySelectorAll('span')){s.style.fontSize='100px';s.style.fontSize=Math.min(250,100*w*s.dataset.k/(s.offsetWidth+17))+'px'}},w);
  await p.screenshot({path:`build/thumb/thumbnail-${t.n}.jpg`,type:'jpeg',quality:93}); await p.close();}
 await b.close();
