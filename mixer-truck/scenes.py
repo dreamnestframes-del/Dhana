@@ -174,7 +174,7 @@ class _:
             x,z,on=pr.tumble(ph+t*.42,R,0,1.62); o.location=(x,y,z); o.rotation_euler=(a+t*1.1,-t*2.4+a,a)
 
 @scene('lift','shop',[(0,1,[(0,(1.5,-5.6,2.6),(0,0,1.75),48),(.5,(.2,-4.7,2.1),(0,0,1.72),48),(1,(-.9,-5.0,2.2),(0,0,1.75),40)])],
- [('பிளேடு',(.62,-.42,1.45),'R',.68,.08,.40),('மேல தூக்குது',(1.0,-.42,1.95),'R',.24,.22,.99),('எடையால கீழ விழுது',(-.15,-.42,2.3),'L',.22,.46,.99)],
+ [('பிளேடு',lambda t:(.88*math.cos(1.35*t-pi/2),-.40,1.75+.88*math.sin(1.35*t-pi/2)),'R',.68,.08,.26),('மேல தூக்குது',(1.0,-.42,1.95),'R',.24,.22,.99),('எடையால கீழ விழுது',(-.15,-.42,2.3),'L',.22,.46,.99)],
  [([(1.36*math.cos(a),-.45,1.75+1.36*math.sin(a)) for a in np.linspace(-1.2,.95,20)],'g',.20,.99),([(.45,-.45,2.55),(.05,-.45,2.45),(-.35,-.45,2.05),(-.5,-.45,1.5)],'o',.46,.99)])
 class _:
     def init(): present(0); m.set_wipe(-100); S.d,S.ck=pr.slice_(1.75); show(S.P['drum'],False)
@@ -279,7 +279,7 @@ if __name__=='__main__':
             pj=lambda p:[round(q,5) for q in (lambda v:(v.x,1-v.y))(w2c(sc,S.cam,Vector(p)))]
             for i in range(n):
                 camera(c,i/n); S.cam.matrix_world=S.cam.matrix_basis; k=i/n
-                out.append(dict(l=[[j]+pj(l[1]) for j,l in enumerate(c['labels']) if l[4]<=k<l[5]],a=[[j]+[pj(p) for p in a[0]] for j,a in enumerate(c['arrows']) if a[2]<=k<a[3]]))
+                out.append(dict(l=[[j]+pj(l[1](i/FPS) if callable(l[1]) else l[1]) for j,l in enumerate(c['labels']) if l[4]<=k<l[5]],a=[[j]+[pj(p) for p in a[0]] for j,a in enumerate(c['arrows']) if a[2]<=k<a[3]]))
             json.dump(dict(labels=[[l[0],l[2],l[3],l[4],l[5]] for l in c['labels']],arrows=[[a[1],a[2],a[3]] for a in c['arrows']],frames=out,cuts=[a[1] for a in c['cams'][:-1]]),open(f'{W}/anno/{id}.json','w'),ensure_ascii=False)
             print(id,n,flush=True)
         sys.exit()
