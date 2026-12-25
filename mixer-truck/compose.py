@@ -1,10 +1,10 @@
 """Frames (every 2nd) + annotations -> 1080x1920 24 fps clip per scene.
  compose.py <work> <scene> [f,f,..]   (with frame list: write stills to test/)"""
-import sys,os,json,math,re,subprocess
+import sys,os,json,math,re,subprocess,bisect
 import numpy as np, cv2
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1)
-W,id=sys.argv[1:3]; TL=json.load(open(W+'/timeline.json')); k0=[s['id'] for s in TL].index(id); S=TL[k0]; N=S['f1']-S['f0']; A=json.load(open(f'{W}/anno/{id}.json'))
+W,id=sys.argv[1:3]; TL=json.load(open(W+'/timeline.json')); k0=[s['id'] for s in TL].index(id); S=TL[k0]; N=S['f1']-S['f0']; N0=S.get('n0',N); WP=S.get('warp') or list(range(N)); A=json.load(open(f'{W}/anno/{id}.json'))
 X,Y=1080,1920; FD=f'{W}/fr/{id}'; SRC=float(os.environ.get('SRC',1))
 def font(sz,wt=700):
     f=ImageFont.truetype(W+'/NotoTa.ttf',sz,layout_engine=ImageFont.Layout.RAQM); f.set_variation_by_axes([wt,100] if f.get_variation_axes()[0]['maximum']>200 else [100,wt]); return f
@@ -14,15 +14,28 @@ ease=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x)))
 def tw(t,f): b=f.getbbox(t); return b[2]-b[0]
 # ---- captions: phrases timed by length inside the spoken window
 def phrases():
+    lim=70 if id=='mix' else 44; ws=S.get('words')
+    if ws:                                                  # recorded voice: real word times
+        out=[]; cur=[]; part=[]
+        for w in ws:
+            part.append(w)
+            if w['w'][-1] in ',.!?':
+                L=lambda q:len(' '.join(x['w'] for x in q))
+                if cur and L(cur+part)>lim: out.append(cur); cur=part
+                else: cur=cur+part
+                part=[]
+        if cur+part: out.append(cur+part)
+        st=[max(0,q[0]['a']-.06) for q in out]+[out[-1][-1]['b']+.3]
+        return [(st[i],st[i+1],' '.join(x['w'] for x in q)) for i,q in enumerate(out)]
     out=[]; cur=''
     for p in re.findall(r'[^,.!?]+[,.!?]*',S['text']):
         p=p.strip()
-        if cur and len(cur)+len(p)>(70 if id=='mix' else 44): out.append(cur); cur=p
+        if cur and len(cur)+len(p)>lim: out.append(cur); cur=p
         else: cur=(cur+' '+p).strip()
     out.append(cur); w=[len(p)+4 for p in out]; t=S['lead']; r=[]
     for p,q in zip(out,w): d=S['speech']*q/sum(w); r.append((t,t+d,p)); t+=d
     return r
-PH=phrases()
+PH=phrases(); RATE=N0/N; cuts=[math.ceil(c*N0-1e-6) for c in A['cuts']]
 def wrap(t,f,mw):
     L=[];c=''
     for w in t.split():
@@ -47,8 +60,14 @@ def arrowline(d,pts,col,w,head,dash=None):
         P=np.array(body,float); s=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]
         for u in np.arange((dash*160)%80,s[-1],80):
             q=[(np.interp(z,s,P[:,0]),np.interp(z,s,P[:,1])) for z in np.linspace(u,min(u+26,s[-1]),5)]; d.line(q,fill=(255,255,255,230),width=max(3,int(w*.35)))
+def anno(x):
+    """label/arrow positions at a fractional source frame"""
+    i=int(x); f=x-i; a=A['frames'][i]; b=A['frames'][min(i+1,N0-1)]
+    if f<1e-3 or any(i<c<=i+1 for c in cuts): return a
+    mixl=lambda p,q:[p[0]]+[[u+(v-u)*f for u,v in zip(m,n)] if isinstance(m,list) else m+(n-m)*f for m,n in zip(p[1:],q[1:])]
+    return {key:[next((mixl(p,q) for q in b[key] if q[0]==p[0]),p) for p in a[key]] for key in 'la'}
 def overlay(i):
-    im=Image.new('RGBA',(X,Y),(0,0,0,0)); d=ImageDraw.Draw(im); t=i/24; k=i/N; fr=A['frames'][i]
+    im=Image.new('RGBA',(X,Y),(0,0,0,0)); d=ImageDraw.Draw(im); t=i/24; k=WP[i]/N0; fr=anno(WP[i])
     px=lambda p:(p[0]*X,p[1]*Y)
     for a in fr['a']:
         col,t0,t1=A['arrows'][a[0]]; pts=np.array([px(p) for p in a[1:]])
@@ -57,9 +76,9 @@ def overlay(i):
             from scipy.interpolate import PchipInterpolator
             s=np.r_[0,np.cumsum(np.maximum(1e-3,np.hypot(*np.diff(pts,axis=0).T)))]; u=np.linspace(0,s[-1],60); pts=np.stack([PchipInterpolator(s,pts[:,j])(u) for j in(0,1)],1)
         else: pts=np.linspace(pts[0],pts[1],40)
-        g=ease((k-t0)*N/24/.9); m=max(2,int(len(pts)*g)); arrowline(d,pts[:m],COL[col],15,46,t if g>=1 else None)
+        g=ease((k-t0)*N0/24/RATE/.9); m=max(2,int(len(pts)*g)); arrowline(d,pts[:m],COL[col],15,46,t if g>=1 else None)
     for l in fr['l']:
-        tx,side,y,t0,t1=A['labels'][l[0]]; e=(k-t0)*N/24; o=min(ease(e/.35),ease((t1-k)*N/24/.25) if t1<.97 else 1)
+        tx,side,y,t0,t1=A['labels'][l[0]]; e=(k-t0)*N0/24/RATE; o=min(ease(e/.35),ease((t1-k)*N0/24/RATE/.25) if t1<.97 else 1)
         if o<=0: continue
         ax,ay=px(l[1:]); w=tw(tx,F_L)+56; h=78; x=46 if side=='L' else X-46-w; yy=y*Y
         g=ease((e-.15)/.5); sx=x+w*.5 if x<ax<x+w else (x+w if ax>x+w else x); sy=yy+h if ay>yy+h else (yy if ay<yy else yy+h/2)
@@ -93,48 +112,41 @@ def overlay(i):
             for j,q in enumerate(L): d.text((X/2,y1-h+17+lh*(j+.5)),q,font=F_C,fill='white',anchor='mm')
     return np.asarray(im)
 # ---- frames
-cache={}
-def src(i):
-    i=min(max(i,0),(N-1)//2*2)
-    if i not in cache:
-        if len(cache)>8: cache.pop(min(cache))
-        cache[i]=cv2.imread(f'{FD}/{i:04d}.jpg')
-    return cache[i]
-cuts=[math.ceil(c*N-1e-6) for c in A['cuts']]
+HAVE=sorted(int(f[:4]) for f in os.listdir(FD) if re.fullmatch(r'\d{4}\.jpg',f)); HS=set(HAVE)
+def lru(d,n,k,f):
+    if k not in d:
+        if len(d)>=n: d.pop(next(iter(d)))
+        d[k]=f()
+    return d[k]
+cache={}; fc={}; cc={}
+src=lambda i:lru(cache,10,i,lambda:cv2.imread(f'{FD}/{i:04d}.jpg'))
 seg=lambda i:sum(i>=c for c in cuts)
-dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); fc={}
+dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 def flow(a,b):
-    if (a,b) not in fc:
-        if len(fc)>12: fc.pop(next(iter(fc)))
-        g=lambda q:cv2.cvtColor(src(q),cv2.COLOR_BGR2GRAY); fc[a,b]=dis.calc(g(a),g(b),None)
-    return fc[a,b]
-H_,W_=src(0).shape[:2]; gx_,gy_=np.meshgrid(np.arange(W_,dtype=np.float32),np.arange(H_,dtype=np.float32))
+    g=lambda q:cv2.cvtColor(src(q),cv2.COLOR_BGR2GRAY); return lru(fc,14,(a,b),lambda:dis.calc(g(a),g(b),None))
+H_,W_=src(HAVE[0]).shape[:2]; gx_,gy_=np.meshgrid(np.arange(W_,dtype=np.float32),np.arange(H_,dtype=np.float32))
 def warp(im,f): return cv2.remap(im,gx_+f[...,0],gy_+f[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
 def clean(i):
     """temporal denoise: blend motion-aligned neighbours where they agree"""
     c=src(i).astype(np.float32); acc=c.copy(); w=np.ones((H_,W_,1),np.float32)
-    for j in(i-2,i+2):
-        if j<0 or j>(N-1)//2*2 or seg(j)!=seg(i): continue
+    for js in((i-2,i-1),(i+2,i+1)):
+        j=next((j for j in js if j in HS and seg(j)==seg(i)),None)
+        if j is None: continue
         q=warp(src(j),flow(i,j)).astype(np.float32); e=cv2.blur(np.abs(q-c).max(2),(5,5)); m=np.exp(-(e/9)**2)[...,None]*.9; acc+=q*m; w+=m
     return acc/w
-cc={}
-def cl(i):
-    if i not in cc:
-        if len(cc)>3: cc.pop(min(cc))
-        cc[i]=clean(i)
-    return cc[i]
-def pic(i):
-    if i%2==0: return cl(i)
-    if os.path.exists(f'{FD}/{i:04d}.jpg'): return cv2.imread(f'{FD}/{i:04d}.jpg').astype(np.float32)
-    a,b=i-1,i+1
-    if b>(N-1)//2*2: return cl(a)
-    if seg(a)!=seg(b): return cl(a) if seg(i)==seg(a) else cl(b)
-    fab,fba=flow(a,b),flow(b,a); p=warp(cl(a),fba*.5); q=warp(cl(b),fab*.5)
-    # forward/backward disagreement -> plain blend there
+cl=lambda i:lru(cc,4,i,lambda:clean(i))
+def pic(x):
+    """picture at a fractional source frame"""
+    j=bisect.bisect_right(HAVE,x+1e-6); a=HAVE[max(j-1,0)]; b=HAVE[min(j,len(HAVE)-1)]
+    if a==b or x-a<.15: return cl(a)
+    if b-x<.15: return cl(b)
+    if seg(a)!=seg(b): return cl(a) if seg(x)==seg(a) else cl(b)
+    u=(x-a)/(b-a); fab,fba=flow(a,b),flow(b,a); p=warp(cl(a),fba*u); q=warp(cl(b),fab*(1-u))
     bad=np.clip(np.hypot(*(np.moveaxis(fab+warp(fba,fab),2,0)))/3-.3,0,1); bad=cv2.blur(bad,(9,9))[...,None]
-    return (p+q)/2*(1-bad)+(cl(a)+cl(b))/2*bad
+    near=cl(a) if u<.5 else cl(b)                           # where motion is unreliable show one real frame, not a double image
+    return (p*(1-u)+q*u)*(1-bad)+near*bad
 def out(i):
-    im=cv2.resize(pic(i),(X,Y),interpolation=cv2.INTER_CUBIC); im=np.clip(im+.55*(im-cv2.GaussianBlur(im,(0,0),1.6)),0,255)
+    im=cv2.resize(pic(WP[i]),(X,Y),interpolation=cv2.INTER_CUBIC); im=np.clip(im+.55*(im-cv2.GaussianBlur(im,(0,0),1.6)),0,255)
     o=overlay(i); a=o[...,3:].astype(np.float32)/255; im=im*(1-a)+o[...,2::-1]*a
     f=min(1,(i+1)/5 if k0 else 1,(N-i)/5 if k0<len(TL)-1 else (N-i)/14)   # short dip between chapters
     return (im*f).astype(np.uint8)

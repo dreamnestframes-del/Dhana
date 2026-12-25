@@ -1,8 +1,8 @@
 """Voice + synthesised effects + music bed -> audio.wav.  audio.py <work>"""
-import sys,json,subprocess,numpy as np
+import os,sys,json,subprocess,numpy as np
 from scipy.signal import butter,sosfilt
 from scipy.io import wavfile
-W=sys.argv[1]; SR=48000; TL=json.load(open(W+'/timeline.json')); T=180; n=T*SR; R=np.random.RandomState(1)
+W=sys.argv[1]; SR=48000; TL=json.load(open(W+'/timeline.json')); T=TL[-1]['f1']/24; n=int(T*SR); REC=os.path.exists(W+'/voice.wav'); R=np.random.RandomState(1)
 voice=np.zeros(n); fx=np.zeros((n,2)); mus=np.zeros((n,2))
 bp=lambda x,lo,hi,o=2:sosfilt(butter(o,[lo,hi],'band',fs=SR,output='sos'),x)
 lp=lambda x,f,o=2:sosfilt(butter(o,f,'low',fs=SR,output='sos'),x)
@@ -34,25 +34,27 @@ def sprinkle(d): n_=int(d*SR); g=np.zeros(n_); g[R.randint(0,n_-50,240)]=R.rand(
 def creak(d): t=ts(d); return fade(bp(R.randn(len(t)),350,1500)*(.5+.5*np.sin(2*np.pi*7*t))**2,.2,.2)
 def pour(d): t=ts(d); x=sum(np.sin(2*np.pi*np.cumsum(f*(1+.25*lp(R.randn(len(t)),9)*60))/SR) for f in(420,640,910)); return fade(bp(R.randn(len(t)),500,3500)*.6+x*.10,.2,.4)
 for s in TL:
-    a=s['f0']/24; D=(s['f1']-s['f0'])/24; id=s['id']
-    raw=subprocess.check_output(['ffmpeg','-v','error','-i',f"{W}/tts/{id}_c.wav",'-af',f'atempo={s["tempo"]:.4f},highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120','-ar',str(SR),'-ac','1','-f','f32le','-']); v=np.frombuffer(raw,np.float32); add(voice,v/np.sqrt((v[np.abs(v)>.01]**2).mean())*.13,a+s['lead'])
+    a=s['f0']/24; D=(s['f1']-s['f0'])/24; id=s['id']; WP=s.get('warp') or list(range(s['f1']-s['f0'])); n0=s.get('n0',len(WP))
+    m=lambda k:float(np.interp(k*n0,WP,np.arange(len(WP))))/24   # scene fraction -> seconds
+    if not REC:
+        raw=subprocess.check_output(['ffmpeg','-v','error','-i',f"{W}/tts/{id}_c.wav",'-af',f'atempo={s["tempo"]:.4f},highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120','-ar',str(SR),'-ac','1','-f','f32le','-']); v=np.frombuffer(raw,np.float32); add(voice,v/np.sqrt((v[np.abs(v)>.01]**2).mean())*.13,a+s['lead'])
     add(fx,whoosh(),a-.35,.35)
     C=lambda t,f=420,g=.33,p=0:add(fx,clank(f),a+t,g,p)
-    if id=='intro': add(fx,engine(D*.44,lambda t:12+10*np.clip(1-t/(D*.4),0,1)),a,.45); add(fx,hiss(.45),a+D*.40,.25); add(fx,slosh(D*.55),a+D*.43,.15)
-    if id=='mix': [add(fx,soft(700+60*i),a+(.405+.05*i)*D+.45,.35,(-1)**i*.4) for i in range(4)]; add(fx,slosh(D*.2),a+D*.77,.4)
-    if id=='tea': add(fx,sprinkle(D*.22),a+.6,.35); [add(fx,tink(),a+D*.65+.36*i,.12,(-1)**i*.3) for i in range(9)]
-    if id=='settle': [add(fx,slosh(D*.40),a+D*.59,.30)]
-    if id=='blades': add(fx,whirr(D*.16),a+D*.36,.4); C(D*.36,260,.3)
-    if id=='screw': add(fx,creak(D*.28),a+D*.33,.30); add(fx,creak(D*.28),a+D*.68,.30)
+    if id=='intro': add(fx,engine(D*.44,lambda t:12+10*np.clip(1-t/(D*.4),0,1)),a,.45); add(fx,hiss(.45),a+m(.40),.25); add(fx,slosh(D*.55),a+m(.43),.15)
+    if id=='mix': [add(fx,soft(700+60*i),a+m(.44+.05*i),.35,(-1)**i*.4) for i in range(4)]; add(fx,slosh(D*.2),a+m(.77),.4)
+    if id=='tea': add(fx,sprinkle(D*.22),a+.6,.35); [add(fx,tink(),a+m(.65)+.36*i,.12,(-1)**i*.3) for i in range(9)]
+    if id=='settle': [add(fx,slosh(D*.40),a+m(.59),.30)]
+    if id=='blades': add(fx,whirr(D*.16),a+m(.36),.4); C(m(.36),260,.3)
+    if id=='screw': add(fx,creak(D*.28),a+m(.33),.30); add(fx,creak(D*.28),a+m(.68),.30)
     if id=='inward': add(fx,slosh(D),a,.28)
     if id=='washer': add(fx,whirr(D,60),a,.25); [add(fx,thud(),a+x,.35) for x in np.arange(.7,D-.5,.8)]
     if id=='lift': add(fx,slosh(D),a,.22); [add(fx,thud(1),a+x,.3) for x in np.arange(.5,D-.5,.62)]
-    if id=='bottle': add(fx,pour(D*.43),a+D*.13,.35); add(fx,thud(),a+D*.67,.4)
+    if id=='bottle': add(fx,pour(D*.43),a+m(.13),.35); add(fx,thud(),a+m(.67),.4)
     if id=='tilt': add(fx,slosh(D),a,.2)
     if id=='gear': [add(fx,tick(),a+x,.10) for x in np.arange(.1,D-.2,.163)]
     if id=='motor': add(fx,whirr(D,70),a,.35)
-    if id=='reverse': add(fx,slosh(D),a,.25); add(fx,slosh(D*.5,250,2600),a+D*.48,.4)
-    if id=='outro': add(fx,slosh(D*.36),a,.2); add(fx,slosh(D*.62,250,2600),a+D*.37,.42)
+    if id=='reverse': add(fx,slosh(D),a,.25); add(fx,slosh(D*.5,250,2600),a+m(.48),.4)
+    if id=='outro': add(fx,slosh(D*.36),a,.2); add(fx,slosh(D*.62,250,2600),a+m(.37),.42)
 # music: 100 bpm, warm pads + pluck + soft kit
 B=60/100; ch=[(57,60,64,69),(53,57,60,65),(48,55,60,64),(55,59,62,67)]; F=lambda m:440*2**((m-69)/12)
 for b in range(int(T/B)):
@@ -66,6 +68,8 @@ for b in range(int(T/B)):
     if full:
         if b%2==0: t=ts(.3); add(mus,np.sin(2*np.pi*(48*t+5*(1-np.exp(-t*28))))*np.exp(-t*13)*.30,t0)
         else: t=ts(.18); add(mus,bp(R.randn(len(t)),900,5000)*np.exp(-t*28)*.10,t0)
+if REC:
+    raw=subprocess.check_output(['ffmpeg','-v','error','-i',W+'/voice.wav','-af','highpass=f=80,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=120','-ar',str(SR),'-ac','1','-f','f32le','-']); v=np.frombuffer(raw,np.float32); add(voice,v/np.sqrt((v[np.abs(v)>.01]**2).mean())*.13,0)
 env=np.sqrt(np.maximum(0,lp(voice**2,4))); duck=1-.55*np.clip(env/.05,0,1)
 mix=voice[:,None]*1.0+fx*(.55*(duck[:,None]*.6+.4))+mus*.42*duck[:,None]
 mix[-int(1.2*SR):]*=np.linspace(1,0,int(1.2*SR))[:,None]; mix=np.tanh(mix*1.15)
