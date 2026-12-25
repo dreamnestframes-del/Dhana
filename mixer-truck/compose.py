@@ -125,6 +125,7 @@ def cl(i):
     return cc[i]
 def pic(i):
     if i%2==0: return cl(i)
+    if os.path.exists(f'{FD}/{i:04d}.jpg'): return cv2.imread(f'{FD}/{i:04d}.jpg').astype(np.float32)
     a,b=i-1,i+1
     if b>(N-1)//2*2: return cl(a)
     if seg(a)!=seg(b): return cl(a) if seg(i)==seg(a) else cl(b)

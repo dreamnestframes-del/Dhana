@@ -285,10 +285,12 @@ if __name__=='__main__':
         sys.exit()
     id=sys.argv[3]; step=int(sys.argv[4]) if len(sys.argv)>4 else 1; res=int(sys.argv[5]) if len(sys.argv)>5 else 67; spp=int(sys.argv[6]) if len(sys.argv)>6 else 12
     t0=time.time(); load(id); S.id=id; setup(res,spp); print('build',time.time()-t0,flush=True)
-    n=TL[id]['f1']-TL[id]['f0']; test=len(sys.argv)>7
-    fr=[int(float(x)*(n-1)) for x in sys.argv[7].split(',')] if test else range(0,n,step)
+    n=TL[id]['f1']-TL[id]['f0']; test=len(sys.argv)>7 and not sys.argv[7].startswith('odd:')
+    # odd:a-b,c-d renders the in-between frames of fast passages (fractions of the scene)
+    odd=[tuple(map(float,q.split('-'))) for q in sys.argv[7][4:].split(',')] if len(sys.argv)>7 and not test else None
+    fr=[int(float(x)*(n-1)) for x in sys.argv[7].split(',')] if test else [i for i in range(1,n,2) if any(a<=i/n<=b for a,b in odd)] if odd else range(0,n,step)
     d=f"{W}/{'test' if test else 'fr'}/{id}"; os.makedirs(d,exist_ok=True)
     for i in fr:
         f=f'{d}/{i:04d}.jpg'
         if not test and os.path.exists(f): continue
-        t1=time.time(); frame(id,i); S.sc.cycles.seed=i; S.sc.render.filepath=d+'/tmp.jpg'; bpy.ops.render.render(write_still=True); os.replace(d+'/tmp.jpg',f); print(id,i,round(time.time()-t1,2),flush=True)
+        t1=time.time(); frame(id,i); S.sc.cycles.seed=i; S.sc.render.filepath=d+'/tmp%d.jpg'%os.getpid(); bpy.ops.render.render(write_still=True); os.replace(d+'/tmp%d.jpg'%os.getpid(),f); print(id,i,round(time.time()-t1,2),flush=True)
