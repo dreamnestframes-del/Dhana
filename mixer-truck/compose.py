@@ -17,7 +17,7 @@ def phrases():
     out=[]; cur=''
     for p in re.findall(r'[^,.!?]+[,.!?]*',S['text']):
         p=p.strip()
-        if cur and len(cur)+len(p)>44: out.append(cur); cur=p
+        if cur and len(cur)+len(p)>(70 if id=='mix' else 44): out.append(cur); cur=p
         else: cur=(cur+' '+p).strip()
     out.append(cur); w=[len(p)+4 for p in out]; t=S['lead']; r=[]
     for p,q in zip(out,w): d=S['speech']*q/sum(w); r.append((t,t+d,p)); t+=d

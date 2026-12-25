@@ -39,7 +39,7 @@ for s in TL:
     add(fx,whoosh(),a-.35,.35)
     C=lambda t,f=420,g=.33,p=0:add(fx,clank(f),a+t,g,p)
     if id=='intro': add(fx,engine(D*.44,lambda t:12+10*np.clip(1-t/(D*.4),0,1)),a,.45); add(fx,hiss(.45),a+D*.40,.25); add(fx,slosh(D*.55),a+D*.43,.15)
-    if id=='mix': [add(fx,soft(700+60*i),a+(.39+.06*i)*D+.45,.35,(-1)**i*.4) for i in range(4)]; add(fx,slosh(D*.2),a+D*.77,.4)
+    if id=='mix': [add(fx,soft(700+60*i),a+(.405+.05*i)*D+.45,.35,(-1)**i*.4) for i in range(4)]; add(fx,slosh(D*.2),a+D*.77,.4)
     if id=='tea': add(fx,sprinkle(D*.22),a+.6,.35); [add(fx,tink(),a+D*.65+.36*i,.12,(-1)**i*.3) for i in range(9)]
     if id=='settle': [add(fx,slosh(D*.40),a+D*.59,.30)]
     if id=='blades': add(fx,whirr(D*.16),a+D*.36,.4); C(D*.36,260,.3)

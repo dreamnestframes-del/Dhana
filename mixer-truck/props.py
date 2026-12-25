@@ -53,7 +53,7 @@ def bowl(loc,r,h,mt='steel'):
     e=empty('bowl',loc); lathe([(1e-4,0),(r*.6,0),(r*.86,h*.35),(r*.97,h*.8),(r,h),(r*1.05,h+.015),(r*1.05,h+.03),(r*.99,h+.03),(r*.94,h*.8),(r*.83,h*.38),(r*.55,.03),(1e-4,.03)],mt,e,seg=72); return e
 def bowls():
     mat('cement',(.30,.31,.32),.95,0,.08,.25,nscale=12); mat('sandy',(.62,.42,.20),.95,0,.15,.5,nscale=30); mat('stone',(.16,.165,.18),.75,0,.3,.3,nscale=3); clear('water',(.45,.75,.92))
-    mat('wblue',(.05,.30,.50),.04,0,coat=1); B=[]
+    mat('wblue',(.10,.45,.72),.12,0,coat=.3,emit=(.05,.35,.65),estr=.25); B=[]
     P=[(-1.12,-.75),(1.12,-.75),(-1.12,1.9),(1.12,1.9)]
     for k,(x,y) in enumerate(P):
         b=bowl((x,y,0),.62,.42); heap=empty('heap',(0,0,.19),b)
