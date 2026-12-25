@@ -83,7 +83,7 @@ def materials():
     mat('conc',(.215,.21,.198),.32,0,.18,.9,nscale=16); mat('peb',(.27,.255,.235),.45,0,.2,nscale=5)
     mat('drycon',(.46,.45,.43),.88,0,.2,.35,nscale=4); mat('blade',(.42,.40,.38),.38,1,.2,nscale=6)
     paint('cabpaint',ORANGE); paint('drumpaint',WHITE,stripe=ORANGE); paint('bodypaint',WHITE); paint('orpaint',ORANGE)
-    paint('drumcut',WHITE,stripe=ORANGE,cut=-.02); mat('bladecut',(.62,.42,.22),.35,.85,.15,nscale=6); add_cut(M['bladecut'],-.2)
+    paint('drumcut',WHITE,stripe=ORANGE,cut=-.02); mat('bladecut',(.74,.50,.26),.34,.85,.04,nscale=6); add_cut(M['bladecut'],-.2)
     m,nt,b=nodes('glass'); b.inputs['Base Color'].default_value=(.75,.84,.85,1); b.inputs['Roughness'].default_value=.02
     out=next(n for n in nt.nodes if n.type=='OUTPUT_MATERIAL')
     # thin architectural glass: cheap and clean at low sample counts
@@ -117,6 +117,9 @@ def bake(o):
     dg=bpy.context.evaluated_depsgraph_get(); dg.update()
     me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data=me
 def boolean(o,cutters,op='DIFFERENCE'):
+    import bmesh
+    for x in [o]+list(cutters):
+        b=bmesh.new(); b.from_mesh(x.data); bmesh.ops.remove_doubles(b,verts=b.verts,dist=1e-5); bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(x.data); b.free()
     for c in cutters:
         x=o.modifiers.new('x','BOOLEAN'); x.object=c; x.operation=op; x.solver='EXACT'; bake(o)
     for c in cutters: bpy.data.objects.remove(c)
@@ -633,19 +636,19 @@ class Sparks:
             if vis: o.location=p; o.rotation_euler=v.to_track_quat('Z','Y').to_euler(); k=(1-x/life)**.5; o.scale=(k,k,.012+.022*v.length)
 class Flow:
     """ribbon of wet concrete swept along a path with travelling lumps"""
-    def __init__(s,path,width,height,n=170,m=20):
+    def __init__(s,path,width,height,n=170,m=20,m_='conc',pebbles=130,h_=None):
         s.n,s.m=n,m; P=np.array(path,float); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; s.L=float(d[-1]); s.s=np.linspace(0,s.L,n)
         s.P=np.stack([np.interp(s.s,d,P[:,i]) for i in range(3)],1)
         for _ in range(6): s.P[1:-1]=(s.P[:-2]+2*s.P[1:-1]+s.P[2:])/4
-        t=np.gradient(s.P,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; h=np.array([-math.sin(math.radians(18)),1,0.]);h=np.cross([0,0,1],[-math.cos(math.radians(18)),-math.sin(math.radians(18)),0]);h=h/np.linalg.norm(h)
+        t=np.gradient(s.P,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; h=np.array([-math.sin(math.radians(18)),1,0.]);h=np.cross([0,0,1],[-math.cos(math.radians(18)),-math.sin(math.radians(18)),0]);h=h/np.linalg.norm(h) if h_ is None else np.array(h_,float)
         s.h=np.repeat(h[None],n,0); s.u=np.cross(s.h,t); s.u*=np.sign(s.u[:,2:3]+1e-9) if False else 1
         s.w=np.interp(s.s/s.L,*width); s.t=np.interp(s.s/s.L,*height)
         f=[(i*m+j,i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j) for i in range(n-1) for j in range(m)]
         s.o=mesh('flow',np.zeros((n*m,3)),f,'conc',smooth=180) if False else None
-        me=bpy.data.meshes.new('flow'); me.from_pydata([tuple(p) for p in s.verts(0,1).reshape(-1,3)],[],f+[tuple(range(m))]); me.materials.append(M['conc']); s.o=link(bpy.data.objects.new('flow',me)); me.shade_smooth()
+        me=bpy.data.meshes.new('flow'); me.from_pydata([tuple(p) for p in s.verts(0,1).reshape(-1,3)],[],f+[tuple(range(m))]); me.materials.append(M[m_]); s.o=link(bpy.data.objects.new('flow',me)); me.shade_smooth()
         r=random.Random(4); s.peb=[]
         import bmesh; b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=2,radius=1); [setattr(v,'co',v.co*r.uniform(.8,1.15)) for v in b.verts]; pm=bpy.data.meshes.new('peb'); b.to_mesh(pm); b.free(); pm.materials.append(M['peb']); pm.shade_smooth(); s.pm=pm
-        for i in range(130): o=link(bpy.data.objects.new('peb',pm)); s.peb.append((o,r.random(),r.uniform(-.8,.8),r.uniform(.010,.022),r.uniform(0,6)))
+        for i in range(pebbles): o=link(bpy.data.objects.new('peb',pm)); s.peb.append((o,r.random(),r.uniform(-.8,.8),r.uniform(.010,.022),r.uniform(0,6)))
     def verts(s,t,front):
         a=np.linspace(0,2*pi,s.m,endpoint=False); S=s.s[:,None]-1.15*t; A=a[None]
         nz=.5*np.sin(S*21+3*np.sin(A))+.35*np.sin(S*37+2.1*A*1+1)+.3*np.sin(S*61-3*A)
@@ -691,4 +694,4 @@ def drum_concrete(level=2.42):
     for i in range(len(X)-1):
         for k in range(K): c=i*(K+1)+k; f.append((c,c+K+1,c+K+2,c+1))
     mesh('cutface',v,f,'conc',smooth=0)
-    return o,top
+    return o,top,(lambda x:float(np.interp(x,lx,lz)))

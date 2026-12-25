@@ -26,26 +26,33 @@ def engine(d,rpm=lambda t:12.5+0*t):
     t=ts(d); ph=np.cumsum(rpm(t))/SR*2*np.pi*3; x=sum(np.sin(ph*k/2+k)/k**.7 for k in range(1,14)); am=1+.35*np.sin(ph/3); return fade(lp(x*am,420)*.16+lp(R.randn(len(t)),350)*am*.30,.5,.7)
 def slosh(d,lo=180,hi=1600): t=ts(d); return fade(bp(R.randn(len(t)),lo,hi)*(.6+.4*lp(R.randn(len(t)),6)*60),.5,.5)*.5
 def hiss(d): return fade(bp(R.randn(int(d*SR)),2500,9500),.15,.3)*.3
+def soft(f): t=ts(.7); return (np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*2.7*t))*np.exp(-t*9)*.4+lp(R.randn(len(t)),500)*np.exp(-t*40)*2
+def tink(): t=ts(.35); f=R.uniform(2300,2900); return (np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*2.4*t))*np.exp(-t*16)
+def tick(): t=ts(.05); return bp(R.randn(len(t)),1800,6000)*np.exp(-t*110)*2
+def thud(k=0): t=ts(.35); return lp(R.randn(len(t)),260 if not k else 420)*np.exp(-t*16)*3+np.sin(2*np.pi*70*t)*np.exp(-t*18)*.5
+def sprinkle(d): n_=int(d*SR); g=np.zeros(n_); g[R.randint(0,n_-50,240)]=R.rand(240); return hp(np.convolve(g,np.exp(-np.arange(300)/35)*R.randn(300),'same'),2500)*1.2
+def creak(d): t=ts(d); return fade(bp(R.randn(len(t)),350,1500)*(.5+.5*np.sin(2*np.pi*7*t))**2,.2,.2)
+def pour(d): t=ts(d); x=sum(np.sin(2*np.pi*np.cumsum(f*(1+.25*lp(R.randn(len(t)),9)*60))/SR) for f in(420,640,910)); return fade(bp(R.randn(len(t)),500,3500)*.6+x*.10,.2,.4)
 for s in TL:
     a=s['f0']/24; D=(s['f1']-s['f0'])/24; id=s['id']
-    raw=subprocess.check_output(['ffmpeg','-v','error','-i',f"{W}/tts/{id}.mp3",'-af','atempo=1.07,highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120','-ar',str(SR),'-ac','1','-f','f32le','-']); v=np.frombuffer(raw,np.float32); add(voice,v/np.sqrt((v[np.abs(v)>.01]**2).mean())*.13,a+s['lead'])
+    raw=subprocess.check_output(['ffmpeg','-v','error','-i',f"{W}/tts/{id}.wav",'-af','atempo=1.1,highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120','-ar',str(SR),'-ac','1','-f','f32le','-']); v=np.frombuffer(raw,np.float32); add(voice,v/np.sqrt((v[np.abs(v)>.01]**2).mean())*.13,a+s['lead'])
     add(fx,whoosh(),a-.35,.35)
     C=lambda t,f=420,g=.33,p=0:add(fx,clank(f),a+t,g,p)
-    if id=='intro': add(fx,engine(D*.55),a,.35); add(fx,whoosh(1.6),a+D*.6,.5)
-    if id=='chassis':
-        C(1.35,240,.45,-.3); C(1.85,230,.45,.3); [C(2.4+.32*i+.7,480+30*i,.22,(i%3-1)*.4) for i in range(8)]; add(fx,weld(D*.23),a+D*.565,.5)
-    if id=='axles': C(3.1,200,.45); C(4.3,210,.42,-.3); C(5.1,205,.42,-.3); add(fx,ratchet(),a+6.2,.35)
-    if id=='wheels': [(C(.7+.42*i+.95,150+8*i,.32,(-1)**i*.4),add(fx,ratchet(),a+.7+.42*i+1.1,.22,(-1)**i*.4)) for i in range(10)]
-    if id=='engine': add(fx,whirr(3.0),a+.1,.45); C(3.0,170,.5); C(4.4,320,.35); add(fx,engine(D*.45,lambda t:9+8*np.minimum(1,t)-4*np.clip(t-1.5,0,1)),a+D*.53,.55)
-    if id=='cab': add(fx,whirr(D*.40),a+.1,.45); C(D*.48-1.6,140,.55); [add(fx,ratchet(),a+D*x,.25) for x in(.6,.75)]
-    if id=='stands': C(1.4,230,.42,.3); C(2.0,220,.42,-.3); C(3.4,330,.4); C(3.9,520,.25); C(4.2,540,.25)
-    if id=='blades': C(D*.02+1,260,.35); C(D*.55+1.1,130,.6); add(fx,weld(D*.22),a+D*.745,.5)
-    if id=='drum': add(fx,whirr(D*.42,80),a+.1,.5); C(D*.52-2.0,100,.7); add(fx,whirr(D*.38,60),a+D*.6,.25)
-    if id=='parts': C(1.3,350,.35); C(3.0,300,.35); C(4.5,520,.28); C(D*.55+.7,260,.33); C(D*.55+1.2,380,.3)
-    if id=='paint': add(fx,hiss(D*.5),a+D*.10,.45); add(fx,whoosh(1.2),a+D*.6,.4)
-    if id=='cutaway': add(fx,engine(D),a,.28); add(fx,slosh(D*.98),a,.25)
-    if id=='pour': add(fx,engine(D,lambda t:15+0*t),a,.3); add(fx,slosh(D-1.4,250,2600),a+1.3,.42)
-    if id=='outro': add(fx,engine(D,lambda t:12+10*np.clip(1-t/(D*.5),0,1)),a,.5); add(fx,hiss(.5),a+D*.53,.3)
+    if id=='intro': add(fx,engine(D*.44,lambda t:12+10*np.clip(1-t/(D*.4),0,1)),a,.45); add(fx,hiss(.45),a+D*.40,.25); add(fx,slosh(D*.55),a+D*.43,.15)
+    if id=='mix': [add(fx,soft(700+60*i),a+(.39+.06*i)*D+.45,.35,(-1)**i*.4) for i in range(4)]; add(fx,slosh(D*.2),a+D*.77,.4)
+    if id=='tea': add(fx,sprinkle(D*.22),a+.6,.35); [add(fx,tink(),a+D*.65+.36*i,.12,(-1)**i*.3) for i in range(9)]
+    if id=='settle': [add(fx,slosh(D*.40),a+D*.59,.30)]
+    if id=='blades': add(fx,whirr(D*.16),a+D*.36,.4); C(D*.36,260,.3)
+    if id=='screw': add(fx,creak(D*.28),a+D*.33,.30); add(fx,creak(D*.28),a+D*.68,.30)
+    if id=='inward': add(fx,slosh(D),a,.28)
+    if id=='washer': add(fx,whirr(D,60),a,.25); [add(fx,thud(),a+x,.35) for x in np.arange(.7,D-.5,.8)]
+    if id=='lift': add(fx,slosh(D),a,.22); [add(fx,thud(1),a+x,.3) for x in np.arange(.5,D-.5,.62)]
+    if id=='bottle': add(fx,pour(D*.43),a+D*.13,.35); add(fx,thud(),a+D*.67,.4)
+    if id=='tilt': add(fx,slosh(D),a,.2)
+    if id=='gear': [add(fx,tick(),a+x,.10) for x in np.arange(.1,D-.2,.163)]
+    if id=='motor': add(fx,whirr(D,70),a,.35)
+    if id=='reverse': add(fx,slosh(D),a,.25); add(fx,slosh(D*.5,250,2600),a+D*.48,.4)
+    if id=='outro': add(fx,slosh(D*.36),a,.2); add(fx,slosh(D*.62,250,2600),a+D*.37,.42)
 # music: 100 bpm, warm pads + pluck + soft kit
 B=60/100; ch=[(57,60,64,69),(53,57,60,65),(48,55,60,64),(55,59,62,67)]; F=lambda m:440*2**((m-69)/12)
 for b in range(int(T/B)):
