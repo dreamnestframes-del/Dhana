@@ -35,7 +35,7 @@ def creak(d): t=ts(d); return fade(bp(R.randn(len(t)),350,1500)*(.5+.5*np.sin(2*
 def pour(d): t=ts(d); x=sum(np.sin(2*np.pi*np.cumsum(f*(1+.25*lp(R.randn(len(t)),9)*60))/SR) for f in(420,640,910)); return fade(bp(R.randn(len(t)),500,3500)*.6+x*.10,.2,.4)
 for s in TL:
     a=s['f0']/24; D=(s['f1']-s['f0'])/24; id=s['id']
-    raw=subprocess.check_output(['ffmpeg','-v','error','-i',f"{W}/tts/{id}.wav",'-af','atempo=1.1,highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120','-ar',str(SR),'-ac','1','-f','f32le','-']); v=np.frombuffer(raw,np.float32); add(voice,v/np.sqrt((v[np.abs(v)>.01]**2).mean())*.13,a+s['lead'])
+    raw=subprocess.check_output(['ffmpeg','-v','error','-i',f"{W}/tts/{id}_c.wav",'-af',f'atempo={s["tempo"]:.4f},highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120','-ar',str(SR),'-ac','1','-f','f32le','-']); v=np.frombuffer(raw,np.float32); add(voice,v/np.sqrt((v[np.abs(v)>.01]**2).mean())*.13,a+s['lead'])
     add(fx,whoosh(),a-.35,.35)
     C=lambda t,f=420,g=.33,p=0:add(fx,clank(f),a+t,g,p)
     if id=='intro': add(fx,engine(D*.44,lambda t:12+10*np.clip(1-t/(D*.4),0,1)),a,.45); add(fx,hiss(.45),a+D*.40,.25); add(fx,slosh(D*.55),a+D*.43,.15)
