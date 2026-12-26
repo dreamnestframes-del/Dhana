@@ -154,7 +154,7 @@ def audio(path):
     for x in SH:
         s0=SEG[x['s']]
         for l in LAB.get(x['n'],[]): pop(s0+TM[x['s']]['marks'][l[3]]+l[4])
-        m=TM[x['s']]['marks']; z=x['f0']/FPS
+        m=TM[x['s']]['marks']+[0]*6; z=x['f0']/FPS   # +[0]: குறைந்த வாக்கியங்கள் உள்ள காட்சிகளுக்கும் பட்டியல் கணக்கிடப்படும்
         for tt in {'axle':[z+1.85,z+2.15],'plank':[z+1.6,z+m[1]+.78,z+m[2]+2.65],'spring':[z+1.6+.12*i for i in range(4)],'steer':[z+.8],'engine':[z+m[1]+.64,z+m[3]-.05],'gear':[z+m[1]+1.15],'brake':[z+m[2]+.75],'tyre':[z+m[2]+2.2],'body':[z+m[1]-.45,z+m[1]+.55,z+m[2]+.75,z+m[2]+1.55,z+m[2]+2.35,z+m[2]+3.15],'final':[z+m[2]-.1]}.get(x['n'],[]): thud(tt)
     env=np.convolve(np.abs(v[::441]),np.ones(30)/30,'same'); duck=1-.55*np.clip(np.interp(np.arange(n)/441,np.arange(len(env)),env)*12,0,1)
     mix=v*.95+mu*.42*duck+fx*.8; mix[-SR:]*=np.linspace(1,0,SR); mix=np.tanh(mix*.95)
