@@ -40,5 +40,5 @@ for e,col in((9,(255,255,255)),(0,(232,24,24))):
     w=34+2*e; b=[tuple(q*S) for q in p[:-40]]; [d.ellipse([q[0]-w,q[1]-w,q[0]+w,q[1]+w],fill=col+(255,)) for q in b]; base=tip-v*(84+e); z=tip+v*e*1.8; d.polygon([tuple(z*S),tuple((base+n*(54+e*1.7))*S),tuple((base-n*(54+e*1.7))*S)],fill=col+(255,))
 im.alpha_composite(down(ar))
 if LOGO:                                                      # top right corner
-    lg=Image.open(LOGO).convert('RGBA'); lg=lg.crop(lg.getbbox()); lg.thumbnail((230,230),Image.LANCZOS); im.alpha_composite(lg,(X-40-lg.width,40))
+    lg=Image.open(LOGO).convert('RGBA'); lg=lg.crop(lg.getbbox()); lg.thumbnail((310,310),Image.LANCZOS); im.alpha_composite(lg,(X-32-lg.width,32))
 im.convert('RGB').save(OUT,quality=94); print(OUT,im.size)
