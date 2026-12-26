@@ -121,7 +121,7 @@ def render(i):
         if off and q>off: continue
         if q>0: ax,ay=an[a]; X=(ax*w0-bx[0])/w*W; Yp=(ay*h0-bx[1])/hh*H; label(im,X,Yp,tx,su,lx,ly,c,q,t)
     for a,b,p in SUB:
-        if a-.05<=t<b-.02:
+        if a-.05<=t<b-.05:
             d=ImageDraw.Draw(im)
             for r,l in enumerate(p): d.text((W/2,1640+(r-(len(p)-1)/2)*84),l,font=font(56,'Bold'),fill='white',anchor='mm',stroke_width=6,stroke_fill='#0B0D12')
     d=ImageDraw.Draw(im); d.rectangle((0,H-10,W*i/TOTAL,H),fill=Y)
@@ -161,7 +161,7 @@ def audio(path):
     with wave.open(path,'wb') as f: f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((mix*32000).astype('<i2').tobytes())
 def part(a):
     k,i0,i1,p=a
-    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','medium','-crf','18','-pix_fmt','yuv420p',p],stdin=subprocess.PIPE)
+    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','fast','-crf','25','-pix_fmt','yuv420p',p],stdin=subprocess.PIPE)
     for i in range(i0,i1): e.stdin.write(render(i).tobytes())
     e.stdin.close(); assert e.wait()==0; return p
 if __name__=='__main__':
