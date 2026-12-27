@@ -370,9 +370,9 @@ class Springs:
             for s in (-1,1):
                 e=empty((0,0,0),parent); e.rotation_mode='QUATERNION'; o=spring(1,.075,.014,7,(0,0,0),orange(),e)
                 k=cyl(.026,1,(0,0,.5),chrome(),e); cyl(.045,.4,(0,0,.2),bsteel(),e); self.S.append((x,s,e,o))
-    def pose(self,hf=0,hr=0,q=0):
+    def pose(self,hf=0,hr=0,q=0,top=0):
         for i,(x,s,e,o) in enumerate(self.S):
-            a=Vector((x,s*.70,RR+.03+(hf if x>0 else hr))); b=Vector((x,s*.55,.83)); d=b-a; w=q if not isinstance(q,(list,tuple)) else q[i]
+            a=Vector((x,s*.70,RR+.03+(hf if x>0 else hr))); b=Vector((x,s*.55,.83+top)); d=b-a; w=q if not isinstance(q,(list,tuple)) else q[i]
             e.location=a+Vector((0,s*2.6*w,1.1*w)); e.rotation_quaternion=d.to_track_quat('Z','Y'); e.scale=(1,1,d.length)
 def rolling(mk,parent):
     f=frame(parent); ra,_=raxle(mk,XR,parent); fr=[];fw=[]
@@ -590,19 +590,109 @@ def p_bike(kind):
             n=48 if kind else 40; k=(round(t*FPS)%n)/n; bike_set(k_,0 if kind else tau*k,.45*sin(tau*k) if kind else 0); return {}
         return up
     return build
+# ---------------------------------------------------------------- கூடுதல் காட்சிகள்: ஷாக் அப்சார்பர், ரேடியேட்டர், ஹெட்லைட், ஏர்பேக்
+def glow(m,v): m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=v
+def haze(name,col,k,emit=False):
+    """ஓரம் மங்கும் புகை / ஒளி"""
+    if name in M: return M[name]
+    m=D.materials.new(name); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links.new; out=[q for q in N if q.type=='OUTPUT_MATERIAL'][0]
+    lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; iv=N.new('ShaderNodeMath'); iv.operation='SUBTRACT'; iv.inputs[0].default_value=1; pw=N.new('ShaderNodeMath'); pw.operation='POWER'; pw.inputs[1].default_value=1.6; mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=k
+    L(lw.outputs['Facing'],iv.inputs[1]); L(iv.outputs[0],pw.inputs[0]); L(pw.outputs[0],mu.inputs[0])
+    t=N.new('ShaderNodeBsdfTransparent'); e=N.new('ShaderNodeEmission' if emit else 'ShaderNodeBsdfDiffuse'); e.inputs[0].default_value=(*col,1); mx=N.new('ShaderNodeMixShader')
+    L(mu.outputs[0],mx.inputs[0]); L(t.outputs[0],mx.inputs[1]); L(e.outputs[0],mx.inputs[2]); L(mx.outputs[0],out.inputs[0]); M[name]=m; return m
+def r_shock(b,T):
+    camera((5.6,-5.0,2.0),(.66,-.12,.56),47); mv=road(True); mk=only_wheels(); root=empty(); c=rolling(mk,root); cr=crate(root); t1=b[1]-.15; SA=[]
+    for x in (XF,XR):
+        for q in (-1,1):
+            e=empty((0,0,0),root); e.rotation_mode='QUATERNION'; low=empty((0,0,0),e); up_=empty((0,0,0),e); cyl(.062,.34,(0,0,.17),blue(),low); cyl(.066,.03,(0,0,.34),steel(),low); cyl(.026,.40,(0,0,-.20),chrome(),up_); cyl(.072,.05,(0,0,-.02),blue(),up_); SA.append((x,q,e,low,up_))
+    def up(t):
+        s=Q*fr24(t)%Q; go(mv,s); spin(c,s/RR); hf,hr=hgt(XF,s),hgt(XR,s); k=s/Q; A=1-ease(t,t1+.8,t1+1.7)
+        c['rear'].location.z=RR+hr
+        for f in c['fr']: f.location.z=RR+hf
+        c['tie'].location.z=RR+hf
+        z=A*(.17*abs(sin(tau*k))+.02)+(1-A)*.01*sin(tau*k); pit=A*.055*sin(tau*k+.6); c['frame'].location.z=z; c['frame'].rotation_euler=(A*.02*sin(tau*2*k),pit,0); c['sp'].pose(hf,hr,0,z)
+        cr.location=(-.15,0,.39+z+A*.16*abs(sin(tau*k-.5))); cr.rotation_euler=(A*.07*sin(tau*k),pit+A*.06*sin(tau*k+1),A*.05*sin(tau*k))
+        for i,(x,q,e,low,u_) in enumerate(SA):
+            w=1-ease(t,t1+.1*i,t1+.8+.1*i); a=Vector((x-.17,q*.72,RR+.04+(hf if x>0 else hr))); d=Vector((x-.17,q*.56,.86+z))-a; e.location=a+Vector((0,q*2.8*w,1.2*w+(60 if w>=1 else 0))); e.rotation_quaternion=d.to_track_quat('Z','Y'); u_.location.z=d.length
+        return {'cr':(-.15,-.3,cr.location.z+.62),'sa':(XF-.17,-.72-2.8*(1-ease(t,t1,t1+.8)),.72+1.2*(1-ease(t,t1,t1+.8)))}
+    return up
+def r_cool(b,T):
+    G=rig(((5.6,-3.5,2.35),(1.55,-.08,.52),50),True,False,True); G['cam0']; t1=b[1]+.2; root=G['root']; hot=paint(); hot2=mat('alu',(0,0,0)); br=brass()
+    for m in (hot,hot2,br): m.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=(1,.10,.01,1)
+    l=D.lights.new('hot','POINT'); l.color=(1,.16,.03); l.shadow_soft_size=.3; lo=D.objects.new('hot',l); bpy.context.scene.collection.objects.link(lo); lo.location=(1.7,-.1,1.05)
+    R_=empty((2.17,0,0),root); core=mat('core',(.03,.035,.04),.5,.6); box((.07,.86,.44),(0,0,.60),core,R_,.01)
+    for i in range(22): box((.09,.80,.006),(0,0,.40+.0190*i),alloy(),R_,0)
+    for i in range(18): box((.085,.006,.42),(0,-.39+.0459*i,.60),alloy(),R_,0)
+    for y in (-.46,.46): box((.12,.09,.50),(0,y,.60),blue(),R_,.02)
+    box((.12,1.0,.07),(0,0,.86),blue(),R_,.02); cyl(.045,.05,(0,-.3,.915),steel(),R_)
+    fan=empty((-.09,0,.60),R_); cyl(.05,.04,(0,0,0),dark(),fan,'X')
+    for i in range(6): a=tau*i/6; box((.012,.07,.17),(0,.11*sin(a),.11*cos(a)),dark(),fan,.004,(-a,0,.0))
+    for y,z0,z1 in ((-.36,.80,.66),(.36,.42,.50)): curve([(-.03,y,z0),(-.16,y,z0+.03),(-.26,y*.8,z1+.05),(-.34,y*.5,z1)],.032,mat('hose',(.02,.10,.40),.4),R_)
+    pf=haze('steam',(.95,.95,.97),.62); P=[(ball(1,(0,0,0),pf,root),i/12,random.Random(i)) for i in range(12)]; P=[(o,p,r_.uniform(-.24,.24),r_.uniform(-.2,.2),r_.uniform(.8,1.25)) for o,p,r_ in P]
+    def up(t):
+        s=Q*fr24(t)%Q; k=s/Q; go(G['mv'],s); spin(G['c'],s/RR); G['pul'].rotation_euler.x=2*tau*k; fan.rotation_euler.x=2*tau*k; H=1-ease(t,t1+.7,t1+1.9); g=H*(.85+.15*sin(tau*k)); 
+        glow(hot,2.6*g); glow(hot2,.55*g); glow(br,1.2*g); l.energy=70*g
+        for o,p,x,y,z in P: u=(k+p)%1; o.location=(1.62+x-.75*u*u,y-.1*u,.98+z*.95*u); o.scale=(H*(.05+.20*u)*sin(pi*min(1,u*1.05)) +.0001,)*3
+        G['tank'].location.z=0; q=drop(t,t1,.8); R_.location=(2.17+2.2*q,0,1.0*q+(60 if q>=1 else 0)); return {'eng':(1.70,-.2,.86),'rad':(2.2+2.2*q,-.2,.86+1.0*q),'_k':round(g,3)}
+    return up
+def r_light(b,T):
+    G=shell_scene(((9.6,-5.0,2.0),(1.35,-.30,.50),44)); t1=b[1]+1.3; sc=bpy.context.scene; nt=sc.world.node_tree
+    for n in nt.nodes:
+        if n.type=='BACKGROUND':
+            for l_ in list(n.inputs[0].links): nt.links.remove(l_)
+            n.inputs[0].default_value=(.10,.17,.42,1); n.inputs[1].default_value=.30
+    su=D.objects['sun']; su.data.energy=.75; su.data.color=(.45,.6,1); lm=mat('lampon',(1,1,1),.3); lm.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=(1,.95,.82,1); S=[]
+    beam=haze('beam',(1,.90,.66),.16,True); C=empty()
+    for y in (-.72,.72):
+        l=D.lights.new('h','SPOT'); l.spot_size=1.15; l.spot_blend=1; l.shadow_soft_size=.05; l.color=(1,.93,.78); o=D.objects.new('h',l); sc.collection.objects.link(o); o.location=(2.18,y,.66); o.rotation_euler=Vector((1,.03*(1 if y>0 else -1),-.085)).to_track_quat('-Z','Y').to_euler(); S.append(l)
+        ball(.055,(2.10,y,.655),lm,C,(.6,1.6,.55)); cyl(.05,5,(4.65,y*1.12,.52),beam,C,'X',0,48,r2=.62)
+    HL=[]
+    for o in list(G['hood'].children)+list(G['shell'].children):
+        for sl in o.material_slots:
+            n=sl.material and sl.material.node_tree.nodes.get('Principled BSDF')
+            if n and n.inputs['Emission Strength'].default_value>0 and max(n.inputs['Emission Color'].default_value[:3])>0 or (n and n.inputs['Emission Color'].is_linked): HL.append((n,n.inputs['Emission Strength'].default_value))
+    def up(t):
+        s=Q*fr24(t)%Q; go(G['mv'],s); spin(G['c'],s/RR); u=max(0,min(1,(fr24(t)-fr24(t1))*FPS/4)); u*=1 if not .5<u<.8 else .35
+        for l in S: l.energy=1300*u
+        for n,v in HL: n.inputs['Emission Strength'].default_value=v*3*u
+        glow(lm,60*u); C.location.z=0 if u>0 else 60; return {'hl':(2.12,-.72,.66),'car':(0,-.8,1.2),'_k':u}
+    return up
+def dummy(parent):
+    """crash-test பொம்மை: இடுப்பு origin"""
+    y_=yellow(); k=dark(); H=empty((0,0,0),parent); T_=empty((0,0,0),H); ball(.17,(0,0,.02),y_,H,(1,1.05,.8))
+    ball(.18,(0,0,.32),y_,T_,(.72,1.05,1.35)); cyl(.055,.12,(0,0,.58),k,T_); N_=empty((0,0,.62),T_); ball(.125,(.015,0,.11),y_,N_,(1.05,.88,1.15))
+    for s in (-1,1):
+        cyl(.045,.012,(.03,s*.108,.12),k,N_,'Y',0); ball(.07,(0,s*.22,.48),k,T_); rod((0,s*.23,.47),(.18,s*.25,.24),.045,y_,T_); ball(.05,(.18,s*.25,.24),k,T_); rod((.18,s*.25,.24),(.60,s*.15,.34),.038,y_,T_); ball(.05,(.62,s*.14,.35),y_,T_)
+        rod((.02,s*.10,0),(.46,s*.12,.12),.07,y_,H); ball(.07,(.46,s*.12,.12),k,H); rod((.46,s*.12,.12),(.80,s*.12,-.16),.055,y_,H); ball(.07,(.84,s*.12,-.17),k,H,(1.5,.8,.7))
+    return H,T_,N_
+SX,SY,SZ=-.14,0,.50
+def r_airbag(b,T):
+    G=shell_scene(((3.3,-6.8,2.5),(1.02,-.02,.74),48)); G['shell'].location.z=G['glass'].location.z=G['doorL'].location.z=G['doorR'].location.z=G['hood'].location.z=60; ba=barrier(); t1=b[1]+.5; H,T_,N_=dummy(G['seat']); H.location=(SX,SY,SZ)
+    bag=mat('bag',(.88,.88,.86),.75); B=ball(1,(0,0,0),bag,G['seat']); hub=Vector((.80,0,.70))
+    def up(t):
+        f0,f1=fr24(t),fr24(t1); u=max(0,f0-f1); s=Q*(f0%1) if u<=0 else Q*(f1%1); go(G['mv'],s); spin(G['c'],s/RR); d=2.5+(Q*(f1-f0) if f0<f1 else 0); ba.location.x=d if d<16 else 80
+        sh=math.exp(-3*u)*sin(26*u) if u>0 else 0
+        for g in ('under','seat'): G[g].location=(.05*sh,0,.012*sh); 
+        lean=.72*ease(u,.05,.95)-.34*ease(u,1.05,2.0); T_.rotation_euler.y=lean+.01*sin(tau*f0); N_.rotation_euler.y=.35*ease(u,.1,.8)-.30*ease(u,.9,1.7); H.location.x=SX+.05*ease(u,.05,.7)
+        i=ease(u,.30,.85); w=1+.05*math.exp(-3*max(0,u-.85))*sin(18*max(0,u-.85)); B.rotation_euler.y=.35; B.scale=(.21*i*w+1e-4,.36*i/w+1e-4,.35*i/w+1e-4); B.location=hub+Vector((-.22*i,0,.12*i)) if i>0 else Vector((0,0,60))
+        return {'bag':(.63,-.2,.95),'dm':(SX+.1,-.1,SZ+.75),'ba':(min(d,15),-.6,.9)}
+    return up
 # (பெயர், வசனப் பகுதி, தொடக்க வாக்கியம், build)
 SHOTS=[('hero','hero',0,r_drive(((7.7,-6.4,1.95),(.42,-.05,.60),46))),('tyre','tyre',0,r_tyre),('axle','axle',0,r_axle),('plank','plank',0,r_plank),('shake','shake',0,r_shake(False)),('spring','spring',0,r_shake(True)),
- ('block','block',0,r_block),('steer','steer',0,r_steer),('engine','engine',0,r_engine),('gear','gear',0,r_gear),('brake','brake',0,r_brake),('body','body',0,r_body),('final','final',0,r_final),('drive','final',2,r_drive(((8.7,-4.5,1.25),(.35,-.05,.62),46)))]
+ ('block','block',0,r_block),('steer','steer',0,r_steer),('engine','engine',0,r_engine),('gear','gear',0,r_gear),('brake','brake',0,r_brake),('body','body',0,r_body),('final','final',0,r_final),('drive','final',2,r_drive(((8.7,-4.5,1.25),(.35,-.05,.62),46))),
+ ('shock','shock',0,r_shock),('cool','cool',0,r_cool),('light','light',0,r_light),('airbag','airbag',0,r_airbag)]
 # ஓரத்தில் வரும் அன்றாட உதாரணங்கள்
 PIPS=[('p_pin','axle',2,s_pin),('p_mat','spring',2,s_mattress),('p_bar','steer',2,p_bike(1)),('p_ped','engine',2,p_bike(0)),('p_gear','gear',2,s_gear),('p_disc','brake',3,s_brake)]
 
 def spans(tm):
     out=[]
     for i,(n,s,k,f) in enumerate(SHOTS):
+        if s not in tm: continue
         nx=SHOTS[i+1] if i+1<len(SHOTS) and SHOTS[i+1][1]==s else None
         a=0 if k==0 else tm[s]['marks'][k]-.08; e=tm[s]['marks'][nx[2]]-.08 if nx else tm[s]['dur']+.3+(2.4 if n=='drive' else 0)
         out.append((n,f,[m-a for m in tm[s]['marks'][k:]],round((e-a)*FPS)))
     for n,s,k,f in PIPS:
+        if s not in tm: continue
         a=tm[s]['marks'][k]; out.append((n,f,[0,-.9],round((tm[s]['dur']+.3-a)*FPS)))
     return out
 def reset(name=''):

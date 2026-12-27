@@ -6,12 +6,19 @@ import numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 FR,VO,FD,OUT=sys.argv[1:5]; W,H,FPS=1080,1920,24
 here=pathlib.Path(__file__).parent; TM=json.load(open(f'{VO}/info.json')); TXT=dict(json.load(open(f'{VO}/script.json' if os.path.exists(f'{VO}/script.json') else here/'script.json'))); FXT=json.load(open(f'{FR}/fx.json')) if os.path.exists(f'{FR}/fx.json') else None
-SEQ=[(k,k,0) for k in ('hero','tyre','axle','plank','shake','spring','block','steer','engine','gear','brake','body','final')]+[('drive','final',2)]
+SEQ=[(k,k,0) for k in ('hero','tyre','axle','plank','shake','spring','shock','block','steer','engine','cool','gear','brake','body','light','airbag','final')]+[('drive','final',2)]
 SEQ=[x for x in SEQ if x[1] in TM]   # குரலில் இல்லாத பகுதி (உதா: hero) விடப்படும்
 TITLE={'hero':('',''),'tyre':('படி 1','டயர்'),'axle':('படி 2','ஆக்சில்'),'plank':('படி 3','சேஸிஸ்'),'shake':('பிரச்சனை','வண்டி ஆடுதே!'),'spring':('படி 4','ஸ்பிரிங்'),'block':('பிரச்சனை','எப்படித் திருப்புறது?'),'steer':('படி 5','ஸ்டீயரிங்'),'engine':('படி 6','என்ஜின்'),'gear':('படி 7','கியர்'),'brake':('படி 8','பிரேக்'),'body':('படி 9','பாடி & சீட்'),'final':('முடிவு','நம்ம கார் ரெடி!')}
 # shot: [(anchor, எழுத்து, விளக்கம், எந்த வாக்கியம், கூடுதல் வினாடி, label x, label y, நிறம், மறையும் வினாடி அல்லது None)]  x,y: திரை பங்கு
 Y,Rd,G,B='#FFC61A','#FF5A3C','#3DDC84','#4DB8FF'
-LAB={'tyre':[('tyre','டயர்','Tyre',1,.05,.5,.27,Y,None)],
+NEW=['tyre','axle','plank','spring','shock','steer','engine','cool','gear','brake','body','light','airbag']
+TITLE.update(shock=('','ஷாக் அப்சார்பர்'),cool=('','ரேடியேட்டர்'),light=('','ஹெட்லைட்'),airbag=('','ஏர்பேக்'))
+for i,k in enumerate([k for k in NEW if k in TM],1): TITLE[k]=(f'படி {i}',TITLE[k][1])
+LAB={'shock':[('cr','குதிக்குது!','ஸ்பிரிங் மட்டும் போதாது',0,.6,.40,.25,Rd,3.2),('sa','ஷாக் அப்சார்பர்','Shock absorber: குதியை நிறுத்தும்',1,.75,.5,.76,B,None)],
+'cool':[('eng','ஓவர் சூடு!','என்ஜின் கொதிக்குது',0,.5,.36,.25,Rd,'1'),('rad','ரேடியேட்டர்','Radiator: என்ஜினைக் கூல் பண்ணும்',1,1.0,.5,.76,B,None)],
+'light':[('hl','ஹெட்லைட்','Headlight: பேட்டரி கரண்ட்ல எரியும்',1,1.4,.5,.76,Y,None)],
+'airbag':[('dm','நாம','',0,.4,.30,.25,G,'1'),('bag','ஏர்பேக்','Airbag: கண் இமைக்கிற நேரத்துல விரியும்',1,1.1,.5,.25,Y,None)],
+'tyre':[('tyre','டயர்','Tyre',1,.05,.5,.27,Y,None)],
 'axle':[('axle','ஆக்சில்','Axle: டயர்களை இணைக்கும் கம்பி',1,0,.5,.72,Y,None)],
 'plank':[('pl','பலகை','தள்ளுவண்டி மாதிரி',1,1.4,.42,.25,G,3.2),('ch','சேஸிஸ்','Chassis: எல்லா வெயிட்டையும் தாங்கும்',3,.0,.5,.73,Y,None)],
 'shake':[('cr','ஆட்டம்!','மேடு பள்ளத்துல குலுங்குது',0,1.2,.45,.25,Rd,None)],
@@ -27,7 +34,8 @@ for v in LAB.values():      # YouTube Shorts பட்டன்கள் மற�
     v[:]=[l[:6]+(l[6]-.08 if l[6]>.6 else l[6],)+l[7:] for l in v]
 SUBY=1495
 # zoom: shot -> [(வாக்கியம், கூடுதல் வினாடி, அளவு, எந்தப் பாகத்தை நோக்கி)]
-ZOOM={'tyre':[(1,0,1.13,'tyre'),(2,.3,1.0,'tyre')],'axle':[(1,0,1.15,'axle'),(2,0,1.0,'axle')],'plank':[(2,0,1.0,'pl'),(3,0,1.13,'ch')],'shake':[(0,1.1,1.12,'cr'),(1,0,1.2,'cr')],
+ZOOM={'shock':[(0,.5,1.10,'cr'),(1,-.1,1.16,'sa')],'cool':[(0,.4,1.15,'eng'),(1,0,1.0,'eng'),(2,0,1.1,'rad')],'light':[(0,.2,1.08,'car'),(1,1.25,1.0,'car')],'airbag':[(0,.2,1.12,'dm'),(1,.95,1.38,'bag')],
+'tyre':[(1,0,1.13,'tyre'),(2,.3,1.0,'tyre')],'axle':[(1,0,1.15,'axle'),(2,0,1.0,'axle')],'plank':[(2,0,1.0,'pl'),(3,0,1.13,'ch')],'shake':[(0,1.1,1.12,'cr'),(1,0,1.2,'cr')],
 'spring':[(1,0,1.16,'ty'),(2,0,1.04,'ty')],'block':[(1,0,1.18,'ba'),(2,0,1.04,'ba')],'steer':[(1,0,1.16,'st'),(2,0,1.03,'st')],'engine':[(1,.7,1.17,'eng'),(2,.2,1.0,'eng'),(3,0,1.1,'tank')],
 'gear':[(1,.6,1.15,'gb'),(2,.2,1.02,'gb')],'brake':[(2,.3,1.2,'br'),(4,0,1.03,'br')],'body':[(1,.4,1.12,'seat'),(2,-.1,1.0,'seat'),(3,.1,1.1,'glass')],'final':[],'drive':[(2,.4,1.07,'car')]}
 def cam(x,t,an):

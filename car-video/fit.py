@@ -27,8 +27,9 @@ for k,ss in CUT.items():
     with wave.open(f'{NV}/{k}.wav','wb') as f: f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((np.clip(w,-1,1)*32767).astype('<i2').tobytes())
 json.dump(info,open(f'{NV}/info.json','w'),indent=1)
 # ஒவ்வொரு shot: நிகழ்வுகள் [(வாக்கியம், கூடுதல் வினாடி, நீடிக்கும் வினாடி)]
-EV={'tyre':[(2,.7,0)],'axle':[],'plank':[(1,.3,.8),(2,1.0,0)],'shake':[],'spring':[],'block':[(1,.15,0)],'steer':[(1,.2,0)],'engine':[(1,.1,.9),(3,-.5,0)],'gear':[(1,.1,0)],'brake':[(2,-.2,1.0),(4,-.9,0)],'body':[(1,-1.3,1.9),(2,-.1,0)],'final':[(2,-1.0,0)],'drive':[]}
-FX={'axle':[(0,1.85),(0,2.15)],'plank':[(0,1.6),(1,.78),(2,2.65)],'spring':[(0,1.6+.12*i) for i in range(4)],'steer':[(0,.8)],'engine':[(1,.64),(3,-.05)],'gear':[(1,1.15)],'brake':[(2,.75)],'tyre':[(2,2.2)],'body':[(1,-.45),(1,.55),(2,.75),(2,1.55),(2,2.35),(2,3.15)],'final':[(2,-.1)]}
+EV={'tyre':[(2,.7,0)],'axle':[],'plank':[(1,.3,.8),(2,1.0,0)],'shake':[],'spring':[],'block':[(1,.15,0)],'steer':[(1,.2,0)],'engine':[(1,.1,.9),(3,-.5,0)],'gear':[(1,.1,0)],'brake':[(2,-.2,1.0),(4,-.9,0)],'body':[(1,-1.3,1.9),(2,-.1,0)],'final':[(2,-1.0,0)],'drive':[],'shock':[],'cool':[],'light':[],'airbag':[]}
+EV={k:v for k,v in EV.items() if ('final' if k=='drive' else k) in CUT}
+FX={'axle':[(0,1.85),(0,2.15)],'plank':[(0,1.6),(1,.78),(2,2.65)],'spring':[(0,1.6+.12*i) for i in range(4)],'steer':[(0,.8)],'engine':[(1,.64),(3,-.05)],'gear':[(1,1.15)],'brake':[(2,.75)],'tyre':[(2,2.2)],'body':[(1,-.45),(1,.55),(2,.75),(2,1.55),(2,2.35),(2,3.15)],'final':[(2,-.1)],'shock':[(1,.6+.1*i) for i in range(4)],'cool':[(1,.95)],'light':[(1,1.32)],'airbag':[(1,.52)]}
 fx={}
 for n,ev in EV.items():
     seg='final' if n=='drive' else n; O,N=OLD[seg],info[seg]; fr=json.load(open(f'{OF}/{n}.json')); L=len(fr); R=lambda t:round(t*FPS)
