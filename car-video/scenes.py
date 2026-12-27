@@ -673,8 +673,8 @@ def r_airbag(b,T):
         f0,f1=fr24(t),fr24(t1); u=max(0,f0-f1); s=Q*(f0%1) if u<=0 else Q*(f1%1); go(G['mv'],s); spin(G['c'],s/RR); d=2.5+(Q*(f1-f0) if f0<f1 else 0); ba.location.x=d if d<16 else 80
         sh=math.exp(-3*u)*sin(26*u) if u>0 else 0
         for g in ('under','seat'): G[g].location=(.05*sh,0,.012*sh); 
-        lean=.72*ease(u,.05,.95)-.34*ease(u,1.05,2.0); T_.rotation_euler.y=lean+.01*sin(tau*f0); N_.rotation_euler.y=.35*ease(u,.1,.8)-.30*ease(u,.9,1.7); H.location.x=SX+.05*ease(u,.05,.7)
-        i=ease(u,.30,.85); w=1+.05*math.exp(-3*max(0,u-.85))*sin(18*max(0,u-.85)); B.rotation_euler.y=.35; B.scale=(.21*i*w+1e-4,.36*i/w+1e-4,.35*i/w+1e-4); B.location=hub+Vector((-.22*i,0,.12*i)) if i>0 else Vector((0,0,60))
+        lean=.72*ease(u,.05,.95)-.20*ease(u,1.05,2.0); T_.rotation_euler.y=lean+.01*sin(tau*f0); N_.rotation_euler.y=.35*ease(u,.1,.8)-.30*ease(u,.9,1.7); H.location.x=SX+.05*ease(u,.05,.7)
+        i=ease(u,.30,.85); w=1+.05*math.exp(-3*max(0,u-.85))*sin(18*max(0,u-.85)); B.rotation_euler.y=.30; B.scale=(.27*i*w+1e-4,.40*i/w+1e-4,.33*i/w+1e-4); B.location=hub+Vector((-.33*i,0,.13*i)) if i>0 else Vector((0,0,60))
         return {'bag':(.63,-.2,.95),'dm':(SX+.1,-.1,SZ+.75),'ba':(min(d,15),-.6,.9)}
     return up
 # (பெயர், வசனப் பகுதி, தொடக்க வாக்கியம், build)
