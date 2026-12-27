@@ -5,25 +5,29 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 FR,VO,FD,OUT=sys.argv[1:5]; W,H,FPS=1080,1920,24
-here=pathlib.Path(__file__).parent; TM=json.load(open(f'{VO}/info.json')); TXT=dict(json.load(open(here/'script.json')))
+here=pathlib.Path(__file__).parent; TM=json.load(open(f'{VO}/info.json')); TXT=dict(json.load(open(f'{VO}/script.json' if os.path.exists(f'{VO}/script.json') else here/'script.json'))); FXT=json.load(open(f'{FR}/fx.json')) if os.path.exists(f'{FR}/fx.json') else None
 SEQ=[(k,k,0) for k in ('hero','tyre','axle','plank','shake','spring','block','steer','engine','gear','brake','body','final')]+[('drive','final',2)]
-TITLE={'hero':('',''),'tyre':('படி 1','டயர்'),'axle':('படி 2','அச்சு'),'plank':('படி 3','சேஸிஸ்'),'shake':('பிரச்சனை','வண்டி ஆடுகிறதே!'),'spring':('படி 4','ஸ்பிரிங்'),'block':('பிரச்சனை','எப்படித் திரும்புவது?'),'steer':('படி 5','ஸ்டீயரிங்'),'engine':('படி 6','என்ஜின்'),'gear':('படி 7','கியர்'),'brake':('படி 8','பிரேக்'),'body':('படி 9','பாடி & இருக்கை'),'final':('முடிவு','நம் கார் தயார்!')}
+SEQ=[x for x in SEQ if x[1] in TM]   # குரலில் இல்லாத பகுதி (உதா: hero) விடப்படும்
+TITLE={'hero':('',''),'tyre':('படி 1','டயர்'),'axle':('படி 2','ஆக்சில்'),'plank':('படி 3','சேஸிஸ்'),'shake':('பிரச்சனை','வண்டி ஆடுதே!'),'spring':('படி 4','ஸ்பிரிங்'),'block':('பிரச்சனை','எப்படித் திருப்புறது?'),'steer':('படி 5','ஸ்டீயரிங்'),'engine':('படி 6','என்ஜின்'),'gear':('படி 7','கியர்'),'brake':('படி 8','பிரேக்'),'body':('படி 9','பாடி & சீட்'),'final':('முடிவு','நம்ம கார் ரெடி!')}
 # shot: [(anchor, எழுத்து, விளக்கம், எந்த வாக்கியம், கூடுதல் வினாடி, label x, label y, நிறம், மறையும் வினாடி அல்லது None)]  x,y: திரை பங்கு
 Y,Rd,G,B='#FFC61A','#FF5A3C','#3DDC84','#4DB8FF'
-LAB={'tyre':[('tyre','டயர்','Tyre',0,.5,.5,.25,Y,None)],
-'axle':[('axle','அச்சு','Axle: சக்கரங்களை இணைக்கும் கம்பி',1,0,.5,.72,Y,None)],
-'plank':[('pl','பலகை','தள்ளுவண்டி போல',1,1.0,.42,.25,G,3.2),('ch','சேஸிஸ்','Chassis: எல்லாச் சுமையையும் தாங்கும்',3,.0,.5,.73,Y,None)],
-'shake':[('cr','ஆட்டம்!','மேடு பள்ளத்தில் குலுங்குகிறது',0,1.2,.45,.25,Rd,None)],
+LAB={'tyre':[('tyre','டயர்','Tyre',0,.5,.5,.285,Y,None)],
+'axle':[('axle','ஆக்சில்','Axle: டயர்களை இணைக்கும் கம்பி',1,0,.5,.72,Y,None)],
+'plank':[('pl','பலகை','தள்ளுவண்டி மாதிரி',1,1.4,.42,.25,G,3.2),('ch','சேஸிஸ்','Chassis: எல்லா வெயிட்டையும் தாங்கும்',3,.0,.5,.73,Y,None)],
+'shake':[('cr','ஆட்டம்!','மேடு பள்ளத்துல குலுங்குது',0,1.2,.45,.25,Rd,None)],
 'spring':[('spr','ஸ்பிரிங்','Spring: அமுங்கி விரியும்',0,1.9,.36,.25,Y,None),('ty','டயர் மட்டும் அசையும்','',1,.4,.5,.73,G,None)],
 'block':[('ba','தடை','',1,.5,.34,.21,Rd,None)],
-'steer':[('st','ஸ்டீயரிங்','Steering',0,.8,.33,.25,Y,None),('tie','இணைப்புக் கம்பி','Tie rod: இரு டயரையும் திருப்பும்',1,.7,.5,.75,B,None)],
-'engine':[('eng','என்ஜின்','Engine: ஓட்டும் சக்தி',1,.8,.36,.25,Y,None),('rw','சக்கரம் சுற்றும்','',2,1.4,.3,.73,G,'3'),('tank','பெட்ரோல் டேங்க்','Fuel tank',3,.4,.32,.73,Rd,None)],
-'gear':[('gb','கியர் பெட்டி','Gearbox: வேகத்தைப் பலமாக்கும்',1,.7,.5,.76,Y,None)],
+'steer':[('st','ஸ்டீயரிங்','Steering',0,.8,.33,.25,Y,None),('tie','இணைப்புக் கம்பி','Tie rod: ரெண்டு டயரையும் திருப்பும்',1,.7,.5,.75,B,None)],
+'engine':[('eng','என்ஜின்','Engine: ஓட வைக்கும்',1,.8,.33,.25,Y,None),('rw','சக்கரம் சுத்தும்','',2,1.4,.3,.73,G,'3'),('tank','பெட்ரோல் டேங்க்','Fuel tank',3,.4,.32,.73,Rd,None)],
+'gear':[('gb','கியர் பெட்டி','Gearbox: வேகத்தைப் பலமா மாத்தும்',1,.7,.5,.76,Y,None)],
 'brake':[('br','பிரேக்','Brake: டிஸ்க் + பேடு',2,.4,.36,.76,Rd,None)],
-'body':[('seat','இருக்கை','Seat',1,.6,.4,.25,G,2.2),('body','பாடி','Body',2,.75,.22,.73,Y,None),('glass','கண்ணாடி','Windshield',2,1.7,.62,.25,B,None),('door','கதவு','Door',2,2.5,.62,.73,G,None)],
-'final':[('wh','டயர்','',1,0,.60,.76,Y,None),('ax','அச்சு','',1,.5,.14,.70,Y,None),('ch','சேஸிஸ்','',1,1.1,.32,.76,Y,None),('sp','ஸ்பிரிங்','',1,1.75,.86,.76,G,None),('st','ஸ்டீயரிங்','',1,2.4,.25,.24,B,None),('en','என்ஜின்','',1,3.1,.80,.24,B,None)]}
+'body':[('seat','சீட்','Seat',1,.6,.4,.25,G,2.2),('body','பாடி','Body',2,.75,.22,.73,Y,None),('glass','கண்ணாடி','Windshield',2,1.7,.62,.25,B,None),('door','கதவு','Door',2,2.5,.62,.73,G,None)],
+'final':[('wh','டயர்','',1,0,.60,.76,Y,None),('ax','ஆக்சில்','',1,.9,.16,.70,Y,None),('ch','சேஸிஸ்','',1,1.73,.32,.76,Y,None),('sp','ஸ்பிரிங்','',1,2.55,.86,.76,G,None),('st','ஸ்டீயரிங்','',1,3.3,.25,.24,B,None),('en','என்ஜின்','',1,4.15,.80,.24,B,None)]}
+for v in LAB.values():      # YouTube Shorts பட்டன்கள் மறைக்காதபடி கீழ் எழுத்துகள் மேலே
+    v[:]=[l[:6]+(l[6]-.08 if l[6]>.6 else l[6],)+l[7:] for l in v]
+SUBY=1495
 # முதன்மை shot -> (சிறு காட்சி, தொடங்கும் வாக்கியம், தலைப்பு)
-PIP={'axle':('p_pin',2,'சப்பாத்திக் கட்டை'),'spring':('p_mat',2,'மெத்தை'),'steer':('p_bar',2,'சைக்கிள்'),'engine':('p_ped',2,'பெடல் மிதிப்பது'),'gear':('p_gear',2,'கியர் உள்ளே'),'brake':('p_disc',3,'பிரேக் உள்ளே')}
+PIP={'axle':('p_pin',2,'சப்பாத்திக் கட்டை'),'spring':('p_mat',2,'மெத்தை'),'steer':('p_bar',2,'சைக்கிள்'),'engine':('p_ped',2,'பெடல் மிதிக்கிறது'),'gear':('p_gear',2,'கியர் உள்ளே'),'brake':('p_disc',3,'பிரேக் உள்ளே')}
 @functools.lru_cache(None)
 def font(sz,w='ExtraBold'): return ImageFont.truetype(f'{FD}/MuktaMalar-{w}.ttf',sz,layout_engine=ImageFont.Layout.RAQM)
 def tw(s,f): return f.getlength(s)
@@ -48,7 +52,7 @@ def subs():
         for i,q in enumerate(ss):
             w=q.split(); lines=[]; cur=''
             for z in w:
-                if tw((cur+' '+z).strip(),font(56,'Bold'))>900: lines.append(cur); cur=z
+                if tw((cur+' '+z).strip(),font(60,'Bold'))>900: lines.append(cur); cur=z
                 else: cur=(cur+' '+z).strip()
             lines.append(cur); pages=[lines[j:j+2] for j in range(0,len(lines),2)]
             L=[sum(map(len,p)) for p in pages]; a=t+m[i]; d=m[i+1]-m[i]
@@ -70,7 +74,7 @@ def frame(n,h):
     im.paste(p,(x,y),Image.fromarray((mk*255).astype('uint8'))); return im
 @functools.lru_cache(None)
 def grad():
-    a=np.zeros((H,W),np.float32); a[:330]=np.linspace(.62,0,330)[:,None]; a[1440:]=np.linspace(0,.78,H-1440)[:,None]
+    a=np.zeros((H,W),np.float32); a[:330]=np.linspace(.62,0,330)[:,None]; a[1240:]=np.linspace(0,.78,H-1240)[:,None]
     return Image.fromarray((a*255).astype('uint8'))
 def label(im,ax,ay,txt,sub,lx,ly,col,q,t):
     """சுட்டிக்காட்டும் அம்பு + பெட்டி"""
@@ -108,24 +112,24 @@ def render(i):
     im.paste((8,10,16),(0,0,W,H),grad()); d=ImageDraw.Draw(im)
     st,ti=TITLE[x['s']]; q=t-SEG[x['s']]+.06; e=eo(q/.35)
     # தலைப்பு
-    if n=='hero': d.text((W/2,215+60*(1-e)),'கார் எப்படி',font=font(118),fill='white',anchor='mm',stroke_width=5,stroke_fill='#101418'); d.text((W/2,350+60*(1-e)),'உருவாகிறது?',font=font(118),fill=Y,anchor='mm',stroke_width=5,stroke_fill='#101418')
+    if n=='hero' or i<int(2.3*FPS): d.text((W/2,215+60*(1-e)),'கார் எப்படி',font=font(118),fill='white',anchor='mm',stroke_width=5,stroke_fill='#101418'); d.text((W/2,350+60*(1-e)),'உருவாகுது?',font=font(118),fill=Y,anchor='mm',stroke_width=5,stroke_fill='#101418')
     else:
         f1=font(42,'Bold'); w1=tw(st,f1)+56; x0=60-300*(1-e); d.rounded_rectangle((x0,150,x0+w1,218),34,fill=Y); d.text((x0+w1/2,184),st,font=f1,fill='#161616',anchor='mm')
         d.text((x0,278),ti,font=font(86),fill='white',anchor='lm',stroke_width=3,stroke_fill='#101418')
     st_=SEG[x['s']]
-    if n in PIP: pip(im,n,t,st_,x['s'])
     for a,tx,su,k,o,lx,ly,c,off in LAB.get(n,[]):
         q=t-(st_+TM[x['s']]['marks'][k]+o)
         if n=='final' and t>st_+TM['final']['marks'][2]-1.05: continue
         if isinstance(off,str): off=st_+TM[x['s']]['marks'][int(off)]-(t-q)   # அந்த வாக்கியம் தொடங்கும்போது மறையும்
         if off and q>off: continue
         if q>0: ax,ay=an[a]; X=(ax*w0-bx[0])/w*W; Yp=(ay*h0-bx[1])/hh*H; label(im,X,Yp,tx,su,lx,ly,c,q,t)
+    if n in PIP: pip(im,n,t,st_,x['s'])
     for a,b,p in SUB:
         if a-.05<=t<b-.05:
             d=ImageDraw.Draw(im)
-            for r,l in enumerate(p): d.text((W/2,1640+(r-(len(p)-1)/2)*84),l,font=font(56,'Bold'),fill='white',anchor='mm',stroke_width=6,stroke_fill='#0B0D12')
+            for r,l in enumerate(p): d.text((W/2,SUBY+(r-(len(p)-1)/2)*88),l,font=font(60,'Bold'),fill='white',anchor='mm',stroke_width=6,stroke_fill='#0B0D12')
     d=ImageDraw.Draw(im); d.rectangle((0,H-10,W*i/TOTAL,H),fill=Y)
-    if n=='drive' and t>TOTAL/FPS-2.4: d.text((W/2,1700),'Car model: Khronos "Car Concept" (CC BY 4.0), modified',font=font(30,'SemiBold'),fill='white',anchor='mm',stroke_width=3,stroke_fill='#0B0D12')
+    if n=='drive' and t>TOTAL/FPS-2.4: d.text((W/2,1600),'Car model: Khronos "Car Concept" (CC BY 4.0), modified',font=font(30,'SemiBold'),fill='white',anchor='mm',stroke_width=3,stroke_fill='#0B0D12')
     k=min(1,(TOTAL-1-i)/10)
     return im if k>=1 else Image.blend(Image.new('RGB',im.size),im,max(0,k))
 def audio(path):
@@ -155,13 +159,13 @@ def audio(path):
         s0=SEG[x['s']]
         for l in LAB.get(x['n'],[]): pop(s0+TM[x['s']]['marks'][l[3]]+l[4])
         m=TM[x['s']]['marks']+[0]*6; z=x['f0']/FPS   # +[0]: குறைந்த வாக்கியங்கள் உள்ள காட்சிகளுக்கும் பட்டியல் கணக்கிடப்படும்
-        for tt in {'axle':[z+1.85,z+2.15],'plank':[z+1.6,z+m[1]+.78,z+m[2]+2.65],'spring':[z+1.6+.12*i for i in range(4)],'steer':[z+.8],'engine':[z+m[1]+.64,z+m[3]-.05],'gear':[z+m[1]+1.15],'brake':[z+m[2]+.75],'tyre':[z+m[2]+2.2],'body':[z+m[1]-.45,z+m[1]+.55,z+m[2]+.75,z+m[2]+1.55,z+m[2]+2.35,z+m[2]+3.15],'final':[z+m[2]-.1]}.get(x['n'],[]): thud(tt)
+        for tt in [z+u for u in FXT.get(x['n'],[])] if FXT else {'axle':[z+1.85,z+2.15],'plank':[z+1.6,z+m[1]+.78,z+m[2]+2.65],'spring':[z+1.6+.12*i for i in range(4)],'steer':[z+.8],'engine':[z+m[1]+.64,z+m[3]-.05],'gear':[z+m[1]+1.15],'brake':[z+m[2]+.75],'tyre':[z+m[2]+2.2],'body':[z+m[1]-.45,z+m[1]+.55,z+m[2]+.75,z+m[2]+1.55,z+m[2]+2.35,z+m[2]+3.15],'final':[z+m[2]-.1]}.get(x['n'],[]): thud(tt)
     env=np.convolve(np.abs(v[::441]),np.ones(30)/30,'same'); duck=1-.55*np.clip(np.interp(np.arange(n)/441,np.arange(len(env)),env)*12,0,1)
     mix=v*.95+mu*.42*duck+fx*.8; mix[-SR:]*=np.linspace(1,0,SR); mix=np.tanh(mix*.95)
     with wave.open(path,'wb') as f: f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((mix*32000).astype('<i2').tobytes())
 def part(a):
     k,i0,i1,p=a
-    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','fast','-crf','25','-pix_fmt','yuv420p',p],stdin=subprocess.PIPE)
+    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','fast','-crf','25','-maxrate','7M','-bufsize','14M','-pix_fmt','yuv420p',p],stdin=subprocess.PIPE)
     for i in range(i0,i1): e.stdin.write(render(i).tobytes())
     e.stdin.close(); assert e.wait()==0; return p
 if __name__=='__main__':
@@ -173,4 +177,4 @@ if __name__=='__main__':
     tmp=OUT+'.parts'; os.makedirs(tmp,exist_ok=True); audio(tmp+'/a.wav'); n=4; c=[TOTAL*i//n for i in range(n+1)]
     with ProcessPoolExecutor(n) as ex: ps=list(ex.map(part,[(i,c[i],c[i+1],f'{tmp}/{i}.mp4') for i in range(n)]))
     open(tmp+'/l.txt','w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in ps))
-    subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',tmp+'/l.txt','-i',tmp+'/a.wav','-c:v','copy','-af','loudnorm=I=-15:TP=-1.5','-ar','48000','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',OUT],check=True); print(TOTAL/FPS,'s')
+    subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',tmp+'/l.txt','-i',tmp+'/a.wav','-c:v','copy','-af','loudnorm=I=-14:TP=-1.5','-ar','48000','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',OUT],check=True); print(TOTAL/FPS,'s')
