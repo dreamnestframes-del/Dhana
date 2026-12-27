@@ -4,16 +4,16 @@ cuts.json: {"tyre":[[தொடக்கம்,முடிவு],...]}  ஒவ�
 import sys,json,os,subprocess,wave,pathlib
 import numpy as np
 wav,cuts,OF,OI,NF,NV=sys.argv[1:7]; SR=44100; FPS=24
-CUT=json.load(open(cuts)); OLD=json.load(open(OI)); PAUSE,INNER,SEGGAP=.20,.20,.28
+CUT=json.load(open(cuts)); OLD=json.load(open(OI)); PAUSE,INNER,SEGGAP,TEMPO=.13,.16,.17,1.06   # TEMPO: குரல் வேகம்
 os.makedirs(NF,exist_ok=True); os.makedirs(NV,exist_ok=True)
-W=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',wav,'-af','highpass=f=70,loudnorm=I=-17:TP=-2:LRA=7','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
+W=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',wav,'-af',f'highpass=f=70,loudnorm=I=-17:TP=-2:LRA=7,atempo={TEMPO}','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
 def tighten(a,b):
     """வாக்கியத்துக்குள் உள்ள நீண்ட மௌனத்தை INNER அளவுக்குக் குறைக்கும்"""
-    w=W[int(a*SR):int(b*SR)]; h=441; e=np.array([np.sqrt(np.mean(w[i:i+h]**2)) for i in range(0,len(w)-h+1,h)]); v=e>.0125; on=np.where(v)[0]
+    w=W[int(a/TEMPO*SR):int(b/TEMPO*SR)]; h=441; e=np.array([np.sqrt(np.mean(w[i:i+h]**2)) for i in range(0,len(w)-h+1,h)]); v=e>.0125; on=np.where(v)[0]
     st=max(0,on[0]-5); en=min(len(v),on[-1]+11); keep=[]; p=st
     for x,y in zip(on[:-1],on[1:]):
         g=y-x-1
-        if g*.01>INNER+.05: keep.append((p,x+1+10)); p=y-10      # 0.1 + 0.1 வினாடி மிச்சம்
+        if g*.01>INNER+.05: keep.append((p,x+1+8)); p=y-8      # இருபுறமும் 0.08 வினாடி மிச்சம்
     keep.append((p,en)); f=np.linspace(0,1,220); out=[]
     for x,y in keep: s=w[x*h:y*h].copy(); s[:220]*=f; s[-220:]*=f[::-1]; out.append(s)
     return np.concatenate(out)
@@ -33,7 +33,7 @@ fx={}
 for n,ev in EV.items():
     seg='final' if n=='drive' else n; O,N=OLD[seg],info[seg]; fr=json.load(open(f'{OF}/{n}.json')); L=len(fr); R=lambda t:round(t*FPS)
     if n=='final': ln=R(N['marks'][2]-.08)
-    elif n=='drive': ln=R(N['dur']-N['marks'][2]+.08+1.6)
+    elif n=='drive': ln=R(N['dur']-N['marks'][2]+.08+.75)
     else: ln=R(N['dur']+SEGGAP)
     o=[R(O['marks'][k]+d) for k,d,_ in ev]; w=[R(N['marks'][k]+d) for k,d,_ in ev]; src=list(range(L)); note=''
     if n=='steer':     # தடை முன் நிற்கும் நேரம்: நிலையான படங்கள்
@@ -46,7 +46,7 @@ for n,ev in EV.items():
         if k>=0: src=list(range(z0))+list(range(z0+24*k,L))
         else: assert z1-z0>=24,(n,z0,z1); src=list(range(z0))+list(range(z0,z0+24))*(-k)+list(range(z0,L))
         e1=-int(err/2) if abs(err)>3 else 0; s=o[0]-(w[0]+e1)
-        if n=='plank': s=max(0,min(12,s))
+        if n=='plank': s=max(0,min(26,s))
         src=src[s:] if s>=0 else [(s+i)%24 for i in range(-s)]+src; note=f'err {err}'
     per=48 if n=='steer' else 24
     while len(src)<ln: src.append(src[-per] if n not in('tyre','block','brake') else src[-1])
