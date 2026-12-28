@@ -8,5 +8,5 @@ await pg.setContent('<body></body>');await pg.addScriptTag({content:b.outputFile
 const shot=async t=>Buffer.from((await pg.evaluate(t=>frame(t),t)).split(',')[1],'base64');
 if(stills){for(const t of a3.split(',')){const T=Date.now();fs.writeFileSync(`${a4}/c${String(clip).padStart(2,'0')}_${t}.jpg`,await shot(+t));const w=await pg.evaluate(()=>warn);console.log(clip,t,Date.now()-T+'ms',w.length?JSON.stringify(w):'')}}
 else{const f=spawn('ffmpeg',['-y','-v','error','-f','image2pipe','-c:v','mjpeg','-r',fps,'-i','-','-c:v','libx264','-crf','18','-preset','medium','-pix_fmt','yuv420p','-r',fps,out],{stdio:['pipe','inherit','inherit']});
- for(let i=0;i<fps*10;i++){const j=await shot(i/fps);if(!f.stdin.write(j))await new Promise(r=>f.stdin.once('drain',r))}f.stdin.end();await new Promise(r=>f.on('close',r));console.log('done',clip)}
+ const n=+(process.env.FRAMES||fps*10);/* FRAMES: fit the 10 s scene to a narration length */for(let i=0;i<n;i++){const j=await shot(i/n*10);if(!f.stdin.write(j))await new Promise(r=>f.stdin.once('drain',r))}f.stdin.end();await new Promise(r=>f.on('close',r));console.log('done',clip)}
 await br.close();
