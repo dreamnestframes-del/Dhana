@@ -37,7 +37,7 @@ export async function buildCab(){
   // controls: LP on +x. master controller (his right), brake handle (his left), horn, VCD mushroom + lamp
   const base=(x,z,r=.055)=>add(new THREE.CylinderGeometry(r,r*1.2,.035,24).translate(x,FL+.795,z),blk);
   const lever=(x,z,col)=>{base(x,z);const g=new THREE.Group();g.position.set(x,FL+.80,z);const a=new THREE.Mesh(new THREE.CylinderGeometry(.011,.013,.13,12).translate(0,.065,0),met),b=new THREE.Mesh(new THREE.SphereGeometry(.028,18,14).scale(1.35,.8,.9).translate(0,.14,0),std({color:col,roughness:.3}));a.castShadow=b.castShadow=true;g.add(a,b);C.add(g);return g};
-  o.throttle=lever(.42,-1.04,0x111111);o.brake=lever(1.06,-1.04,0xb01510);o.alpBrake=lever(.04,-1.06,0xd01a10);
+  o.throttle=lever(.42,-1.04,0x111111);o.brake=lever(1.06,-1.04,0xb01510);o.alpBrake=lever(-.05,-1.07,0xd01a10);
   base(.60,-1.04,.05);o.vcd=add(new THREE.CylinderGeometry(.042,.036,.03,28).translate(0,0,0),std({color:0xe02015,roughness:.3,emissive:0xff1500,emissiveIntensity:.15}));o.vcd.position.set(.60,FL+.835,-1.04);
   const ltex=canvasTex(256,64,(g)=>{g.fillStyle='#d9c400';g.fillRect(0,0,256,64);g.fillStyle='#111';g.font='bold 46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('V C D',128,34)});
   const lab=new THREE.Mesh(new THREE.PlaneGeometry(.12,.03),std({map:ltex,roughness:.6}));lab.rotation.set(-Math.PI/2,0,Math.PI);lab.position.set(.60,FL+.794,-1.10);C.add(lab);

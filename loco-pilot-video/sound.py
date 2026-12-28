@@ -1,67 +1,68 @@
-"""Mixes narration with synthesised train sound design. usage: sound.py <tts dir> <shots.json> <out.wav>"""
-import json,sys,subprocess,numpy as np
-from numpy.random import default_rng
-SR=48000; W,SH,O=sys.argv[1:4]; info=json.load(open(SH)); D=info['dur']; a=info['shots']; TL=json.load(open('timeline.json')); N=int(D*SR); r=default_rng(3)
-t=np.arange(N)/SR; sfx=np.zeros(N); 
-def filt(x,lo,hi):
-    f=np.fft.rfft(x); q=np.fft.rfftfreq(len(x),1/SR); f*=1/(1+(lo/np.maximum(q,1))**4)*1/(1+(q/hi)**4); return np.fft.irfft(f,len(x))
-def norm(x): return x/np.abs(x).max()
-def env(n,at,rl):
-    e=np.ones(n); A,R=int(at*SR),int(rl*SR); e[:A]=np.linspace(0,1,A); e[n-R:]*=np.linspace(1,0,R); return e
-def put(x,at,g):
-    i=int(at*SR); n=min(len(x),N-i)
-    if n>0: sfx[i:i+n]+=x[:n]*g
-sec=lambda d:np.arange(int(d*SR))/SR
-# running bed: rumble + rail clatter; quieter in the cab / guard room, stops when the train stands
-rum=norm(filt(r.standard_normal(N),28,130)); wind=norm(filt(r.standard_normal(N),300,1800)); lvl=np.zeros(N)
-CAB={3,4,6,7,8,9,10,11,12,13,14,25,26,27}; ends=a[1:]+[D]
-clk=np.zeros(N); c1=sec(.09); ck=(np.sin(2*np.pi*95*c1)+.5*filt(r.standard_normal(len(c1)),400,2500)*3)*np.exp(-c1*45)
-for i,(s,e) in enumerate(zip(a,ends)):
-    g=.5 if i in CAB else .30 if i==24 else .22 if i==19 else 1.0; g=0.12 if i==22 else g; lvl[int(s*SR):int(e*SR)]=g
-k=np.ones(int(.12*SR)); lvl=np.convolve(lvl,k/len(k),'same')
-for i in (18,21):
-    s=int(a[i]*SR); n=int((5.2 if i==18 else 4.4)*SR); lvl[s:s+n]*=np.linspace(1,.12,n); lvl[s+n:int(ends[i]*SR)]*=.12
-x=0
-while x<D-.2:
-    for d in(0,.075,.33,.405):
-        j=int((x+d)*SR)
-        if j+len(ck)<N: clk[j:j+len(ck)]+=ck
-    x+=.79
-sfx+=lvl*(rum*.42+wind*.05+norm(clk)*.17)
-def horn(d): q=sec(d); return norm(sum(np.sin(2*np.pi*f*h*q+h)*(.6**h) for f in(311,370,415) for h in(1,2,3,4)))*env(len(q),.06,.25)
-def hiss(d): q=sec(d); return norm(filt(r.standard_normal(len(q)),2500,11000))*env(len(q),.02,d*.7)
-def squeal(d): q=sec(d); w=2*np.pi*np.cumsum(2350-280*q/d+18*np.sin(2*np.pi*7*q))/SR; return norm(np.sin(w)+.5*np.sin(1.51*w)+.5*norm(filt(r.standard_normal(len(q)),1800,5000)))*env(len(q),.3,d*.5)
-def whoosh(d=.5): q=sec(d); return norm(filt(r.standard_normal(len(q)),300,3500))*np.sin(np.pi*q/d)**2
-def boom(): q=sec(1.3); return np.sin(2*np.pi*(38+45*np.exp(-q*7))*q)*np.exp(-q*3.2)
-def beep(f,d): q=sec(d); return np.sin(2*np.pi*f*q)*env(len(q),.004,.02)
-def click(): q=sec(.05); return norm(r.standard_normal(len(q)))*np.exp(-q*120)
-def ding(f=880): q=sec(.7); return (np.sin(2*np.pi*f*q)+.4*np.sin(2*np.pi*f*2.01*q))*np.exp(-q*6)
-put(horn(1.3),.15,.16)
-for i in range(1,len(a)): put(whoosh(.4),a[i]-.2,.07)
-for i,d in((3,.9),(4,0),(15,1.4),(19,0)): put(boom(),a[i]+d,.5)
-for i in(6,9,19,23): put(ding(),a[i]+(1.7 if i==9 else 2.1 if i==19 else 0),.09)
-for i in range(4): put(ding(660*1.122**(i*2)),a[5]+.45+.38*i,.08)
-for i in range(4): put(click(),a[11]+.3+.9*i,.12)
-put(click(),a[12]+.3,.35); put(horn(1.0),a[12]+1.5,.13); put(hiss(.8),a[12]+3.0,.09); put(click(),a[12]+4.85,.5)
-for i in range(6): put(beep(1050,.11),a[13]+1.2+i*.48,.10)
-q=sec(ends[14]-a[14]); put(np.sign(np.sin(2*np.pi*720*q))*(.55+.45*np.sign(np.sin(2*np.pi*5.5*q)))*env(len(q),.02,.1)*.5+.2*np.sin(2*np.pi*1440*q),a[14],.095)
-put(hiss(2.0),a[15]+1.4,.17); put(squeal(2.2),a[15]+1.6,.045); put(hiss(3.0),a[17]+.6,.15); put(squeal(2.8),a[17]+2.7,.045); put(squeal(5),a[18],.05); put(squeal(4.2),a[21],.05); put(hiss(1.2),a[21]+4.2,.12)
-for i in range(5): put(beep(1500+200*(i%2),.06),a[20]+2.5+i*.55,.05)
-st=norm(filt(r.standard_normal(int(.25*SR)),900,3000)); put(st,a[24]+1.4,.07); put(st,a[24]+3.7,.07); put(hiss(1.0),a[24]+5.7,.13)
-put(click(),a[25]+3.6,.4); put(click(),a[25]+5.1,.4); put(beep(1250,.12),a[26]+3.0,.10); put(beep(1250,.12),a[26]+3.2,.10); put(horn(1.6),a[28]+.3,.10)
-# soft tension pad -> hopeful at the end
-mus=np.zeros(N); ch=[(110,130.8,164.8),(87.3,130.8,174.6),(98,146.8,196),(82.4,123.5,164.8)]; hp=[(130.8,164.8,196),(174.6,220,261.6)]
-x=0;i=0
-while x<D:
-    c=hp[i%2] if x>a[27]-1 else ch[i%4]; q=sec(min(4.6,D-x)); v=sum(np.sin(2*np.pi*f*q*(1+dt))+.35*np.sin(4*np.pi*f*q) for f in c for dt in(-.002,.002)); e=np.minimum(1,np.minimum(q/.9,(q[-1]-q)/.7+1e-6)); j=int(x*SR); mus[j:j+len(q)]+=v*e; x+=4;i+=1
-pulse=np.zeros(N); b=sec(.22); bd=np.sin(2*np.pi*(52+50*np.exp(-b*30))*b)*np.exp(-b*14)
-for x in np.arange(0,D-.3,.5): j=int(x*SR); pulse[j:j+len(b)]+=bd*(1 if round(x*2)%4==0 else .45)
-mus=norm(mus)*.085+pulse*.085
-# narration
+"""Final mix: narration + field recordings + score, with speech-keyed ducking.
+usage: sound.py <tts dir> <recordings dir> <music.wav> <out.wav>   (recordings: FSD50K clip ids, all CC0)"""
+import json,sys,subprocess,wave,numpy as np
+SR=48000; W,FX,MU,O=sys.argv[1:5]; info=json.load(open('shots.json')); D=info['dur']; a=info['shots']+[D]; TL=json.load(open('timeline.json')); N=int(D*SR); t=np.arange(N)/SR; r=np.random.default_rng(3)
+def load(p,ch=2,af='anull',ss=0,d=None):
+    c=['ffmpeg','-v','error','-ss',str(ss)]+(['-t',str(d)] if d else [])+['-i',p,'-af',af,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-']
+    return np.frombuffer(subprocess.check_output(c),np.float32).reshape(-1,ch).astype(np.float64)
+rms=lambda x:np.sqrt((x**2).mean())
+def rec(i,ss,d,af='anull',lv=-20,fi=.03,fo=.2):  # slice, level to lv dBFS rms, fade
+    x=load(f'{FX}/{i}.wav',2,af,ss,d); x*=10**(lv/20)/rms(x); n=len(x); k,m=int(fi*SR),int(fo*SR); x[:k]*=np.linspace(0,1,k)[:,None]; x[n-m:]*=np.linspace(1,0,m)[:,None]; return x
+def loop(i,ss,d,af,lv,xf=.6):
+    x=rec(i,ss,d,af,lv,xf,xf); s=len(x)-int(xf*SR); o=np.zeros((N+len(x),2))
+    for j in range(0,N,s): o[j:j+len(x)]+=x
+    return o[:N]
+bed=np.zeros((N,2)); fx=np.zeros((N,2))
+def put(b,x,at,g=1,pan=0):
+    i=int(at*SR); k=max(0,-i); i=max(0,i); n=min(len(x)-k,N-i)
+    if n>0: b[i:i+n]+=x[k:k+n]*g*np.array([1-max(0,pan),1+min(0,pan)])
+def smooth(v,s):
+    k=int(s*SR); c=np.cumsum(np.concatenate([np.full(k,v[0]),v,np.full(k,v[-1])])); return ((c[k:]-c[:-k])/k)[k//2:k//2+N]
+def lane(shots,val=1.,s=.18):
+    v=np.zeros(N)
+    for i in shots: v[int(a[i]*SR):int(a[i+1]*SR)]=val if np.isscalar(val) else val[i]
+    return v
+# --- continuous beds, chosen by where the camera is
+CAB=[3,4,6,7,8,9,10,11,12,13,14,25,26,27]; EXT=[0,1,2,5,15,16,17,18,20,21,23,28]
+cab=loop(432372,.3,5.2,'highpass=f=45,lowpass=f=2200',-25); ext=loop(402074,0,5.8,'highpass=f=45,lowpass=f=5200',-25,.35); nite=loop(162438,2,10,'highpass=f=1800,lowpass=f=9000',-36,1.2)
+vc=lane(CAB); ve=lane(EXT)+lane([24],.45); ve[int((a[23]+2.3)*SR):int(a[24]*SR)]=.45
+for i,d in((18,5.2),(21,4.4)):   # train slows to a stand
+    s=int(a[i]*SR); n=int(d*SR); e=int(a[i+1]*SR); ve[s:s+n]*=np.linspace(1,0,n)**.7; ve[s+n:e]=0
+bed+=cab*smooth(vc,.15)[:,None]+ext*smooth(ve,.15)[:,None]*.9; bed+=nite*smooth(lane([0,2,18,19,20,21,22])*1.0+.0,.3)[:,None]
+# --- events
+HF='highpass=f=120,lowpass=f=6500'
+put(fx,rec(174882,3.5,5.5,'anull',-19,1.2,1.5),a[1]-1.9,1,.0)                 # real pass-by
+put(fx,rec(278176,11.35,1.5,HF+',aecho=0.8:0.7:90|210:0.25|0.15',-21,.02,.45),.15,1,-.25)
+def click(ss,lv=-24): return rec(402461,ss,.45,'highpass=f=150',lv,.002,.25)
+put(fx,click(0),a[12]+.35); put(fx,rec(278176,11.35,1.25,HF+',lowpass=f=2600',-22,.02,.3),a[12]+1.5); put(fx,rec(393663,.35,1.3,'lowpass=f=6000',-26,.02,.7),a[12]+3.0); put(fx,click(2.45),a[12]+4.85)
+put(fx,click(9.55,-25),a[8]+4.65); put(fx,rec(393663,.35,1.8,'lowpass=f=6000',-24,.02,1),a[8]+4.75)
+bz=lambda d,lv: rec(418898,.3,d,'highpass=f=250,lowpass=f=3400',lv,.02,.06)
+for i in range(3): put(fx,bz(.22,-31),a[13]+1.25+i*.8)
+for i in range(int((a[15]-a[14])/.62)): put(fx,bz(.42,-24.5),a[14]+.03+i*.62)
+air=rec(388568,.0,3.4,'highpass=f=300,lowpass=f=9000',-23,.05,1.6); put(fx,rec(393663,.35,2.2,'lowpass=f=7000',-21,.01,1.2),a[15]+1.4); put(fx,air,a[15]+1.6,.8); put(fx,rec(388565,0,4.4,'highpass=f=300,lowpass=f=9000',-23,.08,2.2),a[17]+.6)
+sq=lambda d,lv: rec(187313,14.2-d if d<7 else 7,d,'highpass=f=500,lowpass=f=5200,afftdn=nr=12',lv,.7,1.4)
+put(fx,sq(3.0,-28),a[17]+2.6); put(fx,sq(5.4,-26),a[18]+.1); put(fx,sq(4.6,-26),a[21]+.1); put(fx,air,a[21]+4.1,.7)
+put(fx,rec(388568,.2,.7,'highpass=f=900,lowpass=f=2600',-33,.01,.05),a[24]+1.45); put(fx,rec(388568,.9,.8,'highpass=f=900,lowpass=f=2600',-32,.01,.05),a[24]+3.75); put(fx,click(14.45),a[24]+5.55); put(fx,rec(393663,.35,1.9,'lowpass=f=6000',-24,.01,1),a[24]+5.7)
+put(fx,click(2.45),a[25]+3.55); put(fx,click(2.45,-26),a[25]+5.05)
+put(fx,rec(278176,11.35,1.5,HF+',aecho=0.8:0.7:120|260:0.3|0.2',-25,.02,.5),a[28]+3.9,1,.3)
+# --- score
+mus=load(MU,2)[:N]; mus=np.pad(mus,((0,N-len(mus)),(0,0))); mus*=10**(-23/20)/rms(mus)
+# --- narration
 nar=np.zeros(N)
 for l in TL:
-    w=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',f"{W}/{l['i']:02d}.wav",'-af','highpass=f=90,equalizer=f=3200:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2','-ac','1','-ar',str(SR),'-f','f32le','-']),np.float32); w=w/np.abs(w).max()*.88; j=int(l['t']*SR); nar[j:j+len(w)]+=w[:N-j]
-sm=int(.12*SR); e=np.convolve(np.abs(nar),np.ones(sm)/sm,'same'); duck=1-.55*np.clip(e/.10,0,1); k=int(.15*SR); duck=np.convolve(duck,np.ones(k)/k,'same')
-m=nar+(sfx+mus)*duck; m*=np.minimum(1,(D-t)/.6); m=np.tanh(m*1.05)/np.tanh(1.05); m=m/np.abs(m).max()*.95
-print('narration/bg rms dB', 20*np.log10(np.sqrt((nar**2).mean())/np.sqrt((((sfx+mus)*duck)**2).mean())))
-import wave; f=wave.open(O,'wb'); f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((m*32767).astype('<i2').tobytes()); f.close()
+    w=load(f"{W}/{l['i']:02d}.wav",1,'highpass=f=85,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3000:t=q:w=1.2:g=2.5,acompressor=threshold=-22dB:ratio=3:attack=6:release=90')[:,0]; w*=10**(-17/20)/rms(w); j=int(l['t']*SR); w=w[:N-j]; nar[j:j+len(w)]+=w
+pres=smooth((smooth(np.abs(nar),.05)>.012).astype(float),.30); pres=np.clip(np.maximum(pres,np.roll(pres,-int(.12*SR)))*1.6,0,1)
+def bandsplit(x):   # speech band 500-4500 Hz vs the rest
+    f=np.fft.rfft(x,axis=0); q=np.fft.rfftfreq(len(x),1/SR); m=1/(1+(500/np.maximum(q,1))**4)/(1+(q/4500)**4); b=np.fft.irfft(f*m[:,None],len(x),axis=0); return b,x-b
+db=lambda v:10**(v/20); G=lambda d:db(d*pres)[:,None]
+mb,mr=bandsplit(mus); bb,br=bandsplit(bed); fb,fr=bandsplit(fx)
+back=.63*(mb*G(-14)+mr*G(-8)+bb*G(-13)+br*G(-8)+fb*G(-12)+fr*G(-8))
+# safety net: hold the background at least 13 dB under the voice, moment by moment
+q=lambda x,s:np.sqrt(np.maximum(smooth((x**2 if x.ndim==1 else (x**2).mean(1)),s),1e-12))
+lim=np.minimum(1,q(nar,.5)*db(-13)/q(back,.25)); back*=smooth(np.where(pres>.6,lim,1.0),.15)[:,None]
+m=nar[:,None]+back; m*=np.minimum(1,(D-t)/.9)[:,None]; m=np.tanh(m*1.1)/1.1
+sp=pres>.9; ga=pres<.1; print('speech vs background, in speech: %.1f dB | background lift in gaps: %.1f dB'%(20*np.log10(rms(nar[sp])/rms(back[sp])),20*np.log10(rms(back[ga])/rms(back[sp]))))
+worst=sorted((round(20*np.log10(rms(nar[int(l['t']*SR):int((l['t']+l['d'])*SR)])/rms(back[int(l['t']*SR):int((l['t']+l['d'])*SR)])),1),l['i']) for l in TL); print('lowest margins',worst[:6])
+def save(p,x):
+    f=wave.open(p,'wb'); f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes()); f.close()
+save(O+'.raw.wav',m); subprocess.run(['ffmpeg','-y','-v','error','-i',O+'.raw.wav','-af','loudnorm=I=-15:TP=-1.5:LRA=11:linear=true','-ar','48000',O],check=True)

@@ -11,14 +11,16 @@
 | `world.js`, `cab.js` | track, train, scenery, cab, guard room |
 | `overlay.js`, `main.js` | on-screen information, the 29 shots |
 | `render.cjs`, `server.cjs`, `segs.py` | headless rendering, one segment per shot |
-| `sound.py` | train sound design, music bed, final mix |
+| `music.py` | original score, locked to the shot times |
+| `sound.py` | field recordings, score and narration, with speech-keyed ducking |
 
 ## Asset sources (downloaded at build time, not stored here)
 - Characters: MakeHuman base data (npm `makehuman-data-v1`)
 - Textures: Poly Haven, CC0
 - Font: Mukta Malar (OFL)
 - Narration voice: Google Translate Tamil text-to-speech
-- Sound effects and music: synthesised by `sound.py`
+- Train, horn, brake, buzzer and night sounds: CC0 recordings from FSD50K / Freesound (clip ids are in `sound.py`)
+- Music: original score by `music.py`, played with the FluidR3 GM soundfont (MIT)
 
 ## Accuracy notes
 - VCD timing varies by locomotive type; the video says "about 60 seconds" and gives no fixed figure for the warning stages.
