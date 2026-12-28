@@ -2,7 +2,12 @@
 Render: fluidsynth -ni -g 0.6 -r 48000 -F music.wav FluidR3_GM.sf2 out.mid"""
 import json,sys,random
 import mido
-random.seed(4); info=json.load(open(sys.argv[1])); A=info['shots']+[info['dur']]
+random.seed(4); info=json.load(open(sys.argv[1])); A=info['shots']+[info['dur']]; KN=info['knots']
+def at(i,x):
+    k=KN[i]
+    for (p,q),(u,v) in zip(k,k[1:]):
+        if x<=v: return A[i]+p+(x-q)*(u-p)/(v-q)
+    return A[i+1]
 ev=[]; CH={}
 def ch(name,prog,vol,pan=64,rev=60):
     c=len(CH); c=c+1 if c>=9 else c; CH[name]=c
@@ -40,42 +45,42 @@ def riser(t0,t1,p=57):
 chord('str',[38,45,50],A[0],A[3]-A[0],50)
 for x in range(int((A[3]-A[0])/1.0)):
     n('tai',36,A[0]+x,.3,62);n('tai',36,A[0]+x+.28,.3,42)
-for o,p in((.2,74),(1.0,77),(1.8,76),(2.9,69),(4.0,74),(4.7,77),(5.4,81),(6.2,79),(7.0,77)): n('pno',p,o,1.4,62)
+for o,p in((.2,74),(1.0,77),(1.8,76),(2.9,69),(4.0,74),(4.7,77),(5.4,81),(6.2,79),(7.0,77)): n('pno',p,o*A[3]/8.1,1.3,62)
 riser(A[2]+1.2,A[3])
 # 2 the pilot nods off: a slightly wrong lullaby
 for o,p in((0,74),(.45,77),(.9,81),(1.35,77),(1.8,74),(2.25,77),(2.7,80)): n('cel',p,A[3]+o,.9,70)
 chord('str',[50,56,62],A[3],A[4]-A[3],38)
 # 3 'will it crash?' tension, then the reveal
-riser(A[4],A[4]+1.7,58); hit(A[4]+1.75,DM,104); groove(5,6,[Dm,Bbm],.95)
+riser(A[4],at(4,1.7),58); hit(at(4,1.75),DM,104); groove(5,6,[Dm,Bbm],.95)
 # 4 layer one + VCD introduction
 groove(6,9,[Dm,Bbm,Fm,Cc]); groove(9,13,[Gm,Dm,Bbm,Am])
 # 5 warnings: clock ticks, thinning out, rising
 t0=A[13]
 for i in range(int((A[14]-t0)/.5)): n('dr',76 if i%2 else 77,t0+i*.5,.1,64);n('bass',26+12,t0+i*.5,.2,58)
 chord('trem',[62,63],t0,A[14]-t0,46); riser(A[14],A[15],62); chord('str',[50,56,59],A[14],A[15]-A[14],50)
-chord('trem',[56,57,62],A[15],1.35,60); hit(A[15]+1.4,Dm,112); groove(16,18,[Dm,Cc,Bbm,Am],.9)
+chord('trem',[56,57,62],A[15],at(15,1.35)-A[15],60); hit(at(15,1.4),Dm,112); groove(16,18,[Dm,Cc,Bbm,Am],.9)
 # 6 it will not stop at once: long falling line
-for o,p in((0,81),(.8,79),(1.6,77),(2.4,76),(3.2,74),(4.0,72),(4.8,69)): n('str',p,A[18]+o,.95,62);n('harp',p-12,A[18]+o,.8,60)
+for o,p in((0,81),(.8,79),(1.6,77),(2.4,76),(3.2,74),(4.0,72),(4.8,69)): n('str',p,A[18]+o*(A[19]-A[18])/6.62,.95,62);n('harp',p-12,A[18]+o*(A[19]-A[18])/6.62,.8,60)
 chord('cho',[50,57,62],A[18],A[19]-A[18]-.2,46)
 # 7 kavach
-hit(A[19],Bbm,92); groove(19,21,[Bbm,Fm,Cc,Dm],.92); groove(21,22,[Gm,Am],.9); hit(A[21]+4.4,DM,84); chord('str',[50,57,62,66],A[22],A[23]-A[22],46)
+hit(A[19],Bbm,92); groove(19,21,[Bbm,Fm,Cc,Dm],.92); groove(21,22,[Gm,Am],.9); hit(at(21,4.4),DM,84); chord('str',[50,57,62,66],A[22],A[23]-A[22],46)
 for o,p in((.3,74),(.8,78),(1.3,81),(1.9,78)): n('harp',p,A[22]+o,1,62)
 # 8 train manager
 groove(23,25,[Dm,Fm,Gm,Am],.95)
 # 9 the honest limit + AI
-chord('str',[38,50,57],A[25],2.6,52);n('tai',38,A[25]+1.6,1,90)
-for i in range(int((A[26]-A[25]-2.6)/.6)): n('cel',[74,77,81,77][i%4],A[25]+2.6+i*.6,.6,54);n('tai',36,A[25]+2.6+i*.6,.3,38)
-chord('cho',[50,56,62],A[25]+2.6,A[26]-A[25]-2.7,40)
+chord('str',[38,50,57],A[25],at(25,2.6)-A[25],52);n('tai',38,at(25,1.6),1,90)
+for i in range(int((A[26]-at(25,2.6))/.6)): n('cel',[74,77,81,77][i%4],at(25,2.6)+i*.6,.6,54);n('tai',36,at(25,2.6)+i*.6,.3,38)
+chord('cho',[50,56,62],at(25,2.6),A[26]-at(25,2.7),40)
 groove(26,27,[Bbm,Cc,Am],.8,lead=False); 
 for i in range(int((A[27]-A[26])/.27)): n('mar',[74,77,81,86][i%4],A[26]+i*.27,.2,44)
 # 10 dawn: flute over sitar and warm strings, final cadence on 'the system never sleeps'
 L=A[28]-A[27]; chord('str',GM,A[27],L/2,58);chord('str',AM,A[27]+L/2,L/2,60); chord('cho',[55,62,67],A[27],L,40)
 for o,p,d in((0,74,.7),(.7,78,.35),(1.05,79,.6),(1.75,81,1.0),(2.75,79,.4),(3.15,78,.8)): n('flute',p,A[27]+o,d,80)
 for i in range(int(L/.25)): n('sitar',[50,57,62,66,69,66,62,57][i%8]+12,A[27]+i*.25,.3,46)
-t=A[28]; chord('str',Bm,t,1.8,60); chord('trem',[62,66],t+.6,1.2,52); hit(t+1.85,DM,108); E=A[29]-t-1.85
-chord('str',[50,57,62,66,69,74],t+1.85,E-.1,66);chord('cho',[62,66,69],t+1.85,E-.1,56)
-for i,p in enumerate((62,66,69,74,78,81,86)): n('harp',p,t+1.9+i*.09,1.6,70)
-for o,p,d in((.4,81,.5),(.9,78,.5),(1.4,79,.4),(1.8,81,.4),(2.2,86,1.3)): n('flute',p,t+1.85+o,d,82)
+t=A[28]; Q=at(28,1.75)-t+.05; chord('str',Bm,t,Q,60); chord('trem',[62,66],t+.6,1.2,52); hit(t+Q,DM,108); E=A[29]-t-Q
+chord('str',[50,57,62,66,69,74],t+Q,E-.1,66);chord('cho',[62,66,69],t+Q,E-.1,56)
+for i,p in enumerate((62,66,69,74,78,81,86)): n('harp',p,t+Q+.05+i*.09,1.6,70)
+for o,p,d in((.4,81,.5),(.9,78,.5),(1.4,79,.4),(1.8,81,.4),(2.2,86,1.3)): n('flute',p,t+Q+o,d,82)
 ev.sort(key=lambda e:(e[0],e[1])); TPB=480;TEMPO=500000
 mf=mido.MidiFile(ticks_per_beat=TPB); tr=mido.MidiTrack(); mf.tracks.append(tr); tr.append(mido.MetaMessage('set_tempo',tempo=TEMPO)); last=0
 for t,_,m in ev:

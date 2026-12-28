@@ -11,6 +11,8 @@
 | `world.js`, `cab.js` | track, train, scenery, cab, guard room |
 | `overlay.js`, `main.js` | on-screen information, the 29 shots |
 | `render.cjs`, `server.cjs`, `segs.py` | headless rendering, one segment per shot |
+| `voice.py` | fits the video to a supplied voice recording (line, caption and action timing; writes `warp.json`) |
+| `choreo.json` | the timing the scenes were staged with |
 | `music.py` | original score, locked to the shot times |
 | `sound.py` | field recordings, score and narration, with speech-keyed ducking |
 

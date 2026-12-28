@@ -2,6 +2,9 @@
 usage: sound.py <tts dir> <recordings dir> <music.wav> <out.wav>   (recordings: FSD50K clip ids, all CC0)"""
 import json,sys,subprocess,wave,numpy as np
 SR=48000; W,FX,MU,O=sys.argv[1:5]; info=json.load(open('shots.json')); D=info['dur']; a=info['shots']+[D]; TL=json.load(open('timeline.json')); N=int(D*SR); t=np.arange(N)/SR; r=np.random.default_rng(3)
+KN=info['knots']
+def at(i,x):   # moment in the film for choreography second x of shot i
+    k=KN[i]; return a[i]+float(np.interp(x,[p[1] for p in k],[p[0] for p in k]))
 def load(p,ch=2,af='anull',ss=0,d=None):
     c=['ffmpeg','-v','error','-ss',str(ss)]+(['-t',str(d)] if d else [])+['-i',p,'-af',af,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-']
     return np.frombuffer(subprocess.check_output(c),np.float32).reshape(-1,ch).astype(np.float64)
@@ -25,38 +28,38 @@ def lane(shots,val=1.,s=.18):
 # --- continuous beds, chosen by where the camera is
 CAB=[3,4,6,7,8,9,10,11,12,13,14,25,26,27]; EXT=[0,1,2,5,15,16,17,18,20,21,23,28]
 cab=loop(432372,.3,5.2,'highpass=f=45,lowpass=f=2200',-25); ext=loop(402074,0,5.8,'highpass=f=45,lowpass=f=5200',-25,.35); nite=loop(162438,2,10,'highpass=f=1800,lowpass=f=9000',-36,1.2)
-vc=lane(CAB); ve=lane(EXT)+lane([24],.45); ve[int((a[23]+2.3)*SR):int(a[24]*SR)]=.45
+vc=lane(CAB); ve=lane(EXT)+lane([24],.45); ve[int((at(23,2.3))*SR):int(a[24]*SR)]=.45
 for i,d in((18,5.2),(21,4.4)):   # train slows to a stand
-    s=int(a[i]*SR); n=int(d*SR); e=int(a[i+1]*SR); ve[s:s+n]*=np.linspace(1,0,n)**.7; ve[s+n:e]=0
+    s=int(a[i]*SR); n=int((at(i,d)-a[i])*SR); e=int(a[i+1]*SR); ve[s:s+n]*=np.linspace(1,0,n)**.7; ve[s+n:e]=0
 bed+=cab*smooth(vc,.15)[:,None]+ext*smooth(ve,.15)[:,None]*.9; bed+=nite*smooth(lane([0,2,18,19,20,21,22])*1.0+.0,.3)[:,None]
 # --- events
 HF='highpass=f=120,lowpass=f=6500'
 put(fx,rec(174882,3.5,5.5,'anull',-19,1.2,1.5),a[1]-1.9,1,.0)                 # real pass-by
 put(fx,rec(278176,11.35,1.5,HF+',aecho=0.8:0.7:90|210:0.25|0.15',-21,.02,.45),.15,1,-.25)
 def click(ss,lv=-24): return rec(402461,ss,.45,'highpass=f=150',lv,.002,.25)
-put(fx,click(0),a[12]+.35); put(fx,rec(278176,11.35,1.25,HF+',lowpass=f=2600',-22,.02,.3),a[12]+1.5); put(fx,rec(393663,.35,1.3,'lowpass=f=6000',-26,.02,.7),a[12]+3.0); put(fx,click(2.45),a[12]+4.85)
-put(fx,click(9.55,-25),a[8]+4.65); put(fx,rec(393663,.35,1.8,'lowpass=f=6000',-24,.02,1),a[8]+4.75)
+put(fx,click(0),at(12,.35)); put(fx,rec(278176,11.35,1.25,HF+',lowpass=f=2600',-22,.02,.3),at(12,1.5)); put(fx,rec(393663,.35,1.3,'lowpass=f=6000',-26,.02,.7),at(12,3.0)); put(fx,click(2.45),at(12,4.85))
+put(fx,click(9.55,-25),at(8,4.65)); put(fx,rec(393663,.35,1.8,'lowpass=f=6000',-24,.02,1),at(8,4.75))
 bz=lambda d,lv: rec(418898,.3,d,'highpass=f=250,lowpass=f=3400',lv,.02,.06)
-for i in range(3): put(fx,bz(.22,-31),a[13]+1.25+i*.8)
-for i in range(int((a[15]-a[14])/.62)): put(fx,bz(.42,-24.5),a[14]+.03+i*.62)
-air=rec(388568,.0,3.4,'highpass=f=300,lowpass=f=9000',-23,.05,1.6); put(fx,rec(393663,.35,2.2,'lowpass=f=7000',-21,.01,1.2),a[15]+1.4); put(fx,air,a[15]+1.6,.8); put(fx,rec(388565,0,4.4,'highpass=f=300,lowpass=f=9000',-23,.08,2.2),a[17]+.6)
+for i in range(3): put(fx,bz(.22,-31),at(13,1.25)+i*.8)
+for i in range(int((a[15]-a[14])/.62)): put(fx,bz(.42,-24.5),at(14,.03)+i*.62)
+air=rec(388568,.0,3.4,'highpass=f=300,lowpass=f=9000',-23,.05,1.6); put(fx,rec(393663,.35,2.2,'lowpass=f=7000',-21,.01,1.2),at(15,1.4)); put(fx,air,at(15,1.6),.8); put(fx,rec(388565,0,4.4,'highpass=f=300,lowpass=f=9000',-23,.08,2.2),at(17,.6))
 sq=lambda d,lv: rec(187313,14.2-d if d<7 else 7,d,'highpass=f=500,lowpass=f=5200,afftdn=nr=12',lv,.7,1.4)
-put(fx,sq(3.0,-28),a[17]+2.6); put(fx,sq(5.4,-26),a[18]+.1); put(fx,sq(4.6,-26),a[21]+.1); put(fx,air,a[21]+4.1,.7)
-put(fx,rec(388568,.2,.7,'highpass=f=900,lowpass=f=2600',-33,.01,.05),a[24]+1.45); put(fx,rec(388568,.9,.8,'highpass=f=900,lowpass=f=2600',-32,.01,.05),a[24]+3.75); put(fx,click(14.45),a[24]+5.55); put(fx,rec(393663,.35,1.9,'lowpass=f=6000',-24,.01,1),a[24]+5.7)
-put(fx,click(2.45),a[25]+3.55); put(fx,click(2.45,-26),a[25]+5.05)
-put(fx,rec(278176,11.35,1.5,HF+',aecho=0.8:0.7:120|260:0.3|0.2',-25,.02,.5),a[28]+3.9,1,.3)
+put(fx,sq(3.0,-28),at(17,2.6)); put(fx,sq(5.4,-26),at(18,.1)); put(fx,sq(4.6,-26),at(21,.1)); put(fx,air,at(21,4.1),.7)
+put(fx,rec(388568,.2,.7,'highpass=f=900,lowpass=f=2600',-33,.01,.05),at(24,1.45)); put(fx,rec(388568,.9,.8,'highpass=f=900,lowpass=f=2600',-32,.01,.05),at(24,3.75)); put(fx,click(14.45),at(24,5.55)); put(fx,rec(393663,.35,1.9,'lowpass=f=6000',-24,.01,1),at(24,5.7))
+put(fx,click(2.45),at(25,3.55)); put(fx,click(2.45,-26),at(25,5.05))
+put(fx,rec(278176,11.35,1.5,HF+',aecho=0.8:0.7:120|260:0.3|0.2',-25,.02,.5),at(28,3.9),1,.3)
 # --- score
 mus=load(MU,2)[:N]; mus=np.pad(mus,((0,N-len(mus)),(0,0))); mus*=10**(-23/20)/rms(mus)
 # --- narration
-nar=np.zeros(N)
+nar=np.zeros(N); VG=(10**(-17/20)/np.median([rms(load(f"{W}/{l['i']:02d}.wav",1)) for l in TL]))**.5   # half levelling keeps the performance
 for l in TL:
-    w=load(f"{W}/{l['i']:02d}.wav",1,'highpass=f=85,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3000:t=q:w=1.2:g=2.5,acompressor=threshold=-22dB:ratio=3:attack=6:release=90')[:,0]; w*=10**(-17/20)/rms(w); j=int(l['t']*SR); w=w[:N-j]; nar[j:j+len(w)]+=w
+    w=load(f"{W}/{l['i']:02d}.wav",1,'highpass=f=85,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3000:t=q:w=1.2:g=2.5,acompressor=threshold=-22dB:ratio=2.2:attack=6:release=90')[:,0]; w*=(10**(-17/20)/rms(w))**.5*VG; j=int(l['t']*SR); w=w[:N-j]; nar[j:j+len(w)]+=w
 pres=smooth((smooth(np.abs(nar),.05)>.012).astype(float),.30); pres=np.clip(np.maximum(pres,np.roll(pres,-int(.12*SR)))*1.6,0,1)
 def bandsplit(x):   # speech band 500-4500 Hz vs the rest
     f=np.fft.rfft(x,axis=0); q=np.fft.rfftfreq(len(x),1/SR); m=1/(1+(500/np.maximum(q,1))**4)/(1+(q/4500)**4); b=np.fft.irfft(f*m[:,None],len(x),axis=0); return b,x-b
 db=lambda v:10**(v/20); G=lambda d:db(d*pres)[:,None]
 mb,mr=bandsplit(mus); bb,br=bandsplit(bed); fb,fr=bandsplit(fx)
-back=.63*(mb*G(-14)+mr*G(-8)+bb*G(-13)+br*G(-8)+fb*G(-12)+fr*G(-8))
+back=.5*(mb*G(-14)+mr*G(-8)+bb*G(-13)+br*G(-8)+fb*G(-12)+fr*G(-8))
 # safety net: hold the background at least 13 dB under the voice, moment by moment
 q=lambda x,s:np.sqrt(np.maximum(smooth((x**2 if x.ndim==1 else (x**2).mean(1)),s),1e-12))
 lim=np.minimum(1,q(nar,.5)*db(-13)/q(back,.25)); back*=smooth(np.where(pres>.6,lim,1.0),.15)[:,None]

@@ -3,7 +3,7 @@ import {buildWorld,buildTrain,V,glowSprite,LOCO_L,COACH_L,GAP} from './world.js'
 import {buildCab,buildGuardRoom} from './cab.js';
 import {loadPerson} from './person.js';
 import {mk,C,cl,ease,sm} from './overlay.js';
-import TL from './timeline.json';import CAP from './captions.json';
+import TL from './timeline.json';import CAP from './captions.json';import WARP from './warp.json';import SJ from './shots.json';
 const Q=new URLSearchParams(location.search),GW=+(Q.get('w')||720),GH=Math.round(GW*16/9);
 const out=document.createElement('canvas');out.width=1080;out.height=1920;document.body.append(out);const g=out.getContext('2d',{willReadFrequently:true});const O=mk(g);
 const bl=document.createElement('canvas');bl.width=135;bl.height=240;const bg=bl.getContext('2d');
@@ -128,20 +128,20 @@ window.ready=(async()=>{
   sh(28,(t)=>{setMode('ext',1);setZ(cruise(t));look(cz(9.5-t*.35,2.0+t*.35,15-t*.5),cz(-.6,3.1,-12),50);side.intensity=0});
   shots[28].o=(t)=>{if(t<1.75)O.title('மனுஷன் தூங்கலாம்...','',t,'#fff');else{O.title('சிஸ்டம் தூங்காது!','',t-1.75,C.am);if(t>3.6){O.pill('பிடிச்சிருந்தா ஷேர் பண்ணுங்க',540,470,52,C.gr,t-3.6)}}};
   const lerp=(a,b,k)=>a+(b-a)*k;
-  shots[0].a=0;
+  shots.forEach((s,i)=>s.a=SJ.shots[i]);
   window.SH=shots.map(s=>s.a);
   let lastI=-1;
-  window.render=(t)=>{let i=shots.length-1;while(i>0&&t<shots[i].a)i--;const s=shots[i],lt=t-s.a;
+  window.render=(t)=>{let i=shots.length-1;while(i>0&&t<shots[i].a)i--;const s=shots[i],lt=t-s.a,wt=WARP[Math.min(WARP.length-1,Math.round(t*25))];
     // reset per-shot state
     if(i!==lastI){tr.xray(false);lastI=i}
     side.intensity=0;sparks.visible=false;tag.visible=tow.visible=trail.visible=false;rings.forEach(r=>r.visible=false);marks.forEach(m=>m.visible=false);W.signal.visible=false;tr.clamp(0);cab.setLamp(0);cab.throttle.rotation.x=cab.brake.rotation.x=cab.alpBrake.rotation.x=0;cab.vcd.position.y=F+.835;cab.front.visible=true;gr.radio.visible=false;
-    s.fn(lt);place();W.stones.position.z=Math.floor(cam.position.z/20)*20;W.stones.visible=mode==='ext';W.long.forEach(o=>o.visible=mode==='ext'||cam.getWorldDirection(V()).z>0);R.render(S,cam);
+    s.fn(wt);place();W.stones.position.z=Math.floor(cam.position.z/20)*20;W.stones.visible=mode==='ext';W.long.forEach(o=>o.visible=mode==='ext'||cam.getWorldDirection(V()).z>0);R.render(S,cam);
     g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(R.domElement,0,0,1080,1920);
     bg.globalCompositeOperation='source-over';bg.filter='brightness(.75) contrast(2.4) blur(3px)';bg.drawImage(R.domElement,0,0,135,240);bg.filter='none';g.globalCompositeOperation='screen';g.globalAlpha=W.sky.material.uniforms.dawn.value>.5?.16:.4;g.drawImage(bl,0,0,1080,1920);g.globalAlpha=1;g.globalCompositeOperation='source-over';
     const q=g.createRadialGradient(540,900,700,540,960,1250);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=q;g.fillRect(0,0,1080,1920);const tp=g.createLinearGradient(0,0,0,520);tp.addColorStop(0,'rgba(0,0,0,.5)');tp.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=tp;g.fillRect(0,0,1080,520);
-    s.o&&s.o(lt);
+    s.o&&s.o(wt);
     // captions
-    const L=TL.findLast(l=>t>=l.t-.05);if(L&&t<L.t+L.d+.35){const c=CAP[L.i],n=c.map(x=>x.length+4),sum=n.reduce((a,b)=>a+b);let u=(t-L.t)/L.d*sum,j=0;while(j<c.length-1&&u>n[j]){u-=n[j];j++}O.caption(c[j],cl(u/n[j]*L.d*n[j]/sum/.22))}
+    const L=TL.findLast(l=>t>=l.t-.05);if(L&&t<L.t+L.d+.35){const c=CAP[L.i];let j=0;while(j<c.length-1&&t>=L.c[j+1]-.04)j++;O.caption(c[j],cl((t-L.c[j]+.05)/.22))}
     if(i>0&&lt<.1){g.fillStyle=`rgba(255,255,255,${.28*(1-lt/.1)})`;g.fillRect(0,0,1080,1920)}
     if(t>END-.5){g.fillStyle=`rgba(0,0,0,${cl((t-END+.5)/.5)})`;g.fillRect(0,0,1080,1920)}
   };
