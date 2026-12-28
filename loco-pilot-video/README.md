@@ -20,7 +20,7 @@
 - Characters: MakeHuman base data (npm `makehuman-data-v1`)
 - Textures: Poly Haven, CC0
 - Font: Mukta Malar (OFL)
-- Narration voice: Google Translate Tamil text-to-speech
+- Narration voice: recording supplied by the project owner, fitted with `voice.py` (`tts.py` is the earlier Google Translate draft)
 - Train, horn, brake, buzzer and night sounds: CC0 recordings from FSD50K / Freesound (clip ids are in `sound.py`)
 - Music: original score by `music.py`, played with the FluidR3 GM soundfont (MIT)
 
