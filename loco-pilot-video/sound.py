@@ -59,10 +59,10 @@ def bandsplit(x):   # speech band 500-4500 Hz vs the rest
     f=np.fft.rfft(x,axis=0); q=np.fft.rfftfreq(len(x),1/SR); m=1/(1+(500/np.maximum(q,1))**4)/(1+(q/4500)**4); b=np.fft.irfft(f*m[:,None],len(x),axis=0); return b,x-b
 db=lambda v:10**(v/20); G=lambda d:db(d*pres)[:,None]
 mb,mr=bandsplit(mus); bb,br=bandsplit(bed); fb,fr=bandsplit(fx)
-back=.5*(mb*G(-14)+mr*G(-8)+bb*G(-13)+br*G(-8)+fb*G(-12)+fr*G(-8))
-# safety net: hold the background at least 13 dB under the voice, moment by moment
+back=.5*(mb*G(-19)+mr*G(-11)+bb*G(-18)+br*G(-11)+fb*G(-16)+fr*G(-10))
+# safety net: hold the background at least 17 dB under the voice, moment by moment
 q=lambda x,s:np.sqrt(np.maximum(smooth((x**2 if x.ndim==1 else (x**2).mean(1)),s),1e-12))
-lim=np.minimum(1,q(nar,.5)*db(-13)/q(back,.25)); back*=smooth(np.where(pres>.6,lim,1.0),.15)[:,None]
+lim=np.minimum(1,q(nar,.5)*db(-17)/q(back,.25)); back*=smooth(np.where(pres>.6,lim,1.0),.15)[:,None]
 m=nar[:,None]+back; m*=np.minimum(1,(D-t)/.9)[:,None]; m=np.tanh(m*1.1)/1.1
 sp=pres>.9; ga=pres<.1; print('speech vs background, in speech: %.1f dB | background lift in gaps: %.1f dB'%(20*np.log10(rms(nar[sp])/rms(back[sp])),20*np.log10(rms(back[ga])/rms(back[sp]))))
 worst=sorted((round(20*np.log10(rms(nar[int(l['t']*SR):int((l['t']+l['d'])*SR)])/rms(back[int(l['t']*SR):int((l['t']+l['d'])*SR)])),1),l['i']) for l in TL); print('lowest margins',worst[:6])
