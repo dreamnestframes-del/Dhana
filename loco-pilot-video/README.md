@@ -1,0 +1,26 @@
+# லோக்கோ பைலட் தூங்கிட்டா என்ன நடக்கும்?
+
+9:16 (1080x1920) தமிழ் 3D விளக்க வீடியோ. முடிந்த வீடியோ: `loco-pilot-sleep-tamil.mp4`
+
+## Files
+| File | Purpose |
+|---|---|
+| `narration.json`, `captions.json` | spoken lines and on-screen subtitles |
+| `tts.py` | narration audio, writes `timeline.json` |
+| `char.py`, `cloth.py`, `person.js` | crew characters, uniforms, posing |
+| `world.js`, `cab.js` | track, train, scenery, cab, guard room |
+| `overlay.js`, `main.js` | on-screen information, the 29 shots |
+| `render.cjs`, `server.cjs`, `segs.py` | headless rendering, one segment per shot |
+| `sound.py` | train sound design, music bed, final mix |
+
+## Asset sources (downloaded at build time, not stored here)
+- Characters: MakeHuman base data (npm `makehuman-data-v1`)
+- Textures: Poly Haven, CC0
+- Font: Mukta Malar (OFL)
+- Narration voice: Google Translate Tamil text-to-speech
+- Sound effects and music: synthesised by `sound.py`
+
+## Accuracy notes
+- VCD timing varies by locomotive type; the video says "about 60 seconds" and gives no fixed figure for the warning stages.
+- The 1 km stopping distance is an approximation for about 110 km/h.
+- The train and cab are illustrative models, not replicas of a specific class.
