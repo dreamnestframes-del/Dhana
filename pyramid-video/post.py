@@ -94,7 +94,7 @@ for n in range(int(os.environ.get("START", 0)), N):
         i = int(x); w = x-i; p = np.array(M['labels'][i][j]); q = np.array(M['labels'][min(i+1, M['N']-1)][j]); p = p+(q-p)*w; put(fr, T, p[0]*OW-T[0].shape[1]/2+OFF[j][0], (1-p[1])*OH-T[0].shape[0]/2+OFF[j][1], fade(u, a, min(b, D*SP)))
     if cap and not title:
         al = fade(t, .7, min(7.2, D-.3)); e = 1-(1-min(1, max(0, (t-.7)/.7)))**3
-        if al > 0: h = cap[0].shape[0]; y = 938-h//2; fr[y+26:y+h-26, 96:102] = fr[y+26:y+h-26, 96:102]*(1-al)+np.array(gold[::-1])*al; put(fr, cap, 92-26*(1-e)+4, y, al)
+        if al > 0: h = cap[0].shape[0]; y = (118 if 'CAPTOP' in os.environ else 938)-h//2; fr[y+26:y+h-26, 96:102] = fr[y+26:y+h-26, 96:102]*(1-al)+np.array(gold[::-1])*al; put(fr, cap, 92-26*(1-e)+4, y, al)
     if title:
         for T, y, a in ((title[0], 700, 6.6), (title[1], 860, 7.3)): put(fr, T, (OW-T[0].shape[1])/2, y, fade(t, a/SP, D+.4, .9))
     fr = fr+grain[n % 6]
