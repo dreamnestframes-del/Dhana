@@ -299,13 +299,13 @@ def s10(D):
     W = mat('wood', base=(.3, .18, .09)); slabs('st', W, -.32, .32, -2, L, -h+.02, .035, .55, parent=piv)
     flat_world((0, 0, 0)); t1 = torch(11, piv, (0, 0, 0)); sp = light('SPOT', (0, 0, 0), 420, (1, .66, .36), .05, piv, (0, 1, 0), 1.0)
     end = light('AREA', (0, 62, 0), 14, (1, .5, .2), 1., piv)
-    v = 26/D; M4 = Matrix.Rotation(math.radians(-26.5), 4, 'X')
+    v = 17/D; M4 = Matrix.Rotation(math.radians(-26.5), 4, 'X')
     pos = lambda t: 1+v*t+1.2*ss(t/3)
     def an(t, f):
         y = pos(t); kf(t1, f, loc=(.12, y+1.5, .25)); sp.location = (.2, y+.1, .2); sp.keyframe_insert('location', frame=f)
     def cam(u):
         t = u*D; y = pos(t); return tuple(M4@Vector((.05*math.sin(t*1.9), y, .12+.03*abs(math.sin(t*2.6))))), tuple(M4@Vector((.10*math.sin(t*.8), y+4, -.05))), 20
-    return dict(exposure=0.1, cam=cam, anim=an, K=4, spp=10)
+    return dict(exposure=0.1, cam=cam, anim=an, K=12, spp=8)
 
 def rough_box(name, x0, x1, y0, y1, z0, z1, m, amp=.35, res=.14, seed=1, floor_amp=None):
     """rock-cut room (inward displaced)"""

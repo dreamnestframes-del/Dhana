@@ -23,23 +23,18 @@ def interp(x):
     h, wd = zA.shape; X, Y = np.meshgrid(np.arange(wd, dtype=np.float32), np.arange(h, dtype=np.float32)); R = lambda s, u, v: cv2.remap(s, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     def warp(I, Z, fx, fy, k, SX, SY):
         u, v = X, Y
-        for _ in range(5): a, b = R(fx, u, v), R(fy, u, v); u0, v0 = u, v; u, v = X+k*a*SX, Y+k*b*SY
+        for _ in range(24 if IN else 5): u0, v0 = u, v; g = .4 if IN else 1; u, v = u+g*(X+k*R(fx, u, v)*SX-u), v+g*(Y+k*R(fy, u, v)*SY-v)   # damped: strong zoom diverges otherwise
         e = np.hypot(u-u0, v-v0); ok = np.exp(-(e/1.5)**2)*((u > -1) & (u < wd) & (v > -1) & (v < h))
+        if IN: ok = ok*np.clip(np.minimum(np.minimum(u, wd-1-u), np.minimum(v, h-1-v))/70, 0, 1)
         return cv2.remap(I, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), R(Z, u, v), ok
     a, za, oa = warp(A, zA, vA[2], vA[3], w, *SG['A'][1:]); b, zb, ob = warp(B, zB, vB[0], vB[1], 1-w, *SG['B'][1:])
+    if sid in ('10', '17'):   # the lamp travels with the camera: keep its pool of light fixed on screen
+        bl = lambda q: cv2.resize(cv2.GaussianBlur(cv2.resize(q, (160, 90), interpolation=cv2.INTER_AREA), (0, 0), 7), (wd, h))+4
+        L = (1-w)*bl(A)+w*bl(B); a = a*np.clip(L/bl(a), .3, 3); b = b*np.clip(L/bl(b), .3, 3)
     r = np.log((za+1e-3)/(zb+1e-3)); near = 1/(1+np.exp(np.clip(r*30, -30, 30)))      # 1: A nearer
-    dis = np.clip((abs(r)-.12)/.2, 0, 1); wa = (1-w)*(1-dis)+near*dis; wa = wa*(oa+1e-3); wb = (w*(1-dis)+(1-near)*dis)*(ob+1e-3); wa = cv2.GaussianBlur(wa/(wa+wb), (0, 0), .7)[..., None]
+    dis = np.clip((abs(r)-(.5 if IN else .12))/.2, 0, 1); wa = (1-w)*(1-dis)+near*dis; wa = wa*(oa+1e-3); wb = (w*(1-dis)+(1-near)*dis)*(ob+1e-3); wa = cv2.GaussianBlur(wa/(wa+wb), (0, 0), .7)[..., None]
     return np.clip(a*wa+b*(1-wa), 0, 255)
-# vector sign convention, measured separately for the forward and backward pass on a middle pair
-SG = {}; i = M['N']//2; A, _, vA = key(i); B, _, vB = key(i+1); Rm = lambda s, u, v: cv2.remap(s, u, v, 1, borderMode=cv2.BORDER_REPLICATE); X, Y = np.meshgrid(np.arange(A.shape[1], dtype=np.float32), np.arange(A.shape[0], dtype=np.float32))
-for nm, I, J, fx, fy in (('A', A, B, vA[2], vA[3]), ('B', B, A, vB[0], vB[1])):
-    c = []
-    for sx in (1, -1):
-        for sy in (1, -1):
-            u, v = X, Y
-            for _ in range(5): u, v = X+sx*Rm(fx, u, v), Y+sy*Rm(fy, u, v)
-            c.append((float(np.abs(Rm(I, u, v)-J).mean()), sx, sy))
-    SG[nm] = min(c); print(sid, nm, SG[nm], 'unwarped', float(np.abs(A-B).mean()), flush=True)
+SG = {'A': (0, 1, -1), 'B': (0, -1, 1)}   # sign convention of Cycles' forward and backward vectors (measured)
 
 def text_rgba(t, size, fill, sh=True, wght=700):
     f = ImageFont.truetype(FONT, size, layout_engine=ImageFont.Layout.RAQM); f.set_variation_by_axes([100, wght]) if False else None

@@ -257,9 +257,8 @@ def person_meshes(pose):
     lean = {'pull': .55, 'push': .5, 'pour': .25, 'stand': .0, 'walk': .08}[pose]
     def up(x, y, z):  # rotate torso about hip (x forward)
         z -= .95; return (x*math.cos(lean)+z*math.sin(lean), y, .95-x*math.sin(lean)+z*math.cos(lean))
-    T = [(up(0, -.07, 1.0), up(0, .07, 1.0), .125, .125), (up(0, 0, 1.02), up(0, 0, 1.18), .125, .13), (up(.01, -.09, 1.32), up(.01, .09, 1.32), .125, .125),
-         (up(0, 0, 1.12), up(0, 0, 1.36), .13, .13), (up(0, -.17, 1.41), up(0, .17, 1.41), .062, .062), (up(0, 0, 1.42), up(.02, 0, 1.56), .055, .052),
-         (up(.02, 0, 1.61), up(.035, 0, 1.68), .082, .095), (up(.07, 0, 1.6), up(.095, 0, 1.575), .05, .035), (up(.11, 0, 1.64), up(.118, 0, 1.615), .016, .02)]
+    T = [(up(0, -.07, 1.0), up(0, .07, 1.0), .125, .125), (up(0, 0, 1.02), up(0, 0, 1.18), .125, .13), (up(-.005, -.09, 1.32), up(-.005, .09, 1.32), .115, .115),
+         (up(0, 0, 1.12), up(0, 0, 1.36), .13, .13), (up(0, -.17, 1.41), up(0, .17, 1.41), .062, .062), (up(0, 0, 1.42), up(.02, 0, 1.56), .055, .052)]
     hands = {'pull': [(.62, .06, 1.12), (.45, -.05, 1.1)], 'push': [(.62, .2, 1.3), (.62, -.2, 1.3)], 'pour': [(.5, .1, 1.05), (.5, -.1, 1.1)],
              'stand': [(.05, .27, .82), (.38, -.2, 1.35)], 'walk': [(.12, .25, .85), (-.1, -.25, .85)]}[pose]
     for sg, hd in zip((1, -1), hands):
@@ -267,18 +266,34 @@ def person_meshes(pose):
         T += [(sh, el, .056, .042), (el, hd, .042, .03), (hd, hd+(hd-el)*.22, .036, .026)]
     leg = [((0, 0, .0), (.015, 0, -.45), .085, .055), ((.015, 0, -.45), (-.01, 0, -.88), .058, .036), ((-.02, 0, -.91), (.15, 0, -.925), .036, .026)]
     kv, kf = [], []; n = 28
-    for i, (z, rx, ry) in enumerate([(1.09, .135, .185), (.98, .15, .2), (.8, .19, .225), (.6, .24, .25), (.59, .22, .23)]):
+    for i, (z, rx, ry) in enumerate([(1.09, .142, .185), (.98, .165, .205), (.8, .19, .225), (.6, .24, .25), (.59, .22, .23)]):
         for j in range(n):
-            t = 2*np.pi*j/n; w = 1+.035*np.sin(9*t)*(i > 1); kv.append((rx*w*np.cos(t), ry*w*np.sin(t), z))
+            t = 2*np.pi*j/n; w = 1+.035*np.sin(9*t)*(i > 1); kv.append(([.13, .05, 0, 0, 0][i]*math.sin(lean)+(rx+[.03, .045, .02, 0, 0][i]*math.sin(lean))*w*np.cos(t), ry*w*np.sin(t), z))
     for i in range(4):
         for j in range(n): kf.append([i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j])
+    kf.append(list(range(n))[::-1])
     ko = mesh('kilt', kv, kf, cloth, smooth=True); km = ko.data; bpy.data.objects.remove(ko)
-    hm = blob('hair', [(up(-.005, 0, 1.655), up(.02, 0, 1.70), .1, .1), (up(-.05, -.02, 1.57), up(-.03, 0, 1.67), .06, .09)], hair)
-    _P[pose] = (blob('torso', T, skin), blob('leg', leg, skin), km, hm); return _P[pose]
+    hm = blob('hair', [(up(-.005, 0, 1.655), up(.008, 0, 1.70), .1, .099), (up(-.05, -.02, 1.57), up(-.03, 0, 1.67), .06, .09)], hair)
+    H = [(up(.015, 0, 1.63), up(.025, 0, 1.69), .083, .092), (up(.06, 0, 1.59), up(.085, 0, 1.565), .05, .03), (up(.055, -.03, 1.61), up(.055, .03, 1.61), .042, .042),   # skull, jaw, cheeks
+         (up(.112, 0, 1.655), up(.128, 0, 1.618), .009, .015), (up(.115, -.012, 1.613), up(.115, .012, 1.613), .009, .009), (up(.098, -.035, 1.672), up(.098, .035, 1.672), .015, .015),   # nose, nostrils, brow
+         (up(.104, -.014, 1.586), up(.104, .014, 1.586), .009, .009), (up(.102, -.012, 1.575), up(.102, .012, 1.575), .009, .009), (up(.012, 0, 1.5), up(.03, 0, 1.6), .046, .046)]
+    for sg in (1, -1): H.append((up(.012, sg*.09, 1.665), up(.02, sg*.09, 1.615), .017, .011))
+    lip = _P.setdefault('lip', mat('lip', base=(.15, .055, .04), rough=.5, var=0)); eye = _P.setdefault('eye', mat('eye', base=(.55, .52, .47), rough=.25, var=0)); iris = _P.setdefault('iris', mat('iris', base=(.012, .007, .005), rough=.2, var=0))
+    def raw(nm, ps, m):
+        V, F = [], []
+        for p in ps: v, f = _loft(*p, n=10, k=5); F += [[i+len(V) for i in q] for q in f]; V += v
+        o = mesh(nm, V, F, m, smooth=True); d = o.data; bpy.data.objects.remove(o); return d
+    face = [blob('head', H, skin, .007),
+            raw('eye', [(up(.0915, sg*.027, 1.652), up(.0895, sg*.041, 1.651), .0106, .0086) for sg in (1, -1)], eye),
+            raw('iris', [(up(.0945, sg*.034, 1.652), up(.0952, sg*.034, 1.652), .0062, .0062) for sg in (1, -1)], iris),
+            raw('lid', [(up(.0925, sg*.024, 1.6605), up(.0895, sg*.045, 1.6595), .0062, .005) for sg in (1, -1)]+[(up(.092, sg*.024, 1.6435), up(.089, sg*.045, 1.6435), .005, .004) for sg in (1, -1)], skin),
+            raw('brow', [(up(.1115-3.5*q*q, sg*(.014+q), 1.6755+.004*math.sin(q*90)), up(.1115-3.5*(q+.011)**2, sg*(.025+q), 1.6755+.004*math.sin((q+.011)*90)), .0040, .0036) for sg in (1, -1) for q in (0, .009, .018, .027)], hair),
+            raw('lip', [(up(.107, -.012, 1.5845), up(.107, .012, 1.5845), .0062, .0062), (up(.1055, -.010, 1.577), up(.1055, .010, 1.577), .0066, .0066)], lip)]
+    _P[pose] = (blob('torso', T, skin), blob('leg', leg, skin), km, hm, face); return _P[pose]
 
 def person(pose='walk', loc=(0, 0, 0), yaw=0., parent=None, scale=1.):
-    tm, lm, km, hm = person_meshes(pose); root = link(bpy.data.objects.new('P', None), parent); root.location = loc; root.rotation_euler[2] = yaw; root.scale = (scale,)*3
-    for me in (tm, km, hm): link(bpy.data.objects.new('p', me), root)
+    tm, lm, km, hm, face = person_meshes(pose); root = link(bpy.data.objects.new('P', None), parent); root.location = loc; root.rotation_euler[2] = yaw; root.scale = (scale,)*3
+    for me in (tm, km, hm, *face): link(bpy.data.objects.new('p', me), root)
     legs = []
     for sg in (1, -1):
         l = link(bpy.data.objects.new('l', lm), root); l.location = (0, sg*.1, .95); legs.append(l)
