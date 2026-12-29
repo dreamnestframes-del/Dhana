@@ -145,5 +145,14 @@ window.ready=(async()=>{
     if(i>0&&lt<.1){g.fillStyle=`rgba(255,255,255,${.28*(1-lt/.1)})`;g.fillRect(0,0,1080,1920)}
     if(t>END-.5){g.fillStyle=`rgba(0,0,0,${cl((t-END+.5)/.5)})`;g.fillRect(0,0,1080,1920)}
   };
+  // ================= thumbnail layers (thumb.cjs): 'bg' = train head-on, 'lp0'/'lp1' = pilot alone on black/white for a difference matte
+  const tl=[[0xff3a1c,0],[0x6fb4ff,0],[0xfff0dc,0]].map(([c])=>{const l=new THREE.PointLight(c,0,12,1.6);S.add(l);return l});
+  window.thumb=(k,o={})=>{side.intensity=0;tl.forEach(l=>l.intensity=0);S.background=null;
+    if(k==='bg'){window.render(1);setMode('ext');setZ(o.z||1000);sparks.visible=false;W.signal.visible=false;look(cz(...(o.p||[2.6,1.0,9.5])),cz(...(o.t||[.5,2.9,0])),o.f||50);side.position.copy(cz(4,4,7));side.intensity=o.si??30;moon.intensity=2.4;place();W.stones.position.z=Math.floor(cam.position.z/20)*20}
+    else{window.render(9);setMode('cab');setZ(1000);lpSleep(0,1);LP.head(...(o.h||[.2,.05,.34]));LP.rot('jaw',o.j??.2);LP.lids(1);look(cz(...(o.p||[.60,F+1.02,-.55])),cz(...(o.t||[.72,F+1.16,-1.5])),o.f||42);
+      const vis=[];S.traverse(q=>{if(q.isMesh||q.isSprite||q.isPoints||q.isLine||q.isLineSegments){let a=q,inLP=false;while(a){if(a===LP.root)inLP=true;a=a.parent}if(!inLP){vis.push([q,q.visible,q.layers.mask]);q.layers.set(5)}}});
+      cab.top.intensity=o.top??2;cab.fill.intensity=.3;moon.intensity=0;const L=o.l||[[1.6,1.3,-.9,9],[-.1,1.7,-2.1,9],[.7,1.5,-.4,2.2]];tl.forEach((l,i)=>{l.position.copy(cz(L[i][0],F+L[i][1],L[i][2]));l.intensity=L[i][3]});S.environmentIntensity=o.env??.35;
+      S.background=new THREE.Color(k==='lp1'?0xffffff:0);R.toneMappingExposure=1.25;R.render(S,cam);const u=R.domElement.toDataURL('image/png');vis.forEach(([q,v,m])=>q.layers.mask=m);S.background=null;return u}
+    R.render(S,cam);return R.domElement.toDataURL('image/png')};
   window.jpg=(t,q=.93)=>{window.render(t);return out.toDataURL('image/jpeg',q)};
 })();

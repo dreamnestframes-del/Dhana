@@ -13,6 +13,7 @@
 | `render.cjs`, `server.cjs`, `segs.py` | headless rendering, one segment per shot |
 | `voice.py` | fits the video to a supplied voice recording (line, caption and action timing; writes `warp.json`) |
 | `choreo.json` | the timing the scenes were staged with |
+| `thumb.cjs`, `thumb_compose.cjs`, `thumb.json` | thumbnail: 3D layers, then text and logo (`thumbnail.jpg`) |
 | `music.py` | original score, locked to the shot times |
 | `sound.py` | field recordings, score and narration, with speech-keyed ducking |
 
