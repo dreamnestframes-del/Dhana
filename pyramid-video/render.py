@@ -5,7 +5,7 @@ import scenes; from lib import *
 from bpy_extras.object_utils import world_to_camera_view as w2c
 a = sys.argv[1:]; sid, D, out = a[0], float(a[1]), a[2]; still = [float(x) for x in a[a.index('--still')+1].split(',')] if '--still' in a else None
 W = int(a[a.index('--w')+1]) if '--w' in a else 1280
-sc = reset(); s = getattr(scenes, 's'+sid)(D); K = s.get('K', 3); N = int(math.ceil(D*K))+1; cam = sc.camera; cam.rotation_mode = 'QUATERNION'; pq = None; lab = []
+sc = reset(); s = getattr(scenes, 's'+sid)(D); DN = int(os.environ.get('DENSE', 0)); K = 24 if DN else s.get('K', 3); N = int(math.ceil(D*K))+1; cam = sc.camera; cam.rotation_mode = 'QUATERNION'; pq = None; lab = []
 sc.frame_start = 0; sc.frame_end = N
 for f in range(-1, N+2):
     t = f/K; l, tg, le = s['cam'](t/D); cam.location = l; aim(cam, tg)
@@ -33,7 +33,7 @@ for f in range(N):
     sc.frame_set(f); pts = [[*w2c(sc, cam, Vector(q[1]))] for q in s.get('labels', [])]; meta['labels'].append(pts)
 meta['text'] = [(q[0], q[2], q[3]) for q in s.get('labels', [])]; json.dump(meta, open(f'{out}/meta.json', 'w'))
 t = time.time(); n = 0
-for f in range(N):
+for f in range(min(N, DN) if DN else N):   # DENSE=n: only the first n frames, at the full 24 fps
     p = f'{out}/{f:04d}'
     if os.path.exists(p+'.exr') and os.path.exists(p+'.png'): continue
     sc.frame_set(f); setfmt('exr'); r.filepath = p+'.exr'; bpy.ops.render.render(write_still=True)

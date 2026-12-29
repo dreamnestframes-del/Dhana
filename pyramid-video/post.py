@@ -5,12 +5,12 @@ cv2.setNumThreads(1)
 sid, rd, out = sys.argv[1:4]; H = os.path.dirname(os.path.abspath(__file__)); FONT = os.environ['TAFONT']; FPS = 24; OW, OH = 1920, 1080
 S = [x for x in json.load(open(H+'/script.json')) if x['id'][:2] == sid][0]; D = json.load(open(H+'/durations.json'))[S['id']]; TAIL = 0 if sid == '20' else .5
 M = json.load(open(f'{rd}/{sid}/meta.json')); K = M['K']; rng = np.random.default_rng(int(sid)); IN = sid in ('10', '11', '12', '13', '14', '16', '17', '19'); limit = int(os.environ.get('LIMIT', 0))
-_c = {}
-def key(i):
-    i = min(i, M['N']-1)
+_c = {}; HD = sid+'h'   # NNh/: opening frames rendered at 24 fps (render_all.sh), used as they are
+def key(i, sub=sid):
+    i = min(i, M['N']-1) if sub == sid else i+10**6
     if i in _c: return _c[i]
-    for k in [k for k in _c if k < i-1]: del _c[k]
-    im = cv2.imread(f'{rd}/{sid}/{i:04d}.png').astype(np.float32); ch = OpenEXR.File(f'{rd}/{sid}/{i:04d}.exr', separate_channels=True); ch = {k: c for q in ch.parts for k, c in q.channels.items()}
+    for k in [k for k in _c if k < i-1 or k >= 10**6]: del _c[k]
+    fn = f'{rd}/{sub}/{i % 10**6:04d}'; im = cv2.imread(fn+'.png').astype(np.float32); ch = OpenEXR.File(fn+'.exr', separate_channels=True); ch = {k: c for q in ch.parts for k, c in q.channels.items()}
     g = lambda e: next(ch[k].pixels for k in ch if k.endswith(e)).astype(np.float32); z = g('Depth.Z')
     v = [np.nan_to_num(g('Vector.'+c)) for c in 'XYZW']
     if M['haze']:
@@ -48,9 +48,16 @@ def interp(x):
     if sid in ('10', '17'):   # the lamp travels with the camera: keep its pool of light fixed on screen
         bl = lambda q: cv2.resize(cv2.GaussianBlur(cv2.resize(q, (160, 90), interpolation=cv2.INTER_AREA), (0, 0), 7), (wd, h))+4
         L = (1-w)*bl(A)+w*bl(B); a = a*np.clip(L/bl(a), .3, 3); b = b*np.clip(L/bl(b), .3, 3)
+    if not IN:   # guessed (uncovered) pixels must not win by looking nearer: that repeats people beside themselves
+        ga, gb = cv2.dilate((oa < .3).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, cv2.dilate((ob < .3).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; ga &= oa < ob; gb &= ob < oa
+        both = (oa < .3) & (ob < .3); za, zb = np.where(both, zb, np.where(ga, zb, za)), np.where(both, za, np.where(gb, za, zb))
     r = np.log((za+1e-3)/(zb+1e-3)); near = 1/(1+np.exp(np.clip(r*30, -30, 30)))      # 1: A nearer
     dis = np.clip((abs(r)-(.5 if IN else .12))/.2, 0, 1); wa = (1-w)*(1-dis)+near*dis; wa = wa*(oa+1e-4); wb = (w*(1-dis)+(1-near)*dis)*(ob+1e-4); wa = cv2.GaussianBlur(wa/(wa+wb), (0, 0), .7)[..., None]
     o = np.clip(a*wa+b*(1-wa), 0, 255); lost = cv2.dilate(((oa < .3) & (ob < .3)).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32)   # seen in neither frame: smooth over specks
+    if sid == '06':   # stray dots around moving people: replace outliers near uncertain areas by the local median
+        band = cv2.dilate(((oa < .3) | (ob < .3)).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        for ks in (7, 5):
+            q = o.astype(np.uint8); md = np.dstack([cv2.medianBlur(q[..., c], ks) for c in range(3)]).astype(np.float32); e = np.abs(o-md).max(2); g = (cv2.GaussianBlur((band & (e > np.maximum(7, .12*md.max(2)))).astype(np.float32), (0, 0), .7)*1.6).clip(0, 1)[..., None]; o = o*(1-g)+md*g
     lost = cv2.GaussianBlur(lost, (0, 0), .8)[..., None]; return o*(1-lost)+cv2.medianBlur(o.astype(np.uint8), 5).astype(np.float32)*lost
 SG = {'A': (0, 1, -1), 'B': (0, -1, 1)}   # sign convention of Cycles' forward and backward vectors (measured)
 
@@ -74,7 +81,7 @@ nd = 130 if IN else 0; dp = np.c_[rng.uniform(0, OW, nd), rng.uniform(0, OH, nd)
 N = round((D+TAIL)*FPS); N = min(N, limit) if limit else N
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
 for n in range(int(os.environ.get("START", 0)), N):
-    t = n/FPS; x = min(t*K, M['N']-1.001); fr = interp(x); fr = cv2.resize(fr, (OW, OH), interpolation=cv2.INTER_LANCZOS4); fr = fr+.55*(fr-cv2.GaussianBlur(fr, (0, 0), 1.6))
+    t = n/FPS; x = min(t*K, M['N']-1.001); fr = key(n, HD)[0] if os.path.exists(f'{rd}/{HD}/{n:04d}.png') else interp(x); fr = cv2.resize(fr, (OW, OH), interpolation=cv2.INTER_LANCZOS4); fr = fr+.55*(fr-cv2.GaussianBlur(fr, (0, 0), 1.6))
     if IN: fr *= 1+.03*math.sin(t*9.1)*math.sin(t*5.3+1)+.02*math.sin(t*17.7)
     fr = np.clip(fr, 0, 255); br = cv2.GaussianBlur(cv2.resize(np.maximum(fr-175, 0), (480, 270), interpolation=cv2.INTER_AREA), (0, 0), 9); fr += .55*cv2.resize(br, (OW, OH))
     f = np.clip(fr/255, 0, 1); f = f+(f*f*(3-2*f)-f)*(.22 if IN else .5); g = f.mean(2, keepdims=True); f = g+(f-g)*(.94 if IN else 1.16); fr = f*vig*255
