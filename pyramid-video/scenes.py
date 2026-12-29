@@ -377,7 +377,7 @@ def s13(D):
 def s14(D):
     king(); dust_floor(); torch(95, None, (-1.6, 1.8, 2.3)); torch(55, None, (-4.7, -2.0, .8)); a = torch(30, None, (-3.3, 0, 1.9)); light('AREA', (0, 0, 5.6), 25, (.6, .7, 1), 3)
     def cam(u): th = -1.15+2.3*ss(u*.94+.03); r = 3.0-.7*u; return (-3.3+r*math.cos(th), r*math.sin(th)*.72, 1.35+1.1*u), (-3.3, 0, .72), 25
-    return dict(exposure=0.55, cam=cam, K=2, spp=10, labels=[('98 செ.மீ', (-3.3, -1.16, 1.13), 2., 6.5)])
+    return dict(exposure=0.55, cam=cam, K=4, spp=9, labels=[('98 செ.மீ', (-3.3, -1.16, 1.13), 2., 6.5)])
 
 def s16(D):
     king(); dust_floor(); torch(26, None, (-4.75, 1.9, 1.6)); a = torch(26, None, (-3.0, .5, 1.9)); light('AREA', (0, 0, 5.6), 34, (.35, .5, 1), 3)
@@ -413,7 +413,7 @@ def s15(D):
     def arrow():
         V, F = [], []
         for p in ((((0, 0, -.55), (0, 0, .5), .1, .1)), ((0, 0, .5), (0, 0, .95), .34, .02)): v, f = _loft(*p); F += [[i+len(V) for i in q] for q in f]; V += v
-        return mesh('ar', V, F, am, smooth=True)
+        o = mesh('ar', V, F, am, smooth=True); o.visible_diffuse = o.visible_glossy = o.visible_shadow = False; return o
     lanes = [(-2.4, .7), (-1.0, .3), (1.0, .3), (2.4, .7), (-3.8, .1), (3.8, .1)]
     for y0, ph in lanes:
         for j in range(3): arr.append((arrow(), y0, (ph+j/3) % 1))
@@ -424,8 +424,8 @@ def s15(D):
             s -= l[i]
     def an(t, f):
         for o, y0, ph in arr:
-            q = (t*.13+ph) % 1; p = pos(y0, q); d = pos(y0, min(1, q+.03))-pos(y0, max(0, q-.03)); k = max(.001, min(1, q*10, (1-q)*10)); kf(o, f, loc=(.55, p[0], p[1]), rot=(-math.atan2(d[0], d[1]), 0, 0), scale=(k,)*3)
-    return dict(cam=path(((11, -5, 4), (-2, 0, 3.4), 24), ((17, -5, 11), (-2, 0, 10), 24), ((24, -4, 17), (-2, 0, 15), 26), ((25, 5, 18), (-2, 0, 15), 26)), anim=an, K=4, spp=10)
+            q = (t*.10+ph) % 1; p = pos(y0, q); d = pos(y0, min(1, q+.03))-pos(y0, max(0, q-.03)); k = max(.001, min(1, q*10, (1-q)*10)); kf(o, f, loc=(.55, p[0], p[1]), rot=(-math.atan2(d[0], d[1]), 0, 0), scale=(k,)*3)
+    return dict(cam=path(((11, -5, 4), (-2, 0, 3.4), 24), ((17, -5, 11), (-2, 0, 10), 24), ((24, -4, 17), (-2, 0, 15), 26), ((25, 5, 18), (-2, 0, 15), 26)), anim=an, K=6, spp=9)
 
 def s17(D):
     M = limestone_in(base=(.58, .47, .34), scale=5., dist=.004); w = .105; L = 5.
@@ -440,14 +440,14 @@ def s17(D):
     boxes('tr', [(sg*.062, 0, -.065) for sg in (-1, 1)], (.026, .28, .055), bk, bevel=.012, parent=bot); boxes('tu', [(sg*.062, 0, .085) for sg in (-1, 1)], (.02, .2, .025), bk, bevel=.008, parent=bot); boxes('arm', [(sg*.05, y, .02) for sg in (-1, 1) for y in (-.05, .05)], (.008, .012, .12), al, parent=bot)
     boxes('led', [(-.025, -.131, -.04), (.025, -.131, -.04)], (.008, .004, .006), red, parent=bot); rope([(0, -.13, -.045), (.01, -.5, -.1), (-.01, -3, -.1)], .005, bk, bot)
     light('SPOT', (0, .16, .03), 9, (.92, .96, 1), .008, bot, (0, 1.2, -.01), 1.9); light('POINT', (0, -.45, .07), .28, (1, .75, .5), .02, bot); flat_world((0, 0, 0))
-    Y = lambda t: .9+3.05*ss(t/(D*.72))
+    Y = lambda t: 1.9+2.05*ss(t/(D*.72))
     CUT = round(D*.52*4)/4; sp = [o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'SPOT'][0]
     def an(t, f): kf(bot, f, loc=(.0015*math.sin(t*3), Y(t), 0)); sp.data.energy = 9 if t < CUT else 3.4; sp.data.keyframe_insert('energy', frame=f)
     def cam(u):
         t = u*D
-        if t < CUT: return (.045, Y(t)-.62, .075), (0, Y(t)+.4, -.02), 19
+        if t < CUT: return (.028, Y(t)-.62, .075), (0, Y(t)+.4, -.02), 19
         y = Y(t)+.24+.12*ss((t-CUT)/(D-CUT)); return (.012*math.sin(t*.9), y, .012), (.004*math.sin(t*1.3), y+1, 0), 21
-    return dict(cam=cam, anim=an, K=4, spp=10, cuts=[CUT])
+    return dict(cam=cam, anim=an, K=12, spp=7, cuts=[CUT])
 
 def s19(D):
     M = limestone_in(base=(.55, .43, .30), bump=1., dist=.04); L = 9.; w = 1.05; h = 1.35

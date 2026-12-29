@@ -22,8 +22,13 @@ def interp(x):
     if w < 1e-3 or any(i < c*K <= i+1+1e-6 for c in M.get('cuts', [])): return A
     h, wd = zA.shape; X, Y = np.meshgrid(np.arange(wd, dtype=np.float32), np.arange(h, dtype=np.float32)); R = lambda s, u, v: cv2.remap(s, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     def warp(I, Z, fx, fy, k, SX, SY):
-        u, v = X, Y
-        for _ in range(24 if IN else 5): u0, v0 = u, v; g = .4 if IN else 1; u, v = u+g*(X+k*R(fx, u, v)*SX-u), v+g*(Y+k*R(fy, u, v)*SY-v)   # damped: strong zoom diverges otherwise
+        # start from a forward splat (nearest surface wins), so small fast objects are found too
+        tx = X-k*fx*SX; ty = Y-k*fy*SY; o = np.flatnonzero((tx > -.5) & (tx < wd-.5) & (ty > -.5) & (ty < h-.5)); o = o[np.argsort(-Z.ravel()[o], kind='stable')]
+        q = np.rint(ty.ravel()[o]).astype(np.int64)*wd+np.rint(tx.ravel()[o]).astype(np.int64); src = np.full(h*wd, -1, np.int64); src[q] = o; src = src.reshape(h, wd)
+        du = np.where(src >= 0, (src % wd)-X, 0).astype(np.float32); dv = np.where(src >= 0, (src//wd)-Y, 0).astype(np.float32); zs = np.where(src >= 0, Z.ravel()[src], 1e9).astype(np.float32); K3 = np.ones((3, 3), np.uint8); bad = (src < 0) | (zs > cv2.dilate(cv2.erode(zs, K3), K3)*1.02); hole = bad.astype(np.float32); du[bad] = 0; dv[bad] = 0   # holes and far pixels peeking through
+        wt = cv2.boxFilter(1-hole, -1, (3, 3)); fu, fv = (cv2.boxFilter(d, -1, (3, 3))/np.maximum(wt, 1e-6) for d in (du, dv))
+        u = X+np.where(~bad, du, np.where(wt > .2, fu, 0)); v = Y+np.where(~bad, dv, np.where(wt > .2, fv, 0)); u, v = u.astype(np.float32), v.astype(np.float32)
+        for _ in range(16 if IN else 5): u0, v0 = u, v; g = .4 if IN else 1; u, v = u+g*(X+k*R(fx, u, v)*SX-u), v+g*(Y+k*R(fy, u, v)*SY-v)   # damped: strong zoom diverges otherwise
         e = np.hypot(u-u0, v-v0); ok = np.exp(-(e/1.5)**2)*((u > -1) & (u < wd) & (v > -1) & (v < h))
         if IN: ok = ok*np.clip(np.minimum(np.minimum(u, wd-1-u), np.minimum(v, h-1-v))/70, 0, 1)
         return cv2.remap(I, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), R(Z, u, v), ok
