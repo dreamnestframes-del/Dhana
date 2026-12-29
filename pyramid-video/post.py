@@ -52,6 +52,8 @@ def put(fr, T, x, y, al):
     if x1 <= x0 or y1 <= y0 or al <= 0: return
     q = (slice(y0-y, y1-y), slice(x0-x, x1-x)); a, s = a[q][..., None]*al, s[q][..., None]*al; r = fr[y0:y1, x0:x1]; r[:] = r*(1-s)+c*a
 gold = (255, 214, 130); cap = text_rgba(S['cap'], 50, (255, 246, 226)) if S['cap'] else None; labs = [(text_rgba(t, 92 if len(t) < 5 else 40, gold), a, b) for t, a, b in M['text']]
+OFF = {'08': [(420, -50), (330, -20)], '09': [(-300, 30), (-300, 14), (-210, 34)]}.get(sid, [(0, 0)]*9)   # label nudges, px
+if sid == '09': labs = [(T, a, 13.) for T, a, b in labs]
 title = [text_rgba('பிரமிடின் உள்ளே', 118, gold), text_rgba('4500 வருட ரகசியம்', 50, (255, 246, 226))] if sid == '01' else None
 fade = lambda t, a, b, d=.5: max(0, min(1, (t-a)/d, (b-t)/d))
 yy, xx = np.mgrid[0:OH, 0:OW].astype(np.float32); vig = 1-.36*np.clip(((xx/OW-.5)**2*1.1+(yy/OH-.5)**2*1.3)*2.2, 0, 1)[..., None]
@@ -68,7 +70,7 @@ for n in range(N):
         if r < a < OW-r and r < b < OH-r:
             q = np.mgrid[-r:r+1, -r:r+1]; fr[b-r:b+r+1, a-r:a+r+1] += (np.exp(-(q**2).sum(0)/(d[2]**2))*d[4]*(.6+.4*math.sin(t*1.3+d[3]))*75)[..., None]*np.array([.55, .8, 1.])
     for (T, a, b), j in zip(labs, range(99)):
-        i = int(x); w = x-i; p = np.array(M['labels'][i][j]); q = np.array(M['labels'][min(i+1, M['N']-1)][j]); p = p+(q-p)*w; put(fr, T, p[0]*OW-T[0].shape[1]/2, (1-p[1])*OH-T[0].shape[0]/2, fade(t, a, min(b, D)))
+        i = int(x); w = x-i; p = np.array(M['labels'][i][j]); q = np.array(M['labels'][min(i+1, M['N']-1)][j]); p = p+(q-p)*w; put(fr, T, p[0]*OW-T[0].shape[1]/2+OFF[j][0], (1-p[1])*OH-T[0].shape[0]/2+OFF[j][1], fade(t, a, min(b, D)))
     if cap and not title:
         al = fade(t, .7, min(7.2, D-.3)); e = 1-(1-min(1, max(0, (t-.7)/.7)))**3
         if al > 0: h = cap[0].shape[0]; y = 938-h//2; fr[y+26:y+h-26, 96:102] = fr[y+26:y+h-26, 96:102]*(1-al)+np.array(gold[::-1])*al; put(fr, cap, 92-26*(1-e)+4, y, al)
