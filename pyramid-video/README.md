@@ -10,3 +10,7 @@
 | `music.py` | Synthesised score, ambience and transitions |
 
 The cutaway follows published proportions; passages are drawn thicker than scale so they are visible.
+
+## Version with a recorded narration (4:09)
+`voice_cut.py` removes spoken style tags and long pauses from one continuous recording and writes the voice track, `durations_v2.json` and `subtitles_v2.ta.srt`.
+Then, with `DUR=durations_v2.json` set: `MILD=1 music.py` (quiet mystery bed), `mix_live.py`, and `finish.sh`, which plays each shot faster or trims it to match.

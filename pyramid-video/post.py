@@ -3,13 +3,14 @@ import sys, os, json, math, subprocess, numpy as np, cv2, OpenEXR
 from PIL import Image, ImageDraw, ImageFont
 cv2.setNumThreads(1)
 sid, rd, out = sys.argv[1:4]; H = os.path.dirname(os.path.abspath(__file__)); FONT = os.environ['TAFONT']; FPS = 24; OW, OH = 1920, 1080
-S = [x for x in json.load(open(H+'/script.json')) if x['id'][:2] == sid][0]; D = json.load(open(H+'/durations.json'))[S['id']]; TAIL = 0 if sid == '20' else .5
+S = [x for x in json.load(open(H+'/script.json')) if x['id'][:2] == sid][0]; D = json.load(open(os.environ.get('DUR', H+'/durations.json')))[S['id']]; TAIL = 0 if sid == '20' else .5
 M = json.load(open(f'{rd}/{sid}/meta.json')); K = M['K']; rng = np.random.default_rng(int(sid)); IN = sid in ('10', '11', '12', '13', '14', '16', '17', '19'); limit = int(os.environ.get('LIMIT', 0))
+SP = min((M['D']-.7+TAIL)/(D+TAIL), {'06': 1.15, '08': 9, '15': 9, '17': 9}.get(sid, 1.25))   # playback speed when the narration is shorter than the shot was rendered for (the rest is trimmed)
 _c = {}; HD = sid+'h'   # NNh/: opening frames rendered at 24 fps (render_all.sh), used as they are
 def key(i, sub=sid):
-    i = min(i, M['N']-1) if sub == sid else i+10**6
+    i = (min(i, M['N']-1)+10**6) if sub == sid else i
     if i in _c: return _c[i]
-    for k in [k for k in _c if k < i-1 or k >= 10**6]: del _c[k]
+    for k in [k for k in _c if k < i-1]: del _c[k]
     fn = f'{rd}/{sub}/{i % 10**6:04d}'; im = cv2.imread(fn+'.png').astype(np.float32); ch = OpenEXR.File(fn+'.exr', separate_channels=True); ch = {k: c for q in ch.parts for k, c in q.channels.items()}
     g = lambda e: next(ch[k].pixels for k in ch if k.endswith(e)).astype(np.float32); z = g('Depth.Z')
     v = [np.nan_to_num(g('Vector.'+c)) for c in 'XYZW']
@@ -21,8 +22,8 @@ def key(i, sub=sid):
     for a in range(3):
         for b in range(3): n = zp[a:a+z.shape[0], b:b+z.shape[1]]; m = n < zb*.985; zb[m] = n[m]; ib[m] = id_[a:a+z.shape[0], b:b+z.shape[1]][m]
     _c[i] = (im, zb, [c.ravel()[ib] for c in v]); return _c[i]
-def interp(x):
-    i = min(int(x), M['N']-2); w = x-i; A, zA, vA = key(i); B, zB, vB = key(i+1)
+def interp(x, sub=sid):
+    i = min(int(x), M['N']-2) if sub == sid else int(x); w = x-i; A, zA, vA = key(i, sub); B, zB, vB = key(i+1, sub)
     if w < 1e-3 or any(i < c*K <= i+1+1e-6 for c in M.get('cuts', [])): return A
     h, wd = zA.shape; X, Y = np.meshgrid(np.arange(wd, dtype=np.float32), np.arange(h, dtype=np.float32)); R = lambda s, u, v: cv2.remap(s, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     def warp(I, Z, fx, fy, k, SX, SY):
@@ -81,7 +82,7 @@ nd = 130 if IN else 0; dp = np.c_[rng.uniform(0, OW, nd), rng.uniform(0, OH, nd)
 N = round((D+TAIL)*FPS); N = min(N, limit) if limit else N
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
 for n in range(int(os.environ.get("START", 0)), N):
-    t = n/FPS; x = min(t*K, M['N']-1.001); fr = key(n, HD)[0] if os.path.exists(f'{rd}/{HD}/{n:04d}.png') else interp(x); fr = cv2.resize(fr, (OW, OH), interpolation=cv2.INTER_LANCZOS4); fr = fr+.55*(fr-cv2.GaussianBlur(fr, (0, 0), 1.6))
+    t = n/FPS; u = t*SP; x = min(u*K, M['N']-1.001); fr = interp(u*24, HD) if os.path.exists(f'{rd}/{HD}/{int(u*24)+1:04d}.png') else interp(x); fr = cv2.resize(fr, (OW, OH), interpolation=cv2.INTER_LANCZOS4); fr = fr+.55*(fr-cv2.GaussianBlur(fr, (0, 0), 1.6))
     if IN: fr *= 1+.03*math.sin(t*9.1)*math.sin(t*5.3+1)+.02*math.sin(t*17.7)
     fr = np.clip(fr, 0, 255); br = cv2.GaussianBlur(cv2.resize(np.maximum(fr-175, 0), (480, 270), interpolation=cv2.INTER_AREA), (0, 0), 9); fr += .55*cv2.resize(br, (OW, OH))
     f = np.clip(fr/255, 0, 1); f = f+(f*f*(3-2*f)-f)*(.22 if IN else .5); g = f.mean(2, keepdims=True); f = g+(f-g)*(.94 if IN else 1.16); fr = f*vig*255
@@ -90,12 +91,12 @@ for n in range(int(os.environ.get("START", 0)), N):
         if r < a < OW-r and r < b < OH-r:
             q = np.mgrid[-r:r+1, -r:r+1]; fr[b-r:b+r+1, a-r:a+r+1] += (np.exp(-(q**2).sum(0)/(d[2]**2))*d[4]*(.6+.4*math.sin(t*1.3+d[3]))*75)[..., None]*np.array([.55, .8, 1.])
     for (T, a, b), j in zip(labs, range(99)):
-        i = int(x); w = x-i; p = np.array(M['labels'][i][j]); q = np.array(M['labels'][min(i+1, M['N']-1)][j]); p = p+(q-p)*w; put(fr, T, p[0]*OW-T[0].shape[1]/2+OFF[j][0], (1-p[1])*OH-T[0].shape[0]/2+OFF[j][1], fade(t, a, min(b, D)))
+        i = int(x); w = x-i; p = np.array(M['labels'][i][j]); q = np.array(M['labels'][min(i+1, M['N']-1)][j]); p = p+(q-p)*w; put(fr, T, p[0]*OW-T[0].shape[1]/2+OFF[j][0], (1-p[1])*OH-T[0].shape[0]/2+OFF[j][1], fade(u, a, min(b, D*SP)))
     if cap and not title:
         al = fade(t, .7, min(7.2, D-.3)); e = 1-(1-min(1, max(0, (t-.7)/.7)))**3
         if al > 0: h = cap[0].shape[0]; y = 938-h//2; fr[y+26:y+h-26, 96:102] = fr[y+26:y+h-26, 96:102]*(1-al)+np.array(gold[::-1])*al; put(fr, cap, 92-26*(1-e)+4, y, al)
     if title:
-        for T, y, a in ((title[0], 700, 6.6), (title[1], 860, 7.3)): put(fr, T, (OW-T[0].shape[1])/2, y, fade(t, a, D+.4, .9))
+        for T, y, a in ((title[0], 700, 6.6), (title[1], 860, 7.3)): put(fr, T, (OW-T[0].shape[1])/2, y, fade(t, a/SP, D+.4, .9))
     fr = fr+grain[n % 6]
     if sid == '01': fr *= min(1, t/.8)
     if sid == '20': fr *= min(1, max(0, (D-t)/1.2))
