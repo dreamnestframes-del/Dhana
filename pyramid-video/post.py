@@ -73,7 +73,7 @@ def put(fr, T, x, y, al):
     if x1 <= x0 or y1 <= y0 or al <= 0: return
     q = (slice(y0-y, y1-y), slice(x0-x, x1-x)); a, s = a[q][..., None]*al, s[q][..., None]*al; r = fr[y0:y1, x0:x1]; r[:] = r*(1-s)+c*a
 gold = (255, 214, 130); cap = text_rgba(S['cap'], 50, (255, 246, 226)) if S['cap'] else None; labs = [(text_rgba(t, 92 if len(t) < 5 else 40, gold), a, b) for t, a, b in M['text']]
-OFF = {'08': [(420, -50), (330, -20)], '09': [(-300, 30), (-300, 14), (-210, 34)]}.get(sid, [(0, 0)]*9)   # label nudges, px
+OFF = {'08': [(560, -50), (470, -20)], '09': [(-300, 30), (-300, 14), (-210, 34)]}.get(sid, [(0, 0)]*9)   # label nudges, px
 if sid == '09': labs = [(T, a, 13.) for T, a, b in labs]
 title = [text_rgba('பிரமிடின் உள்ளே', 118, gold), text_rgba('4500 வருட ரகசியம்', 50, (255, 246, 226))] if sid == '01' else None
 fade = lambda t, a, b, d=.5: max(0, min(1, (t-a)/d, (b-t)/d))
