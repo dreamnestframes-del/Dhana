@@ -19,7 +19,7 @@ def key(i):
     _c[i] = (im, np.minimum(z, 1e5), v); return _c[i]
 def interp(x):
     i = min(int(x), M['N']-2); w = x-i; A, zA, vA = key(i); B, zB, vB = key(i+1)
-    if w < 1e-3: return A
+    if w < 1e-3 or any(i < c*K <= i+1+1e-6 for c in M.get('cuts', [])): return A
     h, wd = zA.shape; X, Y = np.meshgrid(np.arange(wd, dtype=np.float32), np.arange(h, dtype=np.float32)); R = lambda s, u, v: cv2.remap(s, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     def warp(I, Z, fx, fy, k, SX, SY):
         u, v = X, Y

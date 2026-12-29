@@ -22,13 +22,13 @@ def s01(D):
     return dict(cam=path(((420, -330, 9), (0, 0, 52), 34), ((330, -345, 34), (-20, -20, 50), 34), ((235, -330, 75), (-40, -20, 48), 32)), haze=(1100, (.93, .68, .47)), K=3)
 
 def s02(D):
-    giza(); sky(28, 60, .11); sun(30, -40, 5, (1, .85, .66), .01)
-    p = [person('stand', (150, -52, 0), 3.0), person('walk', (152, -48, 0), 2.6)]
-    return dict(exposure=-0.55, cam=path(((157, -60, 1.7), (110, -25, 24), 24), ((151, -40, 12), (70, -10, 60), 22), ((165, -20, 60), (10, 0, 108), 24)), haze=(1800, (.82, .75, .66)), K=4)
+    giza(); sky(28, 60, .11); sun(30, -112, 5, (1, .82, .6), .01)
+    p = [person('stand', (138, -112, 0), 2.6), person('stand', (139.5, -110.5, 0), 2.9)]
+    return dict(exposure=-0.55, cam=path(((144, -119, 1.7), (100, -62, 24), 24), ((139, -108, 13), (60, -20, 62), 22), ((158, -92, 62), (5, 0, 100), 24)), haze=(1800, (.82, .75, .66)), K=4)
 
 def s03(D):
     w = mat('white', base=(.80, .76, .67), rough=.28, var=.06, bump=.12, fine=.6, dist=.05, stain=.1, spec=.5); g = mat('gold', base=(1., .62, .18), rough=.38, metal=.55, var=0, bump=.05, stain=.1)
-    desert(centers=((0, 0), GIZA[0])); smooth_pyr(B, H, (0, 0, 0), w, 0, 138); smooth_pyr(B, H, (0, 0, .05), g, 138, H)
+    desert(centers=((0, 0), GIZA[0])); smooth_pyr(B, H, (0, 0, 0), w, 0, 130); smooth_pyr(B, H, (0, 0, .05), g, 130, H)
     smooth_pyr(107, 143, (*GIZA[0], 5), w, 0, 136); smooth_pyr(107, 143, (*GIZA[0], 5.05), g, 136, 143)
     L = limestone(base=(.7, .6, .45), var=.2)
     for i in range(3): smooth_pyr(23, 29, (165, -70+i*62, 0), w)
@@ -43,8 +43,8 @@ def s03(D):
     ps = [person('walk', (185+i*5, R.uniform(-2.5, 2.5), 0), math.pi) for i in range(12)]
     def an(t, f):
         for i, p in enumerate(ps): kf(p[0], f, loc=(185+i*5-1.2*t, p[0].location[1], 0)); walk(p, t, f)
-    sky(38, 60, .13); sun(40, -38, 4.6, (1, .9, .75), .009)
-    return dict(exposure=-0.75, cam=path(((330, -150, 14), (30, 0, 52), 28), ((292, -210, 45), (10, 0, 58), 28), ((215, -265, 85), (0, 0, 62), 28)), anim=an, haze=(2600, (.80, .82, .82)), K=4)
+    sky(38, 60, .08); sun(30, 12, 5, (1, .8, .55), .009)
+    return dict(exposure=-0.45, cam=path(((330, -150, 14), (30, 0, 52), 28), ((292, -210, 45), (10, 0, 58), 28), ((215, -265, 85), (0, 0, 62), 28)), anim=an, haze=(2600, (.80, .82, .82)), K=4)
 
 def s04(D):
     desert(); L = limestone(); pyramid(m=L, z1=7.5, core=False, rough=.15, missing=0)
@@ -185,7 +185,7 @@ def s07(D):
     for i in range(60): a = R.uniform(150, 400); person(['stand', 'walk'][i % 2], (a, R.choice([-1, 1])*R.uniform(30, 75), 0), R.uniform(0, 6.3))
     boxes('stack', [(R.uniform(150, 390), R.choice([-1, 1])*R.uniform(34, 80), .7+1.4*(j % 2)) for j in range(260)], (2.3, 1.7, 1.4), L, wob=.06, yaw=R.uniform(0, 3, 260))
     boxes('huts', [(R.uniform(200, 420), R.uniform(95, 190), 1.6) for j in range(46)], (7, 6, 3.4), M, wob=.2, yaw=R.uniform(-.2, .2, 46))
-    sky(24, 60, .12); sun(26, -62, 5, (1, .76, .5), .01)
+    sky(24, 60, .12); sun(24, -118, 5, (1, .74, .47), .01)
     def an(t, f):
         for g_, ln, s_, pp in gangs:
             a = s_-.75*t; kf(g_, f, loc=(a, ln, (x0-a)*math.tan(ang)+.2), rot=(0, ang, math.pi))
@@ -210,7 +210,7 @@ SHAFT = [((-7, KZ+1.5), (-7+0, KZ+1.5))]
 def fy(z): return B*(1-z/H)
 
 def cutaway(front=False, warm=7., glow=True, extra=(), shafts=True):
-    L = limestone(); sec = mat('sec', base=(.50, .38, .26), var=0, bump=.9, fine=1.1, dist=.12, brick=(3.1, 1.45), stain=.35); rock = mat('rock', base=(.40, .28, .18), var=0, bump=1., fine=.6, dist=.5, stain=.6)
+    L = limestone(); sec = mat('sec', base=(.44, .29, .17), var=0, bump=.9, fine=1.1, dist=.12, brick=(3.1, 1.45), stain=.35); rock = mat('rock', base=(.40, .28, .18), var=0, bump=1., fine=.6, dist=.5, stain=.6)
     pyramid(m=L, side='-x', ch=1.45)
     s = prism('sec', [(B-2.2, 0), (-B+2.2, 0), (0, H-2.5)], -7, 0, sec); r = prism('rock', [(-260, .0), (260, .0), (260, -90), (-260, -90)], -9, 0.05, rock)
     sh = dict(SH, **dict(extra)); cut = [prism('c', p, -5.2, 3, None) for p in sh.values()]; import copy
@@ -218,14 +218,14 @@ def cutaway(front=False, warm=7., glow=True, extra=(), shafts=True):
     boolean(s, cut); boolean(r, cut2)
     hot = {}
     for k, p in sh.items():
-        big = k in ('king', 'queen', 'gal', 'sub'); m = mat('gl'+k, base=(1, .50, .16), emit=(1.6 if big else 3.)*warm/7); m.use_fake_user = True
+        big = k in ('king', 'queen', 'gal', 'sub'); m = mat('gl'+k, base=(1, .40, .09), emit=(.9 if big else 1.5)*warm/7); m.use_fake_user = True
         prism('g'+k, p, -5.3, -5.05, m); hot[k] = m
     def pt(y, z, e): light('POINT', (-2.2, y, z), e, (1, .55, .22), .5)
     pt(-12, KZ+3, 900); pt(0, GS[1]+2, 700); pt(0, DB[1]+1, 900)
     for q in (.1, .35, .6, .85): pt(GS[0]+(GE[0]-GS[0])*q, GS[1]+(GE[1]-GS[1])*q+3, 500)
     boxes('sarc', [(-3.2, -14.2, KZ-.4)], (2.4, 1.6, 1.5), granite(base=(.2, .09, .07)))
     if shafts:
-        sm = mat('shf', base=(1, .62, .28), emit=2.5)
+        sm = mat('shf', base=(1, .48, .14), emit=1.3)
         def to_face(y0, z0, ang, sg, full=1.):  # shaft from chamber to the face
             t = math.tan(math.radians(ang)); y = y0
             while abs(y) < fy(z0+abs(y-y0)*t): y += sg*.25
@@ -234,16 +234,19 @@ def cutaway(front=False, warm=7., glow=True, extra=(), shafts=True):
     d = desert(amp=9, flat=300); me = d.data; import bmesh
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x > -1 and abs(v.co.y) < 1e9], context='VERTS'); bm.to_mesh(me); bm.free()
     fr = None
-    if front: fr = pyramid(m=L, side='+x', ch=1.45)
+    if front:
+        g = desert(amp=9, flat=300); bm = bmesh.new(); bm.from_mesh(g.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x < -90], context='VERTS')
+        for v in bm.verts: v.co.x = max(v.co.x, .3)
+        bm.to_mesh(g.data); bm.free(); fr = (pyramid(m=L, side='+x', ch=1.45), g)
     return fr, hot
 
 def cut_light(warm=False):
-    sky(30, 60, .055); sun(38, -32, 2.1, (1, .86, .68), .02); light('AREA', (260, -120, 160), 2.2e5, (.55, .7, 1), 120, target=(0, 0, 40))
+    sky(30, 60, .055); sun(38, -32, 3.2, (1, .82, .6), .02); light('AREA', (260, -120, 160), 2.2e5, (.55, .7, 1), 120, target=(0, 0, 40))
 
 def s08(D):
-    desert(); L = limestone(); A = pyramid(m=limestone(base=(.66, .40, .20)), z1=30.4, core=True); top = empty(); pyramid(m=limestone(base=(.60, .52, .42)), z0=30.4, parent=top)
+    desert(); L = limestone(); A = pyramid(m=limestone(base=(.66, .40, .20)), z1=30.4, core=True); top = empty(); pyramid(m=limestone(base=(.62, .49, .34)), z0=30.4, parent=top)
     mesh('b', [(x*90, y*90, 30.2) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [[0, 1, 2, 3]], limestone(base=(.66, .40, .20)))
-    sky(30, 60, .1); sun(34, -35, 4.6, (1, .82, .6), .01)
+    sky(30, 60, .1); sun(34, 14, 5, (1, .8, .56), .01)
     # downward load arrows
     am = mat('ar', base=(1, .35, .08), emit=7.); ars = []
     for i in range(3): ars.append(1)
@@ -253,22 +256,23 @@ def s08(D):
         labels=[('50%', (95, -95, 14), 3.6, 10.2), ('50%', (40, -40, 92), 5., 10.2)])
 
 def s09(D):
-    fr, hot = cutaway(front=True); cut_light()
-    def an(t, f): kf(fr, f, loc=(0, 0, 0)) if t < .8 else kf(fr, f, loc=(0, 0, 0+420*ss((t-.8)/3.4)**1.5))
-    return dict(cam=path(((360, -70, 70), (0, 0, 52), 27), ((330, -10, 62), (0, 0, 46), 27), ((262, 0, 44), (0, 6, 32), 28), ((190, 25, 34), (0, 14, 22), 28), ((120, 80, 26), (0, 84, 12), 28)), anim=an, haze=(1500, (.80, .72, .62)), K=4,
+    fr, hot = cutaway(front=True, warm=15.); cut_light()
+    def an(t, f):
+        q = ss((t-1.)/3.4); kf(fr[0], f, loc=(0, 0, 420*q**1.5)); kf(fr[1], f, loc=(0, 0, -130*q))
+    return dict(exposure=-.3, cam=path(((360, -70, 70), (0, 0, 52), 27), ((330, -10, 62), (0, 0, 46), 27), ((262, 0, 44), (0, 6, 32), 28), ((190, 25, 34), (0, 14, 22), 28), ((120, 80, 26), (0, 84, 12), 28)), anim=an, haze=(1500, (.80, .72, .62)), K=4,
         labels=[('ராஜாவின் அறை', (0, -12, KZ+9), 5., 9.2), ('ராணியின் அறை', (0, -2, GS[1]+3), 6.4, 9.6), ('மர்ம அறை', (0, 0, DB[1]+8), 8., 11.)])
 
 def s18(D):
     fr, hot = cutaway(extra=(('void', VOID),), warm=4.); flat_world((.012, .02, .045)); sun(40, -30, .55, (.55, .7, 1), .03); light('AREA', (240, -60, 150), 1.5e5, (.4, .55, 1), 90, target=(0, 20, 50))
     vm = hot['void'].node_tree.nodes['Principled BSDF']; vm.inputs['Emission Color'].default_value = (.12, .6, 1, 1); c = np.mean(VOID, 0)
     vl = light('POINT', (4, *c), 0, (.15, .6, 1), 2.)
-    mm = mat('mu', base=(.35, .75, 1), emit=16.); rays = []
+    mm = mat('mu', base=(.35, .75, 1), emit=7.); rays = []
     for i in range(70):
         th = R.normal(0, .32); d = Vector((0, math.sin(th), -math.cos(th))); o = mesh('mu', *_loft((0, 0, 0), tuple(-d*R.uniform(6, 13)), .17, .03, 6, 3), mm); rays.append((o, d, R.uniform(-75, 95), R.uniform(0, 1), R.uniform(1.5, 9)))
     def an(t, f):
         for o, d, y, ph, x in rays:
             q = (t*.30+ph) % 1; kf(o, f, loc=tuple(Vector((x, y, 60))+d*(-120+240*q)))
-        p = ss((t-6.5)/2.)*(.8+.2*math.sin(t*3)); vm.inputs['Emission Strength'].default_value = .03+5*p; vm.inputs['Emission Strength'].keyframe_insert('default_value', frame=f); vl.data.energy = 9000*p; vl.data.keyframe_insert('energy', frame=f)
+        p = ss((t-6.5)/2.)*(.8+.2*math.sin(t*3)); vm.inputs['Emission Strength'].default_value = .03+1.1*p; vm.inputs['Emission Strength'].keyframe_insert('default_value', frame=f); vl.data.energy = 2600*p; vl.data.keyframe_insert('energy', frame=f)
     return dict(cam=path(((250, -70, 95), (0, 5, 55), 28), ((205, -10, 75), (0, 12, 50), 28), ((120, 25, 62), (0, 20, 56), 28), ((78, 30, 58), (0, 21, 57), 28)), anim=an, K=5,
         labels=[('?', (0, c[0], c[1]), 9.2, 30)])
 
@@ -437,10 +441,13 @@ def s17(D):
     boxes('led', [(-.025, -.131, -.04), (.025, -.131, -.04)], (.008, .004, .006), red, parent=bot); rope([(0, -.13, -.045), (.01, -.5, -.1), (-.01, -3, -.1)], .005, bk, bot)
     light('SPOT', (0, .16, .03), 9, (.92, .96, 1), .008, bot, (0, 1.2, -.01), 1.9); light('POINT', (0, -.45, .07), .28, (1, .75, .5), .02, bot); flat_world((0, 0, 0))
     Y = lambda t: .9+3.05*ss(t/(D*.72))
-    def an(t, f): kf(bot, f, loc=(.0015*math.sin(t*3), Y(t), 0))
+    CUT = round(D*.52*4)/4; sp = [o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'SPOT'][0]
+    def an(t, f): kf(bot, f, loc=(.0015*math.sin(t*3), Y(t), 0)); sp.data.energy = 9 if t < CUT else 3.4; sp.data.keyframe_insert('energy', frame=f)
     def cam(u):
-        t = u*D; q = ss((t-D*.52)/(D*.36)); y = Y(t)-.62+q*1.05; return (.045*(1-q), y, .075-.03*q), (.0, y+1., -.02+.03*q), 19
-    return dict(cam=cam, anim=an, K=4, spp=10)
+        t = u*D
+        if t < CUT: return (.045, Y(t)-.62, .075), (0, Y(t)+.4, -.02), 19
+        y = Y(t)+.24+.12*ss((t-CUT)/(D-CUT)); return (.012*math.sin(t*.9), y, .012), (.004*math.sin(t*1.3), y+1, 0), 21
+    return dict(cam=cam, anim=an, K=4, spp=10, cuts=[CUT])
 
 def s19(D):
     M = limestone_in(base=(.55, .43, .30), bump=1., dist=.04); L = 9.; w = 1.05; h = 1.35

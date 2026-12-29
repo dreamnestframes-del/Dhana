@@ -173,8 +173,8 @@ def smooth_noise(x, y, seed=0, oct=5, f=1.):
         f *= 2.03; a *= .5
     return z
 
-def desert(size=5000, n=260, amp=9, flat=260, mat_=None, centers=((0, 0),)):
-    u = np.linspace(-1, 1, n); g = np.sign(u)*np.abs(u)**2.*size
+def desert(size=15000, n=330, amp=9, flat=260, mat_=None, centers=((0, 0),)):
+    u = np.linspace(-1, 1, n); g = np.sign(u)*np.abs(u)**2.6*size
     x, y = np.meshgrid(g, g, indexing='ij'); z = smooth_noise(x, y, 3, 4, 1/260.)*amp
     k = np.ones_like(x)
     for cx, cy in centers: k = np.minimum(k, np.clip((np.hypot(x-cx, y-cy)-flat*.6)/flat, 0, 1))

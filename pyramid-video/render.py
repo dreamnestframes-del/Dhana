@@ -18,7 +18,7 @@ c.max_bounces = 3; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transmission_b
 r.use_persistent_data = True; r.resolution_x = W; r.resolution_y = W*9//16; r.film_transparent = False
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = s.get('exposure', 0)
 vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_vector = True
-os.makedirs(out, exist_ok=True); meta = dict(K=K, N=N, D=D, haze=s.get('haze'), labels=[])
+os.makedirs(out, exist_ok=True); meta = dict(K=K, N=N, D=D, haze=s.get('haze'), cuts=s.get('cuts', []), labels=[])
 def setfmt(k):
     i = r.image_settings
     if hasattr(i, 'media_type'): i.media_type = 'MULTI_LAYER_IMAGE' if k == 'exr' else 'IMAGE'
