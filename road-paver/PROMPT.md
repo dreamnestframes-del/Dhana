@@ -54,6 +54,18 @@ VISUAL STYLE (realistic 3D technical explainer)
 - Light motion blur, slight depth of field, filmic tone mapping. No cartoon outlines, no plastic look.
 - Motion must obey real physics. Calculate it; do not fake it by eye.
 
+RENDER CHECKLIST (use each one where it is physically right, and say which ones you skipped and why)
+ 1. Displacement map   : real height on soil, gravel, asphalt and tyre tracks, seen in low-angle shots.
+ 2. Clearcoat          : a thin gloss layer on painted metal only. Never on steel, rubber or soil.
+ 3. Ambient occlusion  : soft contact shadow under tracks, stones, bolts and panel gaps.
+ 4. HDRI sky           : image-based or physical sky light matching the sun direction.
+ 5. Roughness map      : uneven gloss. Dusty patches dull, rubbed edges shiny.
+ 6. Planar reflection  : only on flat wet or polished surfaces, e.g. a puddle or a fresh wet road.
+ 7. Particle system    : flying stones, dust, sparks or falling mix, started by a real contact.
+ 8. Volumetric fog     : thin distance haze and steam over hot material. Never hide the mechanism.
+ 9. Depth of field     : focus on the part being explained; the background softens slightly.
+10. Color grading      : warm sun, cool shadows, medium contrast, the same look in every shot.
+
 CAMERA
 - Always moving, never lingering. Glide quickly from one part to the next; hard-cut only for a new idea.
 - Eye level or slightly above, 24-34 mm. Keep the subject in the middle 60 % of the frame.
@@ -126,7 +138,9 @@ Vertical 9:16 semi-realistic 3D technical animation, Blender Cycles look. [MACHI
 [ACTION in one sentence] on a red-soil village roadside in Tamil Nadu, paddy fields, palmyra palms,
 tiled houses and hazy hills behind. Warm low sunlight, real shadows, dusty painted metal, scratched
 steel, small loose stones in the foreground. Camera [slow glide left to right / push in to the PART /
-low side view], 28 mm, slight depth of field, light motion blur. Mechanically correct, 8 seconds.
+low side view], 28 mm, slight depth of field, light motion blur. HDRI sky light, displacement on the soil, clearcoat on
+painted metal, varied roughness, soft ambient occlusion, thin distance haze, small dust and stone
+particles, warm color grading. Mechanically correct, 8 seconds.
 No text, no logos, no people, no cartoon style.
 ```
 
