@@ -12,7 +12,9 @@ def font(p,s):
     if (p,s) not in _f: _f[p,s]=ImageFont.truetype(p,s)
     return _f[p,s]
 AMB,GRN,RED,BLU,WHT=(255,190,70),(70,214,150),(255,92,80),(90,190,255),(245,245,240)
-S=w.SH; st=lambda n,o=0:S[n][0]+o; en=lambda n,o=0:S[n][1]+o
+import cut
+S=w.SH; sst=lambda n,o=0:S[n][0]+o                        # render time
+st=lambda n,o=0:cut.SH[n][0]+o; en=lambda n,o=0:cut.SH[n][1]+o   # finished-video time
 def ML(l,off=0.):    # machine-local point -> world
     def f(t):
         x=w.mx(t); z,p=w.pose(x); return np.array([x+l[0],l[1],float(z+p*l[0])+l[2]])
@@ -23,31 +25,31 @@ c=w.SEC_X; _x=np.linspace(c-1.15,c+1.15,200); _th=w.mat_top(_x)-w.h(_x); XK,XN=f
 TR0,TR1=st("truck"),en("truck")
 # (t0,t1, tamil, english, colour, anchor, label centre in 0..1 screen units)
 LAB=[
- (.5,3.3,"மேடு பள்ளம்","BUMPY GROUND",AMB,lambda t:np.array([w.mx(t)+.2,-1.6,float(w.h(w.mx(t)+.2))]),(.50,.80)),
- (7.0,10.9,"ஒரே சமம்","PERFECTLY FLAT",GRN,lambda t:np.array([w.mx(t)-3.9,-.9,float(w.mat_top(w.mx(t)-3.9))]),(.34,.79)),
- (st("dosa",.9),st("dosa",3.1),"உடனே தேய்க்கணும்","SPREAD IT FAST",AMB,FX(w.SET+[0,-.1,.85]),(.5,.80)),
- (st("dosa",3.4),en("dosa",-.1),"லேட் ஆனா கட்டி","TOO LATE = HARD",RED,FX(w.SET+[.2,-.15,.85]),(.5,.80)),
- (st("mix",1.3),st("mix",3.3),"ஜல்லி + தார்","STONE + BITUMEN",BLU,FX(w.HEAP+[0,-.5,.38]),(.5,.80)),
- (st("mix",3.5),st("mix",5.9),"150 °C","VERY HOT",AMB,FX(w.HEAP+[.1,-.3,.5]),(.5,.80)),
- (st("mix",6.0),en("mix",-.3),"ஆறினா இறுகிடும்","COLD = STUCK",RED,FX(w.HEAP+[.1,-.3,.5]),(.5,.80)),
- (TR0+1.3,TR0+4.1,"தொட்டி","HOPPER",BLU,ML((1.9,-1.25,1.2)),(.36,.80)),
- (TR0+4.5,TR0+7.3,"மெஷின் தள்ளுது","MACHINE PUSHES LORRY",GRN,ML((3.13,-.95,.5)),(.5,.80)),
- (TR0+7.6,TR1-.1,"நின்னா தழும்பு","STOP = MARK",RED,ML((1.35,-1.05,.1)),(.5,.80)),
- (st("conveyor",1.0),en("conveyor",-.1),"கன்வேயர்","CONVEYOR",BLU,ML((.3,-.3,.72)),(.5,.80)),
- (st("auger",.6),en("auger",.1),"ஆகர்","AUGER",BLU,ML((-1.98,-1.1,.55)),(.5,.79)),
- (st("screed",.5),st("screed",2.2),"ஸ்க்ரீட்","SCREED",BLU,ML((-2.6,-1.9,.3)),(.5,.79)),
- (st("screed",2.9),en("screed",-.2),"சூடு + அதிர்வு","HEAT + VIBRATION",AMB,ML((-2.6,-.9,.45)),(.5,.79)),
- (st("bolted",1.6),st("bolted",4.3),"இறுக்கி போல்ட்","BOLTED SOLID",RED,ML((-1.7,-1.3,.97)),(.5,.79)),
- (st("bolted",4.6),en("bolted",-.1),"மேடு = மேடு","BUMP COPIES BUMP",RED,lambda t:np.array([w.mx(t)-4.4,-1.9,float(w.mat_top(w.mx(t)-4.4,"rigid",w.mx(st("bolted"))-2.2))]),(.5,.79)),
- (st("hinge",.7),st("hinge",3.7),"ஒரே ஒரு கீல்","ONE HINGE, LIKE A DOOR",AMB,ML((.75,-1.47,.66)),(.5,.79)),
- (st("hinge",4.9),en("hinge",-.1),"மிதக்குது!","IT FLOATS",GRN,plate,(.45,.79)),
- (st("slow",1.0),st("slow",3.4),"கீல் ஏறுது","HINGE GOES UP",AMB,ML((.75,-1.47,.66)),(.70,.80)),
- (st("slow",3.7),st("slow",8.2),"5 கை நீளம் தாமதம்","LAGS 5 ARM-LENGTHS",GRN,plate,(.45,.79)),
- (st("slow",8.4),en("slow",-.1),"மேடு முடிஞ்சிடுச்சு!","BUMP ALREADY GONE",GRN,plate,(.45,.79)),
- (st("section",2.0),en("section",.1),"தடிமன்","THICK",AMB,FX((XK,-1.92,float((w.h(XK)+w.mat_top(XK))/2))),(.27,.74)),
- (st("section",3.6),en("section",.1),"மெலிசு","THIN",AMB,FX((XN,-1.92,float((w.h(XN)+w.mat_top(XN))/2))),(.74,.74)),
- (st("roller",1.6),st("roller",4.1),"அதிகமா அமுங்கும்","SINKS MORE HERE",RED,FX((XK,-1.92,float((w.h(XK)+w.mat_top(XK))/2))),(.5,.76)),
- (st("roller",4.9),en("roller",-.1),"லேயர் 2","BUMPS SHRINK AGAIN",GRN,FX((c-.2,-1.95,float(w.mat_top(c))+.02)),(.5,.76)),
+ (.35,2.7,"மேடு பள்ளம்","BUMPY GROUND",AMB,lambda t:np.array([w.mx(t)+.2,-1.6,float(w.h(w.mx(t)+.2))]),(.50,.80)),
+ (6.2,7.75,"ஒரே சமம்","PERFECTLY FLAT",GRN,lambda t:np.array([w.mx(t)-3.9,-.9,float(w.mat_top(w.mx(t)-3.9))]),(.34,.79)),
+ (st("dosa",.5),st("dosa",2.4),"உடனே தேய்க்கணும்","SPREAD IT FAST",AMB,FX(w.SET+[0,-.1,.85]),(.5,.80)),
+ (st("dosa",2.5),en("dosa",-.1),"லேட் ஆனா கட்டி","TOO LATE = HARD",RED,FX(w.SET+[.2,-.15,.85]),(.5,.80)),
+ (st("mix",1.3),st("mix",2.65),"ஜல்லி + தார்","STONE + BITUMEN",BLU,FX(w.HEAP+[0,-.5,.38]),(.5,.80)),
+ (st("mix",2.75),st("mix",4.6),"150 °C","VERY HOT",AMB,FX(w.HEAP+[.1,-.3,.5]),(.5,.80)),
+ (st("mix",4.7),en("mix",-.1),"ஆறினா இறுகிடும்","COLD = STUCK",RED,FX(w.HEAP+[.1,-.3,.5]),(.5,.80)),
+ (TR0+.8,TR0+2.6,"தொட்டி","HOPPER",BLU,ML((1.9,-1.25,1.2)),(.36,.80)),
+ (TR0+3.7,TR0+5.25,"மெஷின் தள்ளுது","MACHINE PUSHES LORRY",GRN,ML((3.13,-.95,.5)),(.5,.80)),
+ (TR0+5.4,TR1-.1,"நின்னா தழும்பு","STOP = MARK",RED,ML((1.35,-1.05,.1)),(.5,.80)),
+ (st("conveyor",.5),en("conveyor",-.1),"கன்வேயர்","CONVEYOR",BLU,ML((.3,-.3,.72)),(.5,.80)),
+ (st("auger",.4),en("auger",-.05),"ஆகர்","AUGER",BLU,ML((-1.98,-1.1,.55)),(.5,.79)),
+ (st("screed",.25),st("screed",1.5),"ஸ்க்ரீட்","SCREED",BLU,ML((-2.6,-1.9,.3)),(.5,.79)),
+ (st("screed",2.55),en("screed",-.1),"சூடு + அதிர்வு","HEAT + VIBRATION",AMB,ML((-2.6,-.9,.45)),(.5,.79)),
+ (st("bolted",.9),st("bolted",3.0),"இறுக்கி போல்ட்","BOLTED SOLID",RED,ML((-1.7,-1.3,.97)),(.5,.79)),
+ (st("bolted",4.0),en("bolted",-.1),"மேடு = மேடு","BUMP COPIES BUMP",RED,lambda t:np.array([w.mx(t)-4.4,-1.9,float(w.mat_top(w.mx(t)-4.4,"rigid",w.mx(sst("bolted"))-2.2))]),(.5,.79)),
+ (st("hinge",1.3),st("hinge",3.75),"ஒரே ஒரு கீல்","ONE HINGE, LIKE A DOOR",AMB,ML((.75,-1.47,.66)),(.5,.79)),
+ (st("hinge",4.2),en("hinge",-.1),"மிதக்குது!","IT FLOATS",GRN,plate,(.45,.79)),
+ (st("slow",.6),st("slow",2.6),"கீல் ஏறுது","HINGE GOES UP",AMB,ML((.75,-1.47,.66)),(.70,.80)),
+ (st("slow",3.2),st("slow",5.8),"5 கை நீளம் தாமதம்","LAGS 5 ARM-LENGTHS",GRN,plate,(.45,.79)),
+ (st("slow",5.95),en("slow",-.1),"மேடு முடிஞ்சிடுச்சு!","BUMP ALREADY GONE",GRN,plate,(.45,.79)),
+ (st("section",1.3),en("section",.05),"தடிமன்","THICK",AMB,FX((XK,-1.92,float((w.h(XK)+w.mat_top(XK))/2))),(.27,.74)),
+ (st("section",2.4),en("section",.05),"மெலிசு","THIN",AMB,FX((XN,-1.92,float((w.h(XN)+w.mat_top(XN))/2))),(.74,.74)),
+ (st("roller",1.5),st("roller",3.3),"அதிகமா அமுங்கும்","SINKS MORE HERE",RED,FX((XK,-1.92,float((w.h(XK)+w.mat_top(XK))/2))),(.5,.76)),
+ (st("roller",3.7),en("roller",-.1),"லேயர் 2","BUMPS SHRINK AGAIN",GRN,FX((c-.2,-1.95,float(w.mat_top(c))+.02)),(.5,.76)),
 ]
 def ease(a): a=float(np.clip(a,0,1)); return a*a*(3-2*a)
 def back(a): a=float(np.clip(a,0,1)); k=1.7; return 1+(k+1)*(a-1)**3+k*(a-1)**2
@@ -74,38 +76,38 @@ def guides(d,t):
     if n=="hook":
         if .5<t<3.5: xs=np.linspace(x-2.6,x+3.5,90); poly(d,t,W3(xs,-1.75,w.h(xs)+.03),AMB,8,(t-.5)/.9,int(255*ease((3.5-t)/.3)))
         if t>6.6: a=int(255*ease((11.2-t)/.3)); xs=np.linspace(x-3.0,x-8,90); poly(d,t,W3(xs,-2.25,w.h(xs)+.03),AMB,7,(t-6.6)/.8,a); poly(d,t,W3(xs,-1.9,w.mat_top(xs)+.01),GRN,9,(t-7.2)/.8,a)
-    if n=="bolted" and t>st(n,4.4): xs=np.linspace(x-2.9,x-7.5,90); poly(d,t,W3(xs,-1.9,w.mat_top(xs,"rigid",w.mx(st(n))-2.2)+.01),RED,10,(t-st(n,4.4))/.8)
+    if n=="bolted" and t>sst(n,5.3): xs=np.linspace(x-2.9,x-7.5,90); poly(d,t,W3(xs,-1.9,w.mat_top(xs,"rigid",w.mx(sst(n))-2.2)+.01),RED,10,(t-sst(n,5.3))/.8)
     if n=="slow":
-        g=int(255*ease((t-st(n,.4))/.5)); xs=np.linspace(max(w.mx(st(n)),x-6),x,90); z,p=w.pose(xs); poly(d,t,W3(xs+.75,-1.5,z+p*.75+.66),AMB,8,1,g)
+        g=int(255*ease((t-sst(n,.4))/.5)); xs=np.linspace(max(w.mx(sst(n)),x-6),x,90); z,p=w.pose(xs); poly(d,t,W3(xs+.75,-1.5,z+p*.75+.66),AMB,8,1,g)
         poly(d,t,W3(xs-2.6,-1.98,w.zfloat(xs)+.01),GRN,9,1,g)
     if n in("section","roller"):
-        xs=np.linspace(c-3,c+3,120); a=ease((t-st("section",1.4))/.5); lim=xs<w.mx(t)-2.65
+        xs=np.linspace(c-3,c+3,120); a=ease((t-sst("section",1.4))/.5); lim=xs<w.mx(t)-2.65
         if lim.sum()>3: poly(d,t,W3(xs[lim],-1.93,w.h(xs[lim])),AMB,6,1,int(255*a))
-        if n=="section" and t>st(n,4.6): poly(d,t,W3(xs,-1.93,w.mat_top(xs)),GRN,8,(t-st(n,4.6))/.8)
-        if n=="roller" and t<st(n,4.3): poly(d,t,W3(xs,-1.93,w.mat_top(xs)),WHT,5,1,230,True)
+        if n=="section" and t>sst(n,4.6): poly(d,t,W3(xs,-1.93,w.mat_top(xs)),GRN,8,(t-sst(n,4.6))/.8)
+        if n=="roller" and t<sst(n,4.3): poly(d,t,W3(xs,-1.93,w.mat_top(xs)),WHT,5,1,230,True)
     if n=="auger":
         k=ease(rel(t,n)/.5)
         for s,z in((-1,1),(1,1)):
             q=w.project([ML((-2.2,s*.35,.95))(t),ML((-2.2,s*(.5+1.25*k),.95))(t)],t,OW,OH); 
             if k>.3: arrow(d,q[0,:2],q[1,:2],AMB)
-    if n=="truck" and TR0+4.5<t<TR0+7.3:
-        k=ease((t-TR0-4.5)/.6); q=w.project([ML((2.2,-1.9,.1))(t),ML((2.25+1.7*k,-1.9,.1))(t)],t,OW,OH)
+    if n=="truck" and sst(n,5.2)<t<sst(n,7.3):
+        k=ease((t-sst(n,5.2))/.6); q=w.project([ML((2.2,-1.9,.1))(t),ML((2.25+1.7*k,-1.9,.1))(t)],t,OW,OH)
         if k>.25: arrow(d,q[0,:2],q[1,:2],GRN,16)
-    if n=="hinge" and t<st(n,3.8):
+    if n=="hinge" and t<sst(n,5.0):
         p=w.project(ML((.75,-1.5,.66))(t),t,OW,OH)[0]; r=95; a0=-50+28*np.sin(t*5); d.arc((p[0]-r,p[1]-r,p[0]+r,p[1]+r),a0-45,a0+45,fill=AMB+(255,),width=12)
-    if n=="hinge" and t>st(n,4.9):
+    if n=="hinge" and t>sst(n,5.2):
         for i,lx in enumerate((-2.9,-2.6,-2.3)):
             q=w.project([ML((lx,-2.02,-.05))(t),ML((lx,-2.02,.17+.04*np.sin(t*7+i)))(t)],t,OW,OH); arrow(d,q[0,:2],q[1,:2],GRN,9)
 def rel(t,n): return t-S[n][0]
 # spoken captions, split into short chunks
 from script import LINES
 CAP=[]
-for l in w.T["lines"]:
+for l in cut.T["lines"]:
     wd=LINES[l["i"]][1].split(); ch=[]; cur=""
     for q in wd:
-        if cur and len(cur)+len(q)>23: ch.append(cur); cur=q
+        if cur and len(cur)+len(q)>17: ch.append(cur); cur=q
         else: cur=(cur+" "+q).strip()
-        if q[-1] in ".!?," and len(cur)>11: ch.append(cur); cur=""
+        if q[-1] in ".!?," and len(cur)>7: ch.append(cur); cur=""
     if cur: ch.append(cur)
     tot=sum(len(x)+3 for x in ch); t=l["start"]
     for x in ch: e=t+(l["end"]-l["start"])*(len(x)+3)/tot; CAP.append((t,e,x.strip(" ,."))); t=e
@@ -123,11 +125,11 @@ def logo(s,a=255):
     d.polygon(P,fill=AMB+(a,)); return im.resize((s,s),Image.LANCZOS)
 LG=logo(54,215); LGB=logo(210)
 def draw(f,src):
-    t=f/w.FPS; im=grade(Image.open(src).convert("RGB")).convert("RGBA"); n=w.shot(t); E0=st("end")
-    ov=Image.new("RGBA",(OW,OH),(0,0,0,0)); d=ImageDraw.Draw(ov); guides(d,t)
+    t=f/cut.FPS; r=cut.src(t); im=grade(Image.open(src).convert("RGB")).convert("RGBA"); n=w.shot(r); E0=st("end")
+    ov=Image.new("RGBA",(OW,OH),(0,0,0,0)); d=ImageDraw.Draw(ov); guides(d,r)
     for i,(a,b,ta,e_,colr,anc,pos) in enumerate(LAB):
         if not a<=t<=b: continue
-        k=back((t-a)/.28); o=ease((b-t)/.18); p=w.project(anc(t),t,OW,OH)[0]; 
+        k=back((t-a)/.28); o=ease((b-t)/.18); p=w.project(anc(r),r,OW,OH)[0]; 
         if i not in CARD: CARD[i]=card(ta,e_,colr)
         cd=CARD[i]; cx=np.clip(pos[0]*OW,cd.width/2+20,OW-cd.width/2-20); cy=pos[1]*OH-60
         if p[2]>0 and -40<p[0]<OW+40 and 0<p[1]<OH:
@@ -136,12 +138,12 @@ def draw(f,src):
         if o<1: z.putalpha(z.getchannel("A").point(lambda v:int(v*o)))
         ov.alpha_composite(z,(int(max(0,cx-z.width/2)),int(cy-z.height/2)))
     # big question at the end of the hook
-    if 9.3<t<11.3:
-        k=back((t-9.3)/.3)*ease((11.3-t)/.15); s=int(230*k)
+    if 7.75<t<8.95:
+        k=back((t-7.75)/.3)*ease((8.95-t)/.15); s=int(230*k)
         if s>8:
             q=Image.new("RGBA",(260,260),(0,0,0,0)); e=ImageDraw.Draw(q); e.rounded_rectangle((15,15,245,245),58,fill=(13,20,30,235),outline=AMB+(255,),width=9); e.text((130,126),"?",font=font(LAT,190),fill=AMB+(255,),anchor="mm"); q=q.resize((s,s),Image.BICUBIC).rotate(7*np.sin(t*9),Image.BICUBIC); ov.alpha_composite(q,(int(820-s/2),int(470-s/2)))
     # slow / timelapse tags
-    tag="ஸ்லோ மோஷன்" if n=="slow" else "அடுத்த லேயர்" if n=="roller" and t>st(n,4.3) else None
+    tag="ஸ்லோ மோஷன்" if n=="slow" else "அடுத்த லேயர்" if n=="roller" and r>sst(n,4.3) else None
     if tag: f1=font(TAM,38); l=f1.getlength(tag); d.rounded_rectangle((OW/2-l/2-26,262,OW/2+l/2+26,326),32,fill=(13,20,30,190)); d.text((OW/2,293),tag,font=f1,fill=WHT+(255,),anchor="mm")
     # name reveal
     a,b=st("reveal",.35),en("reveal",-.1)
@@ -150,32 +152,32 @@ def draw(f,src):
     # captions
     for a,b,x in CAP:
         if a<=t<b:
-            fs=62; f1=font(TAM,fs); 
+            fs=76; f1=font(TAM,fs); 
             while f1.getlength(x)>OW-150: fs-=3; f1=font(TAM,fs)
-            y=1650+10*(1-ease((t-a)/.12)); d.text((OW/2,y),x,font=f1,fill=(255,255,255,255),anchor="mm",stroke_width=7,stroke_fill=(8,12,18,235))
+            fs=int(fs*(.86+.14*back((t-a)/.14))); f1=font(TAM,fs)
+            y=1650+10*(1-ease((t-a)/.12)); d.text((OW/2,y),x,font=f1,fill=(255,255,255,255),anchor="mm",stroke_width=8,stroke_fill=(8,12,18,235))
     # branding
     if t<E0: ov.alpha_composite(LG,(44,196)); d.text((110,223),"Dream Nest Frames",font=font(LAT,34),fill=(255,255,255,205),anchor="lm",stroke_width=2,stroke_fill=(10,16,24,150))
     else:
         k=ease((t-E0)/.5); sh=Image.new("RGBA",(OW,OH),(8,12,20,int(120*k))); im.alpha_composite(sh); z=back((t-E0-.15)/.45)
         if z>.05: q=LGB.resize((int(210*z),)*2,Image.BICUBIC); ov.alpha_composite(q,(int(OW/2-q.width/2),int(520-q.height/2)))
         o=int(255*ease((t-E0-.45)/.4)); d.text((OW/2,700),"Dream Nest Frames",font=font(LAT,104),fill=(255,255,255,o),anchor="mm"); d.text((OW/2,790),"எப்படி வேலை செய்யுது? தெரிஞ்சுக்கலாம்!",font=font(TAM,44),fill=AMB+(o,),anchor="mm")
-        tb=E0+1.5; clicked=t>E0+3.6
+        tb=E0+1.1; clicked=t>E0+2.6
         if t>tb:
-            k=back((t-tb)/.35)*(1-.09*np.exp(-((t-E0-3.55)/.08)**2)); tx="SUBSCRIBED" if clicked else "SUBSCRIBE"; q=Image.new("RGBA",(560,150),(0,0,0,0)); e=ImageDraw.Draw(q); e.rounded_rectangle((6,6,554,144),69,fill=(70,76,88,255) if clicked else (226,30,38,255)); e.text((280,73),tx,font=font(LAT,74),fill=(255,255,255,255),anchor="mm"); q=q.resize((int(560*k)+2,int(150*k)+2),Image.BICUBIC); ov.alpha_composite(q,(int(OW/2-q.width/2),int(950-q.height/2)))
+            k=back((t-tb)/.35)*(1-.09*np.exp(-((t-E0-2.55)/.08)**2)); tx="SUBSCRIBED" if clicked else "SUBSCRIBE"; q=Image.new("RGBA",(560,150),(0,0,0,0)); e=ImageDraw.Draw(q); e.rounded_rectangle((6,6,554,144),69,fill=(70,76,88,255) if clicked else (226,30,38,255)); e.text((280,73),tx,font=font(LAT,74),fill=(255,255,255,255),anchor="mm"); q=q.resize((int(560*k)+2,int(150*k)+2),Image.BICUBIC); ov.alpha_composite(q,(int(OW/2-q.width/2),int(950-q.height/2)))
     im.alpha_composite(ov); im=im.convert("RGB")
     if t<.12: pass
-    left=w.TOTAL-t
+    left=cut.TOTAL-t
     if left<.4: im=Image.blend(Image.new("RGB",im.size),im,max(0,left/.4))
     return im
-def job(f): return draw(f,f"{W}/fr/{f:05d}.png").tobytes()
+def job(f): return draw(f,f"{W}/fr/{cut.MAP[f]:05d}.png").tobytes()
 if __name__=="__main__":
     if "--still" in sys.argv:
-        dr=os.environ.get("SRC","st")
         for s in sys.argv[sys.argv.index("--still")+1].split(","):
-            f=int(float(s)*w.FPS); src=f"{W}/fr/{f:05d}.png" if dr=="fr" else f"{W}/pv/{f//8:04d}.png"; draw(f//8*8 if dr!="fr" else f,src).save(f"{W}/ov/{float(s):06.2f}.png")
+            f=int(float(s)*cut.FPS); draw(f,f"{W}/fr/{cut.MAP[f]:05d}.png").save(f"{W}/ov/{float(s):06.2f}.png")
         sys.exit()
-    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{OW}x{OH}","-r",str(w.FPS),"-i","-","-i",f"{W}/mix.wav","-c:v","libx264","-preset","medium","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",sys.argv[1]],stdin=subprocess.PIPE)
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{OW}x{OH}","-r",str(cut.FPS),"-i","-","-i",f"{W}/mix.wav","-c:v","libx264","-preset","medium","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",sys.argv[1]],stdin=subprocess.PIPE)
     with ProcessPoolExecutor(4) as ex:
-        for i in range(0,w.NF,48):
-            for b in ex.map(job,range(i,min(w.NF,i+48))): p.stdin.write(b)
+        for i in range(0,cut.NF,48):
+            for b in ex.map(job,range(i,min(cut.NF,i+48))): p.stdin.write(b)
     p.stdin.close(); sys.exit(p.wait())

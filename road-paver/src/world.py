@@ -4,7 +4,7 @@ import json,os
 import numpy as np
 W=os.environ.get("WORK",".")
 FPS=24
-T=json.load(open(f"{W}/vo/timing.json"))
+T=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"shots3d.json")))   # shot lengths of the 3D render
 SH={s["name"]:(s["start"],s["end"]) for s in T["shots"]}
 ORDER=[s["name"] for s in T["shots"]]
 TOTAL=T["total"]; NF=int(TOTAL*FPS)

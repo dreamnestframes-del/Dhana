@@ -1,0 +1,80 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0,
+   "end": 11.339
+  },
+  {
+   "name": "explode",
+   "start": 11.339,
+   "end": 16.575
+  },
+  {
+   "name": "dosa",
+   "start": 16.575,
+   "end": 22.146
+  },
+  {
+   "name": "mix",
+   "start": 22.146,
+   "end": 30.051
+  },
+  {
+   "name": "truck",
+   "start": 30.051,
+   "end": 40.265
+  },
+  {
+   "name": "conveyor",
+   "start": 40.265,
+   "end": 44.009
+  },
+  {
+   "name": "auger",
+   "start": 44.009,
+   "end": 47.779
+  },
+  {
+   "name": "screed",
+   "start": 47.779,
+   "end": 55.043
+  },
+  {
+   "name": "bolted",
+   "start": 55.043,
+   "end": 63.617
+  },
+  {
+   "name": "hinge",
+   "start": 63.617,
+   "end": 71.844
+  },
+  {
+   "name": "slow",
+   "start": 71.844,
+   "end": 82.581
+  },
+  {
+   "name": "section",
+   "start": 82.581,
+   "end": 89.238
+  },
+  {
+   "name": "roller",
+   "start": 89.238,
+   "end": 96.608
+  },
+  {
+   "name": "reveal",
+   "start": 96.608,
+   "end": 103.384
+  },
+  {
+   "name": "end",
+   "start": 103.384,
+   "end": 108.978
+  }
+ ],
+ "total": 108.978
+}
