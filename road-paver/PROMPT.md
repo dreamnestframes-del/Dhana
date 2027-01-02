@@ -1,0 +1,131 @@
+# Dream Nest Frames: "இது எப்படி வேலை செய்யுது?" வீடியோ prompt
+
+**எப்படி use பண்றது:** கீழ இருக்குற *MASTER PROMPT*-ஐ முழுசா copy பண்ணுங்க. மேல இருக்குற 5 `[ ]` இடத்தை மட்டும் மாத்துங்க. Claude Code-ல paste பண்ணுங்க.
+Runway / Veo / Kling மாதிரி AI video tool-க்கு கடைசியில இருக்குற *SHOT PROMPT*-ஐ use பண்ணுங்க.
+
+---
+
+## 1. இந்த வீடியோ style எப்படி வேலை செய்யுது
+
+| கேள்வி | பதில் |
+|---|---|
+| **எந்த type animation?** | 3D technical explainer. Semi-realistic CGI: பொருள், வெளிச்சம், நிழல் நிஜம் மாதிரி; வடிவம் கொஞ்சம் simple. Cartoon இல்ல, live-action இல்ல. |
+| **ஏன் realistic-ஆ தெரியுது?** | ஒரே சூரிய வெளிச்சம் + நிஜ நிழல், paint மேல அழுக்கு/துரு, தரையில சின்ன கல், புல், புகை, தூரத்துல மங்கலா தெரியுற மலை, camera blur. |
+| **இடம்** | தமிழ்நாட்டு கிராமம்: வயல், பனை/தென்னை, செம்மண், ஓட்டு வீடு. பார்க்குறவங்களுக்கு "நம்ம ஊரு" உணர்வு. |
+| **Camera** | நிக்காம நகரும். வெட்டாம ஒரு இடத்துல இருந்து அடுத்த இடத்துக்கு பறந்து போகும். முக்கியமான பாகத்துக்கு close-up. |
+| **Story எப்படி?** | கேள்வி → வீட்டு உவமை → ஒரு problem → அதை solve பண்ற பாகம் → அடுத்த problem → அடுத்த பாகம் … → ரகசியம் → பெயர் கடைசியில. |
+| **எப்படி புரிய வைக்கிறது?** | 1) தெரிஞ்ச பொருளோட ஒப்பீடு 2) "இது இல்லனா என்ன ஆகும்?"னு தப்பான version-ஐ முதல்ல காட்டுறது 3) மூடியை தூக்கி உள்ள காட்டுறது 4) slow motion 5) குறுக்கு வெட்டு (cutaway). |
+| **Screen-ல என்ன காட்டணும்?** | 1–3 வார்த்தை label, பாகத்தை தொடுற கோடு, அம்பு, தரை/ரோடு மேல கலர் கோடு. சிவப்பு = தப்பு, பச்சை = சரி, மஞ்சள் = கவனி, நீலம் = பாகத்தோட பேரு. |
+| **வேகம்** | 2–4 செகண்டுக்கு ஒரு புது விஷயம். ஒரு வரியில ஒரே ஒரு idea. |
+| **முடிவு** | பெயர் reveal → அடுத்த வீடியோ teaser → Subscribe. |
+
+---
+
+## 2. MASTER PROMPT (copy from here)
+
+```text
+FILL THESE IN
+  TOPIC            : [எ.கா. borewell machine / lift / rice mill / JCB / water tank motor]
+  HOOK QUESTION    : [பார்த்த உடனே "அட, எப்படி?"னு தோணுற கேள்வி]
+  HOME ANALOGY     : [சமையலறை அல்லது கிராமத்து பொருள், எ.கா. தோசை, இஸ்திரி பெட்டி, கிணறு]
+  UNTOLD FACT      : [பலருக்கு தெரியாத ஒரு உண்மை. இல்லனா "நீயே கண்டுபிடி, source-ஓட சரிபார்"]
+  LENGTH           : [90–110 seconds]
+
+ROLE
+You are the director, 3D artist, technical writer and editor for the Tamil YouTube channel
+"Dream Nest Frames". Make one finished vertical explainer video about TOPIC.
+
+OUTPUT
+- One MP4, 9:16, 1080x1920, 24 fps, with Tamil voice-over, captions, sound effects and light music.
+- Build the 3D in Blender through code (bpy, Cycles). Keep the source so it can be re-rendered.
+
+ORIGINALITY
+- Write a new script and model a new machine, colours and location for every video.
+- If I attach a reference video, learn only its pacing, clarity and realism. Do not reuse its
+  footage, audio, sentences, analogies, machine design, label design, logo or name.
+- No real company logos.
+
+VISUAL STYLE (realistic 3D technical explainer)
+- Semi-realistic CGI with correct mechanical parts: tracks, bolts, hinges, hoses, louvres, seats.
+- Bevel every edge. Painted metal gets light dust and wear; steel is scratched; rubber is matte.
+- One warm low sun (about 30-35 degrees) with real shadows, a soft blue sky and thin clouds.
+- Setting: rural Tamil Nadu. Red soil, paddy, palmyra palms, tiled houses, hazy hills, windmills.
+- Foreground detail always: loose stones, grass blades, dust or steam where it is physically right.
+- Light motion blur, slight depth of field, filmic tone mapping. No cartoon outlines, no plastic look.
+- Motion must obey real physics. Calculate it; do not fake it by eye.
+
+CAMERA
+- Always moving slowly. Glide from one part to the next; hard-cut only for a new idea.
+- Eye level or slightly above, 24-34 mm. Keep the subject in the middle 60 % of the frame.
+- Keep the top 12 % and bottom 12 % free of important things (phone UI covers them).
+
+STORY STRUCTURE
+ 1. 0-10 s  HOOK. Start in the middle of the action, no intro, no logo. Show the strange thing,
+            then the contrast, then ask HOOK QUESTION. Put a big "?" on screen.
+ 2. ~5 s    PROMISE. Pull the machine apart in the air (exploded view): "பதில் உள்ள இருக்கு."
+ 3. ~12 s   ANALOGY. Act out HOME ANALOGY in 3D next to the machine, then turn it into the real thing.
+ 4. ~35 s   BUILD-UP. One part at a time, in the order the material or force travels.
+            For each part: the problem -> the part that solves it -> its name.
+ 5. ~10 s   WRONG WAY. Show what happens if the key part were made the obvious way. Let it fail visibly.
+ 6. ~20 s   SECRET. The real mechanism, close up, then again in slow motion with traced lines.
+            Put UNTOLD FACT here. This must be the most surprising moment.
+ 7. ~12 s   PROOF. Cut the ground or machine open and show the result from the side.
+ 8. ~10 s   NAME + CALL. Only now say the machine's name, link it to the viewer's daily life,
+            then subscribe.
+
+NARRATION
+- Simple spoken Tamil, as if telling a friend. Common English words (மெஷின், லாரி) are fine.
+- Max 12 words a sentence, one idea a sentence. Ask a small question every 15-20 s.
+- Say a technical word only after the viewer has seen what it does.
+- Each picture must show exactly what the voice is saying at that moment.
+- Check every number and claim. If something is exaggerated to be visible, keep the direction true.
+
+ON-SCREEN GRAPHICS
+- Label = dark rounded card, Tamil big, English small, colour bar on the left, line + dot that
+  stays attached to the moving part. 1-3 words. Max 2 labels at once, 1.5-3 s each.
+- Colour code: blue = part name, amber = look here, red = problem, green = solved.
+- Arrows for force or flow. Trace lines on the ground or path when comparing two motions.
+- Captions: big white Tamil with dark outline, lower third, max ~23 characters a line.
+
+BRANDING (small, natural, never covering the action)
+- Small "Dream Nest Frames" mark at low opacity, top-left, through the video.
+- The name also lives inside the world: painted on the machine, a lorry side, a roadside board.
+- Full logo only on the last 5 seconds, with a Subscribe button.
+
+SOUND
+- Voice clearly on top. Machine hum follows its speed. Soft whoosh on camera moves, pop on labels,
+  metal clank on "wrong", bell on "solved". Light original music, ducked under the voice.
+
+WORKFLOW
+ 1. Show me the facts you verified and the script with timings.
+ 2. Generate the voice first; time every shot to it.
+ 3. Render one still per shot. Fix floating parts, wrong directions, clipped text, empty frames.
+ 4. Render a small, fast preview of the whole film and check the motion.
+ 5. Render final, add graphics and sound, then watch frames from the finished MP4 before delivery.
+```
+
+---
+
+## 3. SHOT PROMPT (AI video tool-க்கு, ஒரு shot-க்கு ஒண்ணு)
+
+```text
+Vertical 9:16 semi-realistic 3D technical animation, Blender Cycles look. [MACHINE, its colours]
+[ACTION in one sentence] on a red-soil village roadside in Tamil Nadu, paddy fields, palmyra palms,
+tiled houses and hazy hills behind. Warm low sunlight, real shadows, dusty painted metal, scratched
+steel, small loose stones in the foreground. Camera [slow glide left to right / push in to the PART /
+low side view], 28 mm, slight depth of field, light motion blur. Mechanically correct, 8 seconds.
+No text, no logos, no people, no cartoon style.
+```
+
+Label, தமிழ் எழுத்து, channel பேரு இதையெல்லாம் AI tool-ல கேட்காதீங்க, எழுத்து தப்பா வரும். Edit பண்ணும்போது CapCut / Premiere-ல சேருங்க.
+
+---
+
+## 4. இந்த வீடியோல prompt எப்படி நிரப்பப்பட்டது
+
+| | |
+|---|---|
+| TOPIC | ரோடு போடுற மெஷின் (road paver) |
+| HOOK QUESTION | கோணலான தரை மேல ஓடுற மெஷின், எப்படி சமமான ரோடு போடுது? |
+| HOME ANALOGY | தோசை மாவு, இஸ்திரி பெட்டி, படகு |
+| UNTOLD FACT | கீல் உயரம் மாறினாலும், ஸ்க்ரீட் அந்த உயரத்துக்கு வர கை நீளத்தை போல சுமார் 5 மடங்கு தூரம் ஆகும் |
