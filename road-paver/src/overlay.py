@@ -34,14 +34,14 @@ LAB=[
  (st("mix",4.7),en("mix",-.1),"ஆறினா இறுகிடும்","COLD = STUCK",RED,FX(w.HEAP+[.1,-.3,.5]),(.5,.80)),
  (TR0+.8,TR0+2.6,"தொட்டி","HOPPER",BLU,ML((1.9,-1.25,1.2)),(.36,.80)),
  (TR0+3.7,TR0+5.25,"மெஷின் தள்ளுது","MACHINE PUSHES LORRY",GRN,ML((3.13,-.95,.5)),(.5,.80)),
- (TR0+5.4,TR1-.1,"நின்னா தழும்பு","STOP = MARK",RED,ML((1.35,-1.05,.1)),(.5,.80)),
+ (TR0+5.4,TR1-.1,"நின்னா தழும்பு","STOP = MARK",RED,ML((2.75,-1.45,.0)),(.5,.80)),
  (st("conveyor",.5),en("conveyor",-.1),"கன்வேயர்","CONVEYOR",BLU,ML((.3,-.3,.72)),(.5,.80)),
  (st("auger",.4),en("auger",-.05),"ஆகர்","AUGER",BLU,ML((-1.98,-1.1,.55)),(.5,.79)),
  (st("screed",.25),st("screed",1.5),"ஸ்க்ரீட்","SCREED",BLU,ML((-2.6,-1.9,.3)),(.5,.79)),
  (st("screed",2.55),en("screed",-.1),"சூடு + அதிர்வு","HEAT + VIBRATION",AMB,ML((-2.6,-.9,.45)),(.5,.79)),
  (st("bolted",.9),st("bolted",3.0),"இறுக்கி போல்ட்","BOLTED SOLID",RED,ML((-1.7,-1.3,.97)),(.5,.79)),
  (st("bolted",4.0),en("bolted",-.1),"மேடு = மேடு","BUMP COPIES BUMP",RED,lambda t:np.array([w.mx(t)-4.4,-1.9,float(w.mat_top(w.mx(t)-4.4,"rigid",w.mx(sst("bolted"))-2.2))]),(.5,.79)),
- (st("hinge",1.3),st("hinge",3.75),"ஒரே ஒரு கீல்","ONE HINGE, LIKE A DOOR",AMB,ML((.75,-1.47,.66)),(.5,.79)),
+ (st("hinge",1.3),st("hinge",2.95),"ஒரே ஒரு கீல்","ONE HINGE, LIKE A DOOR",AMB,ML((.75,-1.47,.66)),(.5,.79)),
  (st("hinge",4.2),en("hinge",-.1),"மிதக்குது!","IT FLOATS",GRN,plate,(.45,.79)),
  (st("slow",.6),st("slow",2.6),"கீல் ஏறுது","HINGE GOES UP",AMB,ML((.75,-1.47,.66)),(.70,.80)),
  (st("slow",3.2),st("slow",5.8),"5 கை நீளம் தாமதம்","LAGS 5 ARM-LENGTHS",GRN,plate,(.45,.79)),
@@ -176,7 +176,7 @@ if __name__=="__main__":
         for s in sys.argv[sys.argv.index("--still")+1].split(","):
             f=int(float(s)*cut.FPS); draw(f,f"{W}/fr/{cut.MAP[f]:05d}.png").save(f"{W}/ov/{float(s):06.2f}.png")
         sys.exit()
-    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{OW}x{OH}","-r",str(cut.FPS),"-i","-","-i",f"{W}/mix.wav","-c:v","libx264","-preset","medium","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",sys.argv[1]],stdin=subprocess.PIPE)
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{OW}x{OH}","-r",str(cut.FPS),"-i","-","-i",f"{W}/mix.wav","-c:v","libx264","-preset","fast","-crf","24","-maxrate","7M","-bufsize","14M","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",sys.argv[1]],stdin=subprocess.PIPE)
     with ProcessPoolExecutor(4) as ex:
         for i in range(0,cut.NF,48):
             for b in ex.map(job,range(i,min(cut.NF,i+48))): p.stdin.write(b)
