@@ -716,4 +716,4 @@ if __name__=="__main__":
         for f in range(st,en,step):
             p=f"{W}/{os.environ.get('OUT','fr')}/{f:05d}.png"
             if os.path.exists(p): continue
-            t0=time.time(); frame(f,p); print(f,round(time.time()-t0,2),flush=True)
+            t0=time.time(); q=p[:-4]+f".part{st}.png"; frame(f,q); os.replace(q,p); print(f,round(time.time()-t0,2),flush=True)

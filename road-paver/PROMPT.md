@@ -16,7 +16,7 @@ Runway / Veo / Kling மாதிரி AI video tool-க்கு கடைச�
 | **Story எப்படி?** | கேள்வி → வீட்டு உவமை → ஒரு problem → அதை solve பண்ற பாகம் → அடுத்த problem → அடுத்த பாகம் … → ரகசியம் → பெயர் கடைசியில. |
 | **எப்படி புரிய வைக்கிறது?** | 1) தெரிஞ்ச பொருளோட ஒப்பீடு 2) "இது இல்லனா என்ன ஆகும்?"னு தப்பான version-ஐ முதல்ல காட்டுறது 3) மூடியை தூக்கி உள்ள காட்டுறது 4) slow motion 5) குறுக்கு வெட்டு (cutaway). |
 | **Screen-ல என்ன காட்டணும்?** | 1–3 வார்த்தை label, பாகத்தை தொடுற கோடு, அம்பு, தரை/ரோடு மேல கலர் கோடு. சிவப்பு = தப்பு, பச்சை = சரி, மஞ்சள் = கவனி, நீலம் = பாகத்தோட பேரு. |
-| **வேகம்** | வேகமா + தெளிவா. ~80 செகண்ட். 2–3 செகண்டுக்கு ஒரு புது விஷயம். சின்ன வாக்கியம், வாக்கியத்துக்கு நடுவுல கிட்டத்தட்ட இடைவெளியே இல்ல. |
+| **வேகம்** | வேகமா + தெளிவா. 2:30–2:45 நிமிஷம். 2–3 செகண்டுக்கு ஒரு புது விஷயம். சின்ன வாக்கியம், வாக்கியத்துக்கு நடுவுல கிட்டத்தட்ட இடைவெளியே இல்ல. |
 | **முடிவு** | பெயர் reveal → அடுத்த வீடியோ teaser → Subscribe. |
 
 ---
@@ -29,14 +29,14 @@ FILL THESE IN
   HOOK QUESTION    : [பார்த்த உடனே "அட, எப்படி?"னு தோணுற கேள்வி]
   HOME ANALOGY     : [சமையலறை அல்லது கிராமத்து பொருள், எ.கா. தோசை, இஸ்திரி பெட்டி, கிணறு]
   UNTOLD FACT      : [பலருக்கு தெரியாத ஒரு உண்மை. இல்லனா "நீயே கண்டுபிடி, source-ஓட சரிபார்"]
-  LENGTH           : [70–85 seconds]
+  LENGTH           : [2:30–2:45 minutes. Never shorten it by dropping steps]
 
 ROLE
 You are the director, 3D artist, technical writer and editor for the Tamil YouTube channel
 "Dream Nest Frames". Make one finished vertical explainer video about TOPIC.
 
 OUTPUT
-- One MP4, 9:16, 1080x1920, 30 fps, with Tamil voice-over, captions, sound effects and light music.
+- One MP4, 9:16, 1080x1920, 24 fps, with Tamil voice-over, captions, sound effects and light music.
 - Build the 3D in Blender through code (bpy, Cycles). Keep the source so it can be re-rendered.
 
 ORIGINALITY
@@ -65,19 +65,25 @@ PACE (fast and clear, never boring)
 - Speed up by cutting words first, and only then by speeding up the voice.
 - Speed-ramp (about 2x) the camera between shots. Spend the saved time on the SECRET, not on travel.
 
-STORY STRUCTURE
- 1. 0-8 s   HOOK. Start in the middle of the action, no intro, no logo. Show the strange thing,
-            then the contrast, then ask HOOK QUESTION. Put a big "?" on screen.
- 2. ~4 s    PROMISE. Pull the machine apart in the air (exploded view): "பதில் உள்ள இருக்கு."
- 3. ~10 s   ANALOGY. Act out HOME ANALOGY in 3D next to the machine, then turn it into the real thing.
- 4. ~18 s   BUILD-UP. One part at a time, in the order the material or force travels.
-            For each part: the problem -> the part that solves it -> its name.
- 5. ~6 s    WRONG WAY. Show what happens if the key part were made the obvious way. Let it fail visibly.
- 6. ~14 s   SECRET. The real mechanism, close up, then again in slow motion with traced lines.
-            Put UNTOLD FACT here. This must be the most surprising moment.
- 7. ~10 s   PROOF. Cut the ground or machine open and show the result from the side.
- 8. ~9 s    NAME + CALL. Only now say the machine's name, link it to the viewer's daily life,
-            then subscribe.
+STORY STRUCTURE (about 29 short shots; every step gets its own shot)
+ 1. 0-8 s     HOOK. Start in the middle of the action, no intro, no logo. Show the strange thing,
+              then the contrast, then ask HOOK QUESTION. Put a big "?" on screen.
+ 2. ~12 s     ANALOGY. Act out HOME ANALOGY in 3D beside the machine, then turn it into the real thing.
+ 3. ~8 s      WHY IT IS HARD. What goes wrong with time, heat, weight... and why doing it by hand fails.
+ 4. ~55 s     BUILD THE MACHINE PART BY PART, in the order the material or force travels.
+              The parts fly in and lock together. For EACH part run this loop:
+                a) show the new problem the last part left (red label, red hatched "empty" zone)
+                b) bring in the part that solves it and show it working (green)
+                c) only then say its name (blue label)
+ 5. ~10 s     TWO CONDITIONS. Same part, wrong setting vs right setting (cold tears / hot is smooth).
+ 6. ~6 s      WRONG WAY. Make the key part the obvious way and let it fail visibly.
+ 7. ~7 s      SECOND ANALOGY. A tool everybody knows that already solves this.
+ 8. ~28 s     SECRET. The real mechanism close up, why it works, then slow motion with traced lines.
+              Put UNTOLD FACT here. This must be the most surprising moment.
+ 9. ~16 s     PROOF. Cut it open from the side, show what is still not perfect, and how that is fixed.
+10. ~9 s      NAME. Repeat the hook picture, now understood. Only now say the machine's name,
+              link it to daily life, finish with a time-lapse.
+11. ~10 s     NEXT VIDEO + CALL. Show the next machine doing something odd, ask "why?", then subscribe.
 
 NARRATION
 - Simple spoken Tamil, as if telling a friend. Common English words (மெஷின், லாரி) are fine.
