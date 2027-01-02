@@ -40,14 +40,14 @@ def mat(name,c,rough=.5,metal=0,c2=None,scale=6,bump=0,dirt=0,emit=None,coat=0,b
     return m
 M=dict(
  body=mat("body",(.72,.125,.018),.34,dirt=.45,coat=.35), cream=mat("cream",(.78,.72,.58),.38,dirt=.4,coat=.25),
- teal=mat("teal",(.012,.20,.27),.34,dirt=.45,coat=.35), dark=mat("dark",(.028,.03,.034),.55,dirt=.5),
+ teal=mat("teal",(.012,.20,.27),.34,dirt=.45,coat=.35), plate=mat("plate",(.012,.20,.27),.34,dirt=.45,coat=.35), cement=mat("cement",(.25,.245,.235),.5,c2=(.17,.168,.162),scale=5,bump=.35,bscale=30), dark=mat("dark",(.028,.03,.034),.55,dirt=.5),
  black=mat("black",(.012,.012,.013),.6), rubber=mat("rubber",(.022,.021,.02),.85,bump=.3,scale=10,dirt=.6),
  steel=mat("steel",(.56,.57,.58),.28,1,c2=(.30,.29,.28),scale=7), worn=mat("worn",(.30,.30,.31),.42,.8,dirt=.5),
  seat=mat("seat",(.035,.03,.028),.6), glass=mat("glass",(.03,.045,.05),.06,coat=1), red=mat("red",(.75,.015,.01),.35,emit=((1,.03,.01),.5)),
  lamp=mat("lamp",(1,.45,.05),.3,emit=((1,.4,.03),2.5)), hot=mat("hot",(.9,.15,.02),.5,emit=((1,.16,.015),1.7)),
  asphalt=mat("asphalt",(.021,.021,.023),.72,c2=(.055,.055,.058),scale=45,bump=.45,bscale=70,lo=.5,hi=.68),
  chunk=mat("chunk",(.014,.0135,.014),.48,c2=(.04,.037,.035),scale=9),
- warm=mat("warm",(.014,.0125,.012),.5,c2=(.12,.034,.012),scale=4.5,lo=.53,hi=.72),
+ warm=mat("warm",(.014,.0125,.012),.5,c2=(.42,.085,.012),scale=4.5,lo=.50,hi=.70),
  gravel=mat("gravel",(.40,.37,.33),.95,c2=(.27,.245,.215),scale=3,bump=.5,bscale=24),
  stone=mat("stone",(.47,.44,.40),.9,c2=(.25,.235,.22),scale=2.0),
  wood=mat("wood",(.25,.115,.045),.6,c2=(.12,.05,.02),scale=9), iron=mat("iron",(.02,.02,.022),.36,.6),
@@ -163,7 +163,7 @@ def flush():      # touch only what changed: untouched objects keep their BVH
 def gz(x,y):
     a=np.abs(y); k=np.clip((3.6-a)/1.2,0,1); k=k*k*(3-2*k)
     return w.h(x)*k-.03*(1-k)+.05*np.sin(x*.9+y*1.7)*np.clip((a-3)/2,0,1)
-CUT=-w.HALF-.01; x0,x1=-32,76; cx=w.SEC_X
+CUT=-w.HALF-.01; x0,x1=-32,104; cx=w.SEC_X
 def terr(xa,xb,ya,yb,d=.13,dy=.13):
     X,Y=np.meshgrid(np.linspace(xa,xb,int((xb-xa)/d)+1),np.linspace(ya,yb,max(2,int((yb-ya)/dy)+1)),indexing="ij"); return grid(X,Y,gz(X,Y),"ground")
 PL,PR=cx-7.5,cx+7.5
@@ -179,8 +179,8 @@ for X_ in(PL,PR): box((X_,(-9+CUT)/2,-.65),(.02,9+CUT,1.24),"soilcut",pit,0)
 # stones
 def scat(n,xa,xb,ya,yb,s0,s1,m="stone"):
     x=rng.uniform(xa,xb,n); y=rng.uniform(ya,yb,n); s=s0+(s1-s0)*rng.random(n)**3; return rocks(np.c_[x,y,gz(x,y)+s*.2],s,m)
-scat(2600,-14,66,1.8,3.3,.012,.05); scat(4200,-14,66,-1.85,1.85,.008,.022)
-scat(1500,-14,PL,-3.3,-1.9,.012,.055); scat(1000,PR,66,-3.3,-1.9,.012,.055); N_near=scat(700,PL,PR,-3.3,-1.95,.012,.055)
+scat(3400,-14,96,1.8,3.3,.012,.05); scat(5600,-14,96,-1.85,1.85,.008,.022)
+scat(1500,-14,PL,-3.3,-1.9,.012,.055); scat(1500,PR,96,-3.3,-1.9,.012,.055); N_near=scat(700,PL,PR,-3.3,-1.95,.012,.055)
 scat(900,-14,PL,-5,-3,.008,.03)
 # blades
 def blades(n,xa,xb,ya,yb,H,wd,m,rowy=0,lean=.35):
@@ -189,8 +189,8 @@ def blades(n,xa,xb,ya,yb,H,wd,m,rowy=0,lean=.35):
     a=rng.uniform(0,6.28,n); H=H*rng.uniform(.5,1.25,n); l=rng.normal(0,lean,(n,2))*H[:,None]; z=gz(x,y)-.02; c,s=np.cos(a)*wd,np.sin(a)*wd
     V=np.stack([np.c_[x-c,y-s,z],np.c_[x+c,y+s,z],np.c_[x+c*.6+l[:,0]*.4,y+s*.6+l[:,1]*.4,z+H*.6],np.c_[x-c*.6+l[:,0]*.4,y-s*.6+l[:,1]*.4,z+H*.6],np.c_[x+l[:,0],y+l[:,1],z+H]],1).reshape(-1,3)
     I=np.arange(n)[:,None]*5; F=np.concatenate([I+[0,1,2],I+[0,2,3],I+[3,2,4]]); return mesh("blades",V,F,m)
-blades(26000,-14,70,4.9,7.6,.20,.012,"grass"); blades(9000,-14,PL,-8.6,-5.2,.17,.010,"grass"); blades(6500,PR,66,-8.6,-5.2,.17,.010,"grass"); B_near=blades(4200,PL,PR,-8.6,-5.3,.16,.010,"grass")
-blades(70000,-20,80,8,22,.62,.022,"paddy",.28); blades(30000,-30,95,22,48,.62,.05,"paddy",.5)
+blades(34000,-14,98,4.9,7.6,.20,.012,"grass"); blades(9000,-14,PL,-8.6,-5.2,.17,.010,"grass"); blades(9500,PR,96,-8.6,-5.2,.17,.010,"grass"); B_near=blades(4200,PL,PR,-8.6,-5.3,.16,.010,"grass")
+blades(86000,-20,106,8,22,.62,.022,"paddy",.28); blades(30000,-30,95,22,48,.62,.05,"paddy",.5)
 # bund
 X,Y=np.meshgrid(np.linspace(-30,95,120),np.linspace(7,8.2,8),indexing="ij"); grid(X,Y,.22*np.sin((Y-7)/1.2*np.pi)-.03+.02*np.sin(X*3),"ground")
 # palmyra palms
@@ -237,7 +237,7 @@ _far=[]
 hill(330,62,(.21,.29,.37),3); hill(255,34,(.13,.20,.19),5)
 h3=hill(300,58,(.20,.28,.36),11); h3.rotation_euler=(0,0,-math.pi/2); h3.location=(120,0,0); h4=hill(215,26,(.13,.20,.18),12); h4.rotation_euler=(0,0,-math.pi/2); h4.location=(100,0,0)
 for i in range(44):   # far end of the road, both sides
-    x=rng.uniform(74,230); sd=-1 if i%2 else 1; y=sd*rng.uniform(9,16 if i<16 else 75); k=rng.uniform(.8,1.25)
+    x=rng.uniform(104,250); sd=-1 if i%2 else 1; y=sd*rng.uniform(9,16 if i<16 else 75); k=rng.uniform(.8,1.25)
     if i%3: inst(TR,(x,y,-.1),k); inst(CR[i%3],(x,y,7.35*k),k*1.25,rng.uniform(0,6))
     else: inst(TK,(x,y,-.1),k); inst(TT[i%2],(x,y,-.1),k,rng.uniform(0,6))
 blades(26000,70,190,7,40,.75,.06,"paddy",.6); blades(26000,68,190,-45,-8,.75,.06,"paddy",.6)
@@ -250,7 +250,7 @@ for x,y,s in((-38,150,1),(2,165,1.05),(37,148,.95),(70,160,1.1),(112,150,1)):
 # cones + board
 def cone(x,y):
     e=empty("cone",(x,y,float(gz(np.array(x),np.array(y))))); box((0,0,.02),(.34,.34,.04),"black",e,.01); cyl((0,0,.04),(0,0,.56),.125,"cone",e,16,.03); cyl((0,0,.24),(0,0,.36),.083,"white",e,16,.058); return e
-for i in range(20): cone(-11+i*4.1,3.55+.1*math.sin(i*3))
+for i in range(28): cone(-11+i*4.1,3.55+.1*math.sin(i*3))
 from PIL import Image,ImageDraw,ImageFont
 def sign(fn,top,bot,bg,fg=(255,255,255)):
     im=Image.new("RGB",(1024,512),bg); d=ImageDraw.Draw(im); d.rounded_rectangle((14,14,1009,497),30,outline=fg,width=9)
@@ -263,7 +263,7 @@ def board(x,y,s=1.,rz=0.):
     o=mesh("sg",[(-1.1*s,0,1.15*s),(1.1*s,0,1.15*s),(1.1*s,0,2.25*s),(-1.1*s,0,2.25*s)],[(0,1,2,3)],ms,e); uv=o.data.uv_layers.new()
     for l,c in zip(uv.data,((0,0),(1,0),(1,1),(0,1))): l.uv=c
     box((0,.03,1.7*s),(2.24*s,.04,1.14*s),"steel",e,.01)
-for x in(1.5,15.5,24,37.5,50,58): board(x,4.6,1.,-.12)
+for x in(1.5,15.5,24,37.5,50,58,70,84): board(x,4.6,1.,-.12)
 
 # ============ the machine (own design: burnt-orange / cream / deep teal)
 ROOT=empty("machine")
@@ -381,12 +381,13 @@ SX0,SX1=-2.28,-2.98
 def scr(x,z): return q(x,z)
 prism([scr(a,b) for a,b in((SX0,.10),(SX0-.06,.0),(SX1,.0),(SX1,.035),(SX0+.02,.14))],-w.HALF,w.HALF,"steel",TW,.0)
 LID=empty("lid",(0,0,0),TW)
-prism([scr(a,b) for a,b in((SX0,.12),(SX1,.04),(SX1,.34),(SX1+.06,.40),(SX0,.40))],-w.HALF,w.HALF,"teal",TW,.018)
+prism([scr(a,b) for a,b in((SX0,.12),(SX1,.04),(SX1,.34),(SX1+.06,.40),(SX0,.40))],-w.HALF,w.HALF,"plate",TW,.018)
 box((-2.63-HX,0,.415-HZ),(.66,3.7,.025),"worn",LID,.008); box((-3.10-HX,0,.20-HZ),(.26,3.7,.03),"worn",TW,.008)
 for y in(-1.3,-.45,.45,1.3): tube([(-2.75-HX,y-.1,.43-HZ),(-2.75-HX,y-.1,.49-HZ),(-2.75-HX,y+.1,.49-HZ),(-2.75-HX,y+.1,.43-HZ)],.012,"steel",LID); box((-2.45-HX,y,.47-HZ),(.16,.22,.10),"cream",LID)
+EP=[empty('ep',(0,0,0),TW) for _ in(0,1)]
 for s in(-1,1):
-    prism([scr(a,b) for a,b in((-2.05,.03),(-3.05,.03),(-3.05,.38),(-2.9,.50),(-2.2,.50),(-2.05,.36))],s*(w.HALF+.0),s*(w.HALF+.05),"teal",TW,.015); box((-2.55-HX,s*(w.HALF+.03),.02-HZ),(1.06,.09,.04),"steel",TW,.01)
-    text("DNF",(-2.55-HX,s*(w.HALF+.056),.27-HZ),.17,"cream",TW,(math.pi/2,0,0 if s<0 else math.pi))
+    prism([scr(a,b) for a,b in((-2.05,.03),(-3.05,.03),(-3.05,.38),(-2.9,.50),(-2.2,.50),(-2.05,.36))],s*(w.HALF+.0),s*(w.HALF+.05),"plate",EP[(s+1)//2],.015); box((-2.55-HX,s*(w.HALF+.03),.02-HZ),(1.06,.09,.04),"steel",EP[(s+1)//2],.01)
+    text("DNF",(-2.55-HX,s*(w.HALF+.056),.27-HZ),.17,"cream",EP[(s+1)//2],(math.pi/2,0,0 if s<0 else math.pi))
     tube([(-2.8-HX,s*1.6,.42-HZ),(-2.8-HX,s*1.6,1.0-HZ)],.02,"dark",TW); box((-2.8-HX,s*1.6,1.06-HZ),(.12,.30,.16),"cream",TW,.02,(0,-.5,0))
     for k in range(6): box((-2.86-HX,s*1.6-.1+.1*(k%3),(1.07+.05*(k//3))-HZ),(.03,.04,.03),["red","lamp","white"][k%3],TW,.004,(0,-.5,0))
     box((-3.24-HX,s*1.7,.20-HZ),(.02,.22,.035),"red",TW,.004)
@@ -466,6 +467,48 @@ mound(44,44,1.05,.95,hf,"warm",HP_hot,2600,.036,"hot"); mound(44,44,1.05,.95,hf,
 for m in("HP",): pass
 warm=M["warm"].node_tree.nodes["Principled BSDF"]
 
+# ---- shovel + hand-spread patch
+SHV=empty("shovel"); cyl((0,-.05,.05),(0,-1.25,1.0),.022,"wood",SHV,10); cyl((-.10,-1.27,1.01),(.10,-1.27,1.01),.02,"wood",SHV,8)
+_u,_v=np.meshgrid(np.linspace(-1,1,9),np.linspace(0,1,8),indexing="ij"); _o=grid(_u*.15*(1-.25*_v**3),_v*.34,.035*_u**2+.02*_v**2,"steel",SHV); _o.modifiers.new("s","SOLIDIFY").thickness=.006
+SHL=empty("shl",(0,.17,.03),SHV); mound(16,16,.13,.14,lambda U,V:np.where(U**2+V**2<1,.10*(1-np.clip(U**2+V**2,0,1)),-.02),"chunk",SHL,160,.022,"sl")
+PAT=empty("patch",w.HEAP+np.array([-1.75,-.05,.0])); mound(34,34,.85,.72,lambda U,V:np.where(U**2+V**2<1,.10*(1-np.clip(U**2+V**2,0,1)**3)+.035*np.sin(U*13+1)*np.cos(V*11),-.1),"chunk",PAT,900,.03,"pat")
+# ---- mason's slab: wet cement, timber form, straight-edge
+BS=empty("slab",w.BSET); BLX,BLY=1.75,.78
+for s in(-1,1): box((0,s*(BLY+.03),.07),(2*BLX+.2,.05,.20),"wood",BS,.008); box((s*(BLX+.05),0,.07),(.05,2*BLY+.1,.20),"wood",BS,.008)
+for s in(-1,1):
+    for x in(-1.2,0,1.2): box((x,s*(BLY+.08),.06),(.05,.05,.30),"wood",BS,.006)
+CU,CVv=np.meshgrid(np.linspace(-BLX,BLX,150),np.linspace(-BLY,BLY,60),indexing="ij"); CEM=grid(CU,CVv,CU*0+.15,"cement",BS)
+_hump=.085*np.exp(-((CU-.15)**2+(CVv+.1)**2)/.05)+.075*np.exp(-((CU-1.05)**2+(CVv-.25)**2)/.06)-.085*np.exp(-((CU-.62)**2+(CVv+.25)**2)/.05)-.07*np.exp(-((CU+.45)**2+(CVv-.2)**2)/.05)+.07*np.exp(-((CU+.9)**2+(CVv+.15)**2)/.05)+.018*np.sin(CU*9+CVv*6)*np.cos(CVv*13)
+PLK=empty("plank",(0,0,.155),BS); box((0,0,.07),(.06,2*BLY+.34,.14),"wood",PLK,.008)
+for s in(-1,1): cyl((0,s*.45,.13),(-.16,s*.45,.42),.018,"wood",PLK,8); cyl((-.16,s*.45-.09,.42),(-.16,s*.45+.09,.42),.02,"wood",PLK,8)
+# bag + bricks as set dressing
+for i in range(7): box((-2.15+.0*(i%2),-.35+.24*(i%3),.06+.1*(i//3)),(.20,.22,.09),"brick",BS,.01)
+def plankx(t): return -BLX+.15+(2*BLX-.30)*float(E((rel(t,"board")-1.6)/(S["board"][1]-S["board"][0]-2.0)))
+def cement(px):
+    k=np.clip((px-CU)/.10,0,1); front=np.exp(-((CU-px-.10)/.085)**2)*(CU>px-.02)*(.055+.03*np.sin(CVv*9+px*5))*min(1,max(0,(px+BLX-.15)*2.5)); return .155+1.5*_hump*(1-k)+front
+# ---- rough, un-pressed bed left by the auger
+LU,LV=np.meshgrid(np.linspace(0,1,70),np.linspace(-1,1,70),indexing="ij"); LBED=grid(LU,LV,LU*0,"chunk",None); nl=5200; lr=rng.uniform(0,1,(3,nl)); LBR=rocks(np.zeros((nl,3)),rng.uniform(.016,.042,nl),"chunk",None,.9); _LB=np.empty(nl*36,np.float32); LBR.data.vertices.foreach_get("co",_LB); _LB=_LB.reshape(nl,12,3)
+def loosebed(xa,xb):
+    def f(x,v):
+        y=v*(w.HALF+.10); e=np.clip((1-np.abs(v))/.13,0,1); ed=np.clip((x-xa)/.3,0,1); return x,y,w.h(x)-.02+e*ed*(.36+.055*np.sin(x*5.1+y*2.2)+.05*np.sin(y*4.3-x*2.0)+.03*np.sin(x*11+y*7))
+    sset(LBED,np.stack(f(xa+(xb-xa)*LU,LV),-1)); xr=xa+lr[0]*3.2; x,y,z=f(xr,lr[1]*2-1); V=_LB+np.stack([x,y,z],-1)[:,None]; V[(x>xb)|(z<w.h(x)+.01)]-=[0,0,4]; sset(LBR,V)
+# ---- torn patches behind a cold plate
+TEAR=[]; _c0=w.mx(w.SH["cold"][0])-3.0; _c1=w.mx(w.SH["cold"][1])-3.05
+for i in range(13):
+    x=_c0+.1+(_c1-_c0-.2)*((i*.618)%1); y=-1.45+2.9*((i*.414+.1)%1); e=empty("tear",(x,y,float(w.mat_top(x))+.004)); TEAR.append((e,x)); th0=np.linspace(0,6.283,26); q=rng.uniform(0,6,4); rr0=rng.uniform(.13,.27)*(1+.30*np.sin(th0*3+q[0])+.22*np.sin(th0*5+q[1]))
+    V=[(0,0,0)]+[(r*1.25*math.cos(a),r*.8*math.sin(a),0) for r,a in zip(rr0,th0)]; mesh("tr",V,[(0,k,k+1) for k in range(1,26)],"gravel",e)
+    a=rng.uniform(0,6.283,70); r=np.interp(a,th0,rr0)*rng.uniform(.85,1.2,70); rocks(np.c_[r*1.25*np.cos(a),r*.8*np.sin(a),0*a+.012],rng.uniform(.014,.036,70),"chunk",e,.8)
+# ---- mixer drum for the teaser lorry
+DRM=empty("drum",(.35,0,1.95),LO); DRM.rotation_euler=(0,.17,0); DSP=empty("dsp",(0,0,0),DRM)
+_dz=np.array([0,.25,.9,1.7,2.5,3.1,3.45]); _dr=np.array([.50,.66,.98,1.12,1.0,.66,.40]); _s=np.linspace(0,3.45,40); _r=np.interp(_s,_dz,_dr)
+for _ in range(3): _r[1:-1]=(_r[:-2]+2*_r[1:-1]+_r[2:])/4
+_S,_T=np.meshgrid(_s,np.linspace(0,2*np.pi,49),indexing="ij"); _R=np.repeat(_r[:,None],49,1); grid(_S,_R*np.cos(_T),_R*np.sin(_T),"cream",DSP)
+for o0 in(0,2.094,4.189): _a=_s/3.45*6.3+o0; tube(np.c_[_s,(_r+.005)*np.cos(_a),(_r+.005)*np.sin(_a)],.055,"body",DSP,6,.02)
+mesh("dcap",[(0.0,.5*math.cos(a),.5*math.sin(a)) for a in np.arange(24)*.2618],[tuple(range(24))],"black",DSP)
+for x in(.55,3.3):
+    for s in(-1,1): cyl((x,s*.55,.85),(x+.1,s*.45,1.45),.06,"dark",DRM.parent,8).parent=DRM; 
+CHU=empty("chute",(0,0,0),LO); tube([(.25,0,1.45),(-.15,0,1.15),(-.55,0,.95)],.20,"steel",CHU,8,.10); prism([(.0,2.75),(.35,2.55),(.30,2.2),(-.05,2.25)],-.35,.35,"maroon",CHU,.02)
+
 # ============ steam cards
 def steam_mat(seed):
     m=bpy.data.materials.new("steam"); nt=m.node_tree; N=nt.nodes; L=nt.links; N.clear(); o=N.new("ShaderNodeOutputMaterial"); mx=N.new("ShaderNodeMixShader"); tr=N.new("ShaderNodeBsdfTransparent"); em=N.new("ShaderNodeEmission"); em.inputs[0].default_value=(.92,.90,.86,1); em.inputs[1].default_value=.75
@@ -489,111 +532,159 @@ sl=bpy.data.lights.new("sun","SUN"); sl.energy=4.6; sl.angle=.012; sl.color=(1,.
 cd=bpy.data.cameras.new("cam"); cam=bpy.data.objects.new("cam",cd); col.objects.link(cam); sc.camera=cam; cd.sensor_fit="HORIZONTAL"; cd.sensor_width=24; cd.clip_end=900; cd.clip_start=.05; cd.dof.use_dof=True; cd.dof.aperture_fstop=3.2
 
 # ============ per-frame state
-E=w.ease; S=w.SH
+E=w.ease; S=w.SH; IX=w.ORDER.index
 def rel(t,n): return t-S[n][0]
-LAYER=dict(t0=S["roller"][0]+4.3,t1=S["roller"][1]-.35)   # second layer sweep
-def rollx(t): return cx-7.5+ (t-S["roller"][0])*3.3
+def near(c,names): return c in names
+LSW=(S["layers"][0]+.9,S["layers"][1]-.5)                   # second-layer pass
+def layx(t): e=(t-LSW[0])/(LSW[1]-LSW[0]); return cx-6.0+12.*min(1.35,max(-.1,e))      # screed edge during that pass
+def rollx(t): return cx-7.0+max(0,t-S["roller"][0])*3.0
+def sink(x,top,t): # roller: thick spots settle more
+    th=top-w.h(x); done=np.clip((rollx(t)+1.35-x)/.35,0,1); return top-.20*th*done
+NOTOW=("build","empty","truck","push","gap","conveyor","pile","auger","loose"); NOAUG=NOTOW[:7]
+SETS=("dosa","mix","cool","manual"); CUTAWAY=("section","roller","layers")
+SCX=w.mx(S["screed"][0])-2.98; LBX=w.mx(S["auger"][0])-2.35
+_i=lambda m,k:next(n for n in M[m].node_tree.nodes if n.bl_idname=="ShaderNodeMix").inputs[k]
+WARM_C=_i("warm",7); PLATE_C=_i("plate",6)
+LVL2=float(w.mat_top(XC).mean())+.10
+def drop(t,a,d=.55): return 1-float(E((t-a)/d))
 def state(t):
     """transforms only -> keyframed for motion blur"""
-    n=w.shot(t); X=w.mx(t); z,p=w.pose(X); ROOT.location=(X,0,float(z)); ROOT.rotation_euler=(0,-math.atan(float(p)),0)
-    o={k:np.zeros(3) for k in("BO","DK","CA","HO","AU","CV","TW")}
-    if n=="explode" or n=="dosa":
-        a=S["explode"][0]; e=float(E((t-a-.15)/1.3)*(1-E((t-a-3.7)/1.3)))
-        for k,v in dict(CA=(0,0,1.75),DK=(-.1,0,1.0),BO=(.15,0,.42),HO=(1.3,0,.15),CV=(0,0,-.02),AU=(-.35,0,.1),TW=(-1.0,0,.06)).items(): o[k]+=np.array(v)*e
-    lift=0
-    if n in("conveyor","auger") or n=="screed": lift=float(E((t-S["conveyor"][0])/.7)*(1-E((t-S["screed"][0]+.1)/.6)))
-    if lift: o["CA"]+=np.array([0,0,6.])*lift; o["DK"]+=np.array([0,0,5.])*lift; o["BO"]+=np.array([0,0,4.4])*lift; o["TW"]+=np.array([-5.5,0,1.2])*lift
-    for k,g in dict(BO=BO,DK=DK,CA=CA,HO=HO,AU=AU,CV=CV).items(): g.location=o[k]
-    zs=float(w.zrigid(X) if n=="bolted" else w.zfloat(X))
-    want=zs; hz=float(z+p*HX+HZ)      # screed plate height -> arm angle about the hinge
-    ang=math.asin(max(-1,min(1,(hz-HZ-want)/w.ARM)))
-    base=-math.atan(float(p)); TW.location=(HX+o["TW"][0],0,HZ+o["TW"][2]); TW.rotation_euler=(0,-ang*(1 if 1 else 0)-base,0)
-    LID.location=(0,0,1.0*w.win(t,S["screed"][0]+2.3,S["screed"][1]-.7,.6))
+    n=w.shot(t); i=IX(n); X=w.mx(t); z,p=w.pose(X)
+    if n=="layers": X=layx(t)-w.SCREED_X; z=LVL2-.07; p=0.
+    ROOT.location=(X,0,float(z)); ROOT.rotation_euler=(0,-math.atan(float(p)),0)
+    o={k:np.zeros(3) for k in("CH","BO","DK","CA","HO","AU","CV","TW")}
+    if n=="build":
+        r=rel(t,n)
+        for k,v,a in(("CH",(-5,0,0),1.0),("CV",(-5,0,0),1.0),("BO",(-1.5,0,3.5),1.5),("DK",(-1.5,0,3.5),1.9),("CA",(0,0,3.5),2.3)): o[k]+=np.array(v,float)*drop(r,a,.6)
+    lift=float(E((t-S["conveyor"][0])/.7)*(1-E((t-S["pile"][0]+.35)/.6)))
+    if lift: o["CA"]+=np.array([0,0,6.])*lift; o["DK"]+=np.array([0,0,5.])*lift; o["BO"]+=np.array([0,0,4.4])*lift
+    if n=="auger": o["AU"]+=np.array([-.9,0,1.3])*drop(rel(t,n),.1,.6)
+    if n=="screed": o["TW"]+=np.array([-1.6,0,2.6])*drop(rel(t,n),.15,.9)
+    if n=="hinge": o["TW"]+=np.array([-.55,0,.0])*drop(rel(t,n),.5,.9)
+    for k,g in dict(CH=CH,BO=BO,DK=DK,CA=CA,HO=HO,AU=AU,CV=CV).items(): g.location=o[k]
+    zs=float(w.zrigid(X) if n in("bolted","board") else w.zfloat(X))
+    if n=="layers": zs=LVL2
+    hz=float(z+p*HX+HZ); ang=math.asin(max(-1,min(1,(hz-HZ-zs)/w.ARM)))       # plate height -> arm angle about the hinge
+    TW.location=(HX+o["TW"][0],0,HZ+o["TW"][2]); TW.rotation_euler=(0,-ang+math.atan(float(p)),0)
+    LID.location=(0,0,.95*w.win(t,S["hot"][0]+.25,S["hot"][0]+3.3,.55))
     for e in WH: e.rotation_euler=(0,X/TR_R,0)
     AUROT.rotation_euler=(0,-t*4.2,0)
-    for i,e in enumerate(ROT): e.rotation_euler=(0,t*1.1+i,0)
-    a=S["truck"][0]; cin=float(E((t-a+.3)/1.5)); cout=float(E((t-S["truck"][1]-.0)/1.0)); d=(1-cin)*9+cout*12
-    lx_=X+3.13+.10+.52-.55+d; LO.location=(lx_,0,float(w.h(np.array([lx_+.5,lx_+1.7,lx_+5.])).mean())+.0)
+    for k,e in enumerate(ROT): e.rotation_euler=(0,t*1.1+k,0)
+    a=S["truck"][0]; cin=float(E((t-a+.9)/1.5)); cout=float(E((t-S["gap"][0]+.1)/1.3)); d=(1-cin)*9+cout*14
+    lx_=X+3.13+.10+.52-.55+d
+    if n in("teaser","end"): lx_=w.P1-6.5+rel(t,"teaser")*1.75
+    zl=float(w.h(np.array([lx_+.5,lx_+1.7,lx_+5.])).mean()) if n not in("teaser","end") else float(w.mat_top(np.array([lx_+.5,lx_+1.7,lx_+5.])).mean())
+    LO.location=(lx_,0,zl)
     for e in LW: e.rotation_euler=(0,lx_/.52,0)
-    tip=w.win(t,a+1.5,S["truck"][1]+.2,1.3); BED.rotation_euler=(0,-.62*tip,0); GATE.rotation_euler=(0,1.05*tip,0)
-    fl=float(E((t-a-2.2)/2.6)); k=.35+.65*fl if n not in("hook","explode","dosa","mix") else .35 if n!="hook" else .85
+    DSP.rotation_euler=(t*1.5,0,0)
+    tip=w.win(t,a+.5,S["push"][1]+.1,1.1); BED.rotation_euler=(0,-.62*tip,0); GATE.rotation_euler=(0,1.05*tip,0)
+    fl=float(E((t-a-1.3)/4.5))
+    k={"hook":.85,"build":.08+.85*float(E((rel(t,"build")-2.6)/2.2)),"empty":.93-.87*float(E((rel(t,"empty")-.1)/2.6))}.get(n,.06+.94*fl if n in("truck","push") else .9)
     FILL.scale=(1,1,k); BF.scale=(1,1,1-.55*fl); BF.location=(2.0-.25*fl,0,.1)
-    rx=rollx(t); RO.location=(rx,0,float(w.mat_top(rx))-.02); 
+    rx=rollx(t); RO.location=(rx,0,float(w.mat_top(rx))-.05)
     for e in RD: e.rotation_euler=(0,rx/.62,0)
-    g=float(E(rel(t,"dosa")/.45+.3)*(1-E((t-S["mix"][1]+.45)/.4))); ST.scale=(max(g,.001),)*3; g2=float(E((rel(t,"mix")+1.0)/.8)*(1-E((t-S["mix"][1]+.45)/.4))); HP.scale=(max(g2,.001),)*3
-    b=np.clip((rel(t,"dosa")-1.0)/2.3,0,1); R=.04+.31*b; th_=b*2*np.pi*4.2; LD.location=(R*.93*math.cos(th_),R*.93*math.sin(th_),.845+.35*float(E((rel(t,"dosa")-3.4)/.5)+(1-E((rel(t,"dosa")-.5)/.5))))
-    k=float(E((rel(t,'dosa')-3.5)/.8)); LD.location=Vector(LD.location)+Vector((1.5*k,-.2*k,.3*k)); LD.rotation_euler=(0,0,th_*.15)
-    LUMP.location=(0,0,.84)
+    g=float(E(rel(t,"dosa")/.45+.3)); ST.scale=(max(g,.001),)*3; g2=float(E((rel(t,"mix")+.6)/.8)); HP.scale=(max(g2,.001),)*3
+    r=rel(t,"dosa"); b=np.clip((r-1.5)/2.0,0,1); R=.04+.31*b; th_=b*2*np.pi*4.2; k=float(E((r-3.6)/.7))
+    LD.location=Vector((R*.93*math.cos(th_),R*.93*math.sin(th_),.845+.35*(float(E((r-3.5)/.5))+1-float(E((r-1.0)/.5)))))+Vector((1.5*k,-.2*k,.3*k)); LD.rotation_euler=(0,0,th_*.15)
+    # shovel strokes: dig -> carry -> tip -> back
+    ph=(rel(t,"manual")/1.35)%1; A_=w.HEAP+np.array([-.80,-.35,.16]); B_=w.HEAP+np.array([-1.65+.35*math.sin(7*int(rel(t,"manual")/1.35)),-.45,.20])
+    go=float(E((ph-.22)/.30)); bk=float(E((ph-.72)/.26)); m=go*(1-bk); P_=A_+(B_-A_)*m+np.array([.18*float(E(ph/.16)*(1-E((ph-.18)/.14))),.0,.32*math.sin(math.pi*m)]); SHV.location=P_
+    SHV.rotation_euler=(-.1+.25*m,1.0*w.win(ph,.52,.80,.12),-1.05-.25*m); SHL.scale=(max(.001,float(E((ph-.10)/.1)*(1-E((ph-.58)/.1)))),)*3
+    PAT.scale=(.35+.65*float(E(rel(t,"manual")/4.5)),)*2+(1,)
+    PLK.location=(plankx(t),0,.155); PLK.rotation_euler=(.0,0,.05*math.sin(t*9)*float(.02<(plankx(t)+BLX-.15)/(2*BLX-.3)<.98))
     P,Q,F=w.camera(t); d=Vector(Q-P); cam.location=P; cam.rotation_euler=d.to_track_quat("-Z","Y").to_euler(); cd.lens=F; cd.dof.focus_distance=d.length
-MOV=[ROOT,BO,DK,CA,HO,AU,CV,TW,LID,AUROT,LO,BED,GATE,RO,LD,cam]+WH+LW+RD
+MOV=[ROOT,CH,BO,DK,CA,HO,AU,CV,TW,LID,AUROT,LO,BED,GATE,RO,LD,SHV,PLK,DSP,cam]+WH+LW+RD
 def meshes(t):
-    n=w.shot(t); X=w.mx(t); i=w.ORDER.index
+    n=w.shot(t); i=IX(n); X=w.mx(t); X0=X; r=rel(t,n)
+    if n=="layers": X=layx(t)-w.SCREED_X
     for o,y in TRK: sset(o,shoes(X,y))
-    cs=t*.75; tail=1.; belt=n in('explode','conveyor','auger') or (n=='screed' and rel(t,n)<1)
-    if belt: sset(SLAT,slats(cs))
-    if n=="conveyor": tail=float(E(rel(t,n)/2.2+.05))
-    vis(CV,True); vis(LOAD,belt); vis(SLAT,belt)
-    if belt: sset(LOAD,load(cs,tail))
+    belt=n in("conveyor","pile","auger"); cs=t*.75; tail=1.
+    if n=="conveyor": tail=float(E((r-.9)/2.6)*.95+.05)
+    vis(ROOT,True)
+    vis(LOAD,belt); vis(SLAT,belt)
+    if belt: sset(SLAT,slats(cs)); sset(LOAD,load(cs,tail))
+    # mix in front of the screed
     sp=w.HALF; hg=.34
-    if n=="conveyor": sp=.02+.5*float(E((rel(t,n)-2)/1.6)); hg=.30
-    if n=="auger": sp=.52+(w.HALF+.2-.52)*float(E((rel(t,n)-.3)/2.6)); hg=.32
-    if n in("explode","dosa","mix","truck"): hg=.25
-    ridge(X,sp+(.16 if sp>=w.HALF else 0),hg)
-    sx=X+w.SCREED_X-.02
-    if n in("conveyor","auger"): sx=w.mx(S["conveyor"][0])-3.0
+    if n=="pile": sp=.02+.5*float(E(r/1.3)); hg=.05+.27*float(E(r/1.3))
+    if n=="auger": sp=.52+(w.HALF+.2-.52)*float(E((r-.8)/2.8)); hg=.32
+    rdg=n not in("build","empty","truck","push","gap","conveyor")+CUTAWAY[1:]
+    if rdg: ridge(X,sp+(.45 if n=="float" else .16 if sp>=w.HALF else 0),hg)
+    vis(RIDGE,rdg); vis(RCH,rdg)
+    lb=n in("auger","loose","screed","cold","hot"); vis(LBED,lb); vis(LBR,lb)
+    if lb: loosebed(LBX,max(LBX+.05,X-2.0) if n in("auger","loose") else SCX+.1)
     # mat
-    cut=n in("section","roller")
-    if n in("section",): pass
-    xs=np.linspace(max(-30,sx-24),sx,MN)
-    if n in("conveyor","auger"): xs=np.linspace(sx-24,sx,MN)
-    mode="rigid" if n=="bolted" else "float"; x_b=w.mx(S["bolted"][0])-2.2
+    sx=X+w.SCREED_X-.02; cut=n in CUTAWAY; lo=-44
+    if n in("screed","cold","hot"): lo=SCX
+    if n=="layers" or n=="roller": sx=w.mx(S["section"][1])+w.SCREED_X-.02+6
+    if n in("teaser","end"): sx=w.P1+95
+    xs=np.linspace(max(lo,sx-(24 if n not in("lapse","teaser","end") else 34 if n=="lapse" else 125)),max(lo+.01,sx),MN)
+    vis(MAT,n not in NOTOW)
+    mode="rigid" if n in("bolted","board") else "float"; x_b=w.mx(S["bolted"][0])-2.2
     top=w.mat_top(xs,mode,x_b)
-    def sink(x,top):   # roller: thick spots settle more
-        th=top-w.h(x); rx=rollx(t)+1.35; done=np.clip((rx-x)/.35,0,1); return top-.20*th*done
-    if n=="roller": top=sink(xs,top)
+    if n in("roller","layers"): top=sink(xs,top,t if n=="roller" else 1e3)
+    if n=="float":                       # the mix being squeezed in under the raised front edge
+        xs=np.r_[xs[:-40],np.linspace(xs[-41]+.01,X-2.27,40)]; top=w.mat_top(np.minimum(xs,sx),mode,x_b)+np.clip((xs-(X-2.66))/.38,0,1)*.10
     sset(MAT,matV(xs,top,None,0 if cut else .09))
-    l2=n=="roller" and t>LAYER["t0"]; vis(MAT2,l2); base_top=None
+    l2=n=="layers" and t>LSW[0]-.05; vis(MAT2,l2)
     if l2:
-        e=(t-LAYER["t0"])/(LAYER["t1"]-LAYER["t0"]); xe=PL-.5+min(1,e)*(PR-PL+1); x2=np.linspace(PL-4,xe,MN); b0=sink(x2,w.mat_top(x2)); lvl=w.mat_top(x2).mean()+.10
-        sset(MAT2,matV(x2,.25*(b0-b0.mean())+lvl,b0))
+        x2=np.linspace(PL-4,max(PL-3.9,min(layx(t),PR+1)),MN); b0=sink(x2,w.mat_top(x2),1e3); sset(MAT2,matV(x2,.25*(b0-b0.mean())+LVL2,b0))
     vis(FACE,cut); vis(FR,cut); vis(pit,cut)
     for o in(G_near,N_near,B_near): vis(o,not cut)
     if cut:
-        tp=w.mat_top(XC); tp=sink(XC,tp) if n=="roller" else tp; g=w.h(XC); tp=np.where(XC<sx,tp,g)
+        tp=w.mat_top(XC); tp=sink(XC,tp,t if n=="roller" else 1e3) if n!="section" else tp; g=w.h(XC); tp=np.where(XC<sx,tp,g)
         V=np.empty((170,7,3)); V[...,0]=XC[:,None]; V[...,1]=CUT-.006; V[...,2]=g[:,None]+(tp-g)[:,None]*_ZT; sset(FACE,V)
         z=np.interp(fx,XC,g); zt=np.interp(fx,XC,tp); V=_FV+np.stack([fx,np.full(nf,CUT-.004),z+.02+(zt-z-.035)*fu],-1)[:,None]; V[fx>sx-.03]-=[0,0,5]; sset(FR,V)
-    # visibility
-    [vis(g,True) for g in(CH,HO,AU)]; early=n in("conveyor","auger") and t-S["conveyor"][0]>.75
-    for g in(CA,DK,BO,TW): vis(g,not early)
-    for o in(RIDGE,RCH): vis(o,n not in("explode",) )
-    vis(BOLT,n=="bolted" and not early); vis(HEATER,n=="screed" and not early and rel(t,n)>2); 
-    if n=="roller": vis(ROOT,False); vis(RIDGE,False); vis(RCH,False)
-    vis(LO,(n=="truck") or (n=="conveyor" and rel(t,n)<1.1)); vis(RO,n=="roller" and not l2)
-    st=n in("dosa","mix") ; vis(ST,st); vis(HP,n=="mix" or (n=="dosa" and rel(t,n)>S["dosa"][1]-S["dosa"][0]-1.1)); vis(LC,False)
-    hot=1-float(E((rel(t,"mix")-5.2)/1.4)); 
-    if st:
-        vis(HP_cold,n=="mix" and hot<.02); vis(HP_hot,not(n=="mix" and hot<.02))
-        b=np.clip((rel(t,"dosa")-1.0)/2.3,0,1); R=.04+.34*b; rr=br[:,None]*R*(1+.02*np.sin(th*5)+.015*np.sin(th*11)); zz=.834+.016*(1-.55*b)*(1-br[:,None]**6)*(1+.35*np.sin(br[:,None]*R*190+th))
-        on=rel(t,"dosa")>.75; sset(BT,np.stack([rr*np.cos(th),rr*np.sin(th),np.repeat(zz,1,1)*np.ones((1,72)) if on else 0*rr+.5],-1)); vis(LUMP,False)
-    # pouring mix
-    pr=n=="truck" and 2.0<rel(t,n)<6.0; vis(POUR,pr)
-    if pr:
+    # machine parts that have "arrived" so far
+    if n=="build":
+        for g,a in((CH,1.0),(CV,1.0),(BO,1.5),(DK,1.9),(CA,2.3)): vis(g,r>a)
+        vis(LOAD,False); vis(SLAT,False)
+    early=n=="conveyor" and .7<r and t<S["pile"][0]-.35
+    for g in(CA,DK,BO): 
+        if early: vis(g,False)
+    if n in NOAUG: vis(AU,False)
+    if n=="auger": vis(AU,r>.1)
+    if n in NOTOW: vis(TW,False)
+    vis(TW,False) if n=="screed" and r<.15 else None
+    if n not in NOTOW:
+        vis(BOLT,n in("bolted","board")); vis(HEATER,n=="hot"); vis(EP[0],n!="float")
+    if not belt: vis(LOAD,False); vis(SLAT,False)
+    if n in("teaser","end") or n=="roller" or (n=="layers" and not LSW[0]-.1<t<LSW[1]+.3): vis(ROOT,False); vis(RIDGE,False); vis(RCH,False)
+    tz=n in("teaser","end"); lo_=n in("truck","push") or (n=="empty" and t>S["truck"][0]-.95) or (n=="gap" and r<1.6) or tz
+    vis(LO,lo_)
+    if lo_: vis(BED,not tz); vis(DRM,tz); vis(CHU,tz)
+    vis(RO,n=="roller")
+    st=n in SETS; vis(ST,n in("dosa","mix")); vis(HP,st and not(n=="dosa" and t<S["mix"][0]-.6)); vis(LC,False); vis(HP_cold,False); vis(LUMP,False)
+    vis(SHV,n=="manual"); vis(PAT,n=="manual")
+    if n=="manual": vis(SHL,True)
+    hot=1-float(E((rel(t,"cool")-.3)/2.0)); WARM_C.default_value=(.04+.38*hot,.037+.048*hot,.035-.023*hot,1)
+    ice=w.win(t,S["cold"][0]+.1,S["hot"][0]+.3,.5); PLATE_C.default_value=(.012+.22*ice,.20+.32*ice,.27+.50*ice,1)
+    for e,x in TEAR: vis(e,n in("cold","hot") and x<sx-.28)
+    vis(BS,n=="board" or n=="bolted" and t>S["board"][0]-.5)
+    if n=="board": sset(CEM,np.stack([CU,CVv,cement(plankx(t))],-1))
+    elif n=="bolted": sset(CEM,np.stack([CU,CVv,cement(-BLX+.15)],-1))
+    if n=="dosa" or n=="mix":
+        rd=rel(t,"dosa"); b=np.clip((rd-1.5)/2.0,0,1); R=.04+.34*b; rr=br[:,None]*R*(1+.02*np.sin(th*5)+.015*np.sin(th*11)); zz=.834+.016*(1-.55*b)*(1-br[:,None]**6)*(1+.35*np.sin(br[:,None]*R*190+th))
+        sset(BT,np.stack([rr*np.cos(th),rr*np.sin(th),np.repeat(zz,1,1)*np.ones((1,72)) if rd>1.2 else 0*rr+.5],-1))
+    # falling mix
+    p1=n in("truck","push") and t>S["truck"][0]+1.1 and t<S["push"][1]-.5; p2=n=="build" and 2.5<r<4.9; vis(POUR,p1 or p2)
+    if p1:
         a=(pu[:,0]+t*1.5)%1; lx0=LO.location.x+.25; V=_PV+np.stack([lx0-.15-1.0*a-.12*pu[:,2],(pu[:,1]-.5)*1.9,1.42-.15*a-.55*a*a+.15*pu[:,3]],-1)[:,None]; sset(POUR,V)
+    if p2:
+        a=(pu[:,0]+t*1.3)%1; V=_PV+np.stack([X+2.0+(pu[:,2]-.5)*1.1,(pu[:,1]-.5)*1.3,4.6-3.5*a*a+.2*pu[:,3]],-1)[:,None]; V[4.6-3.5*a*a>4.6-3.5*min(1,(r-2.5)/.6)**2+9*(r>3.1)+0]+=[0,0,0]; sset(POUR,V)
     # steam
-    P,_,_=w.camera(t); hz=float(w.h(X))
-    sl_=[(0,0,0,1,0)]*5
-    rear=lambda x,y,z,s,a:(X+x,y,z,s,a)
-    if n in("hook","explode","bolted","hinge","slow","reveal","end"): sl_=[rear(-2.2,-.9,1.0,1.0,.45),rear(-2.1,.7,1.05,1.1,.45),rear(-3.4,0,.7,1.1,.22),rear(1.9,0,1.5,.9,.3),(0,0,0,1,0)]
-    if n=="truck": sl_=[rear(2.0,-.3,1.5,1.0,.55),rear(2.9,.3,1.7,1.0,.45),(0,0,0,1,0),(0,0,0,1,0),(0,0,0,1,0)]
-    if n in("conveyor","auger"): sl_=[rear(-2.0,0,1.0,1.0,.5),rear(0,0,1.1,.9,.4),rear(1.9,0,1.5,.8,.4),rear(-2.1,-1.1,.85,.7,.3),(0,0,0,1,0)]
-    if n=="screed": sl_=[rear(-2.2,-1.1,.9,.8,.4),rear(-2.2,.7,.95,.9,.4),rear(-3.3,-.6,.6,.8,.3),(0,0,0,1,0),(0,0,0,1,0)]
-    if n=="section": sl_=[rear(-2.6,0,.9,1.1,.5)]+[(0,0,0,1,0)]*4
-    if n=="dosa": sl_=[(SET[0],SET[1],1.15,.42,.6*w.win(t,S[n][0]+1.6,S[n][1]+1,1))]+[(0,0,0,1,0)]*4
-    if n=="mix": sl_=[(HEAP[0]-.1,HEAP[1],.85,1.0,.95*hot*g_(t)),(HEAP[0]+.35,HEAP[1]+.2,1.15,1.0,.8*hot*g_(t))]+[(0,0,0,1,0)]*3
-    for k,(a,b,c,s,m) in enumerate(sl_): steam(k,(a,b,c),s,m,t,P)
+    P,_,_=w.camera(t); O=(0,0,0,1,0); rear=lambda x,y,z,s,a:(X+x,y,z,s,a); sl_=[]
+    if n in("hook","bolted","hinge","slow","reveal","lapse","float"): sl_=[rear(-2.2,-.9,1.0,1.0,.45),rear(-2.1,.7,1.05,1.1,.45),rear(-3.4,0,.7,1.1,.22),rear(1.9,0,1.5,.9,.3)]
+    if n in("truck","push","gap"): sl_=[rear(2.0,-.3,1.5,1.0,.5),rear(2.9,.3,1.7,1.0,.4)]
+    if n=="build": sl_=[rear(2.0,0,1.6,1.0,.55*float(E((r-2.8)/1)))]
+    if n=="empty": sl_=[rear(2.0,0,1.5,1.0,.5*(1-float(E(r/2.5))))]
+    if n in("conveyor","pile","auger","loose"): sl_=[rear(-2.0,0,1.0,1.0,.45),rear(0,0,1.1,.9,.35),rear(1.9,0,1.5,.8,.35),rear(-2.1,-1.1,.85,.7,.3)]
+    if n in("screed","cold","hot"): sl_=[rear(-2.2,-1.1,.9,.8,.35),rear(-2.2,.7,.95,.9,.35),rear(-3.3,-.6,.6,.8,.25 if n!="cold" else .05)]
+    if n=="section": sl_=[rear(-2.6,0,.9,1.1,.5)]
+    if n=="dosa": sl_=[(SET[0],SET[1],1.15,.42,.6*w.win(t,S[n][0]+1.9,S[n][1]+1,1))]
+    if n in("mix","cool"): sl_=[(HEAP[0]-.1,HEAP[1],.85,1.0,.95*hot*g2_(t)),(HEAP[0]+.35,HEAP[1]+.2,1.15,1.0,.8*hot*g2_(t))]
+    for k,(a,b,c,s,m) in enumerate((sl_+[O]*5)[:5]): steam(k,(a,b,c),s,m,t,P)
 SET,HEAP=w.SET,w.HEAP
-def g_(t): return float(E((rel(t,"mix")+.2)/.9))
-sc.frame_set
+def g2_(t): return float(E((rel(t,"mix")+.2)/.9))
 # ============ render setup
 sc.render.engine="CYCLES"; c=sc.cycles; c.samples=SPP; c.use_adaptive_sampling=True; c.adaptive_threshold=.06; c.adaptive_min_samples=3; c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"; c.denoising_quality="BALANCED"; c.denoising_prefilter="FAST"; c.denoising_input_passes="RGB_ALBEDO_NORMAL"
 c.max_bounces=2; c.diffuse_bounces=1; c.glossy_bounces=1; c.transparent_max_bounces=8; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=3; c.use_fast_gi=True; c.fast_gi_method="REPLACE"; c.ao_bounces=1; c.ao_bounces_render=1; sc.world.light_settings.distance=6
@@ -623,6 +714,6 @@ if __name__=="__main__":
     else:
         st,step=int(a[1]),int(a[2]); en=int(a[3]) if len(a)>3 else w.NF
         for f in range(st,en,step):
-            p=f"{W}/fr/{f:05d}.png"
+            p=f"{W}/{os.environ.get('OUT','fr')}/{f:05d}.png"
             if os.path.exists(p): continue
             t0=time.time(); frame(f,p); print(f,round(time.time()-t0,2),flush=True)

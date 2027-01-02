@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from gtts import gTTS
 from script import LINES
 out=sys.argv[1]; os.makedirs(out,exist_ok=True)
-TEMPO=1.36; GAP=.09
+TEMPO=1.40; GAP=.09
 def one(i):
     mp3=f"{out}/{i:02d}.mp3"; wav=f"{out}/{i:02d}.wav"
     if not os.path.exists(mp3): gTTS(LINES[i][1],lang="ta").save(mp3)
